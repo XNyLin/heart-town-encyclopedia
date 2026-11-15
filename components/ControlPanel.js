@@ -75,7 +75,7 @@ export default function ControlPanel({
   const fishTotalStars = fishCount * 5;
   const bugTotalStars = bugCount * 5;
   const birdTotalStars = birdCount * 5;
-  const shellTotalStars = shellCount * 5;
+  const shellTotalStars = Math.max(0, shellCount * 5 - 4);
   const safeFishOwnedStars = Number(fishOwnedStars || 0);
   const safeBugOwnedStars = Number(bugOwnedStars || 0);
   const safeBirdOwnedStars = Number(birdOwnedStars || 0);

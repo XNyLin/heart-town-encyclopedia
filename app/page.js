@@ -512,7 +512,11 @@ export default function Home() {
                 (sum, row) => sum + Number(starRecords[row._name] ?? 0),
                 0
               )}
-              totalStars={rows.length * 5}
+              totalStars={rows.reduce(
+  (sum, row) =>
+    sum + (row._name === "破損的海貝" ? 1 : 5),
+  0
+)}
               filteredCount={filteredRows.length}
               tab={tab}
               placeFilter={placeFilter}

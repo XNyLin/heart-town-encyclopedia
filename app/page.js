@@ -138,7 +138,9 @@ export default function Home() {
       if (saved) {
         const parsed = JSON.parse(saved);
         setWeatherFilter(
-          getValidStoredValue(parsed.weatherFilter, DEFAULT_FILTER_SETTINGS.weatherFilter)
+          ["雨天", "雪天", "雨/雪天", "雨/雪"].includes(parsed.weatherFilter)
+            ? "雨/雪"
+            : getValidStoredValue(parsed.weatherFilter, DEFAULT_FILTER_SETTINGS.weatherFilter)
         );
         setSeasonFilter(
           getValidStoredValue(parsed.seasonFilter, DEFAULT_FILTER_SETTINGS.seasonFilter)

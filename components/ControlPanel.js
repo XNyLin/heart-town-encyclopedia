@@ -246,8 +246,7 @@ export default function ControlPanel({
               <select value={weatherFilter} onChange={(e) => setWeatherFilter(e.target.value)} style={compactSelectStyle}>
                 <option value="全部">全部</option>
                 <option value="晴天">晴天 ☀️</option>
-                <option value="雨天">雨天 ☔️</option>
-                <option value="雪天">雪天 ⛄️</option>
+                <option value="雨/雪">雨/雪 ☔️⛄️</option>
                 <option value="彩虹">彩虹 🌈</option>
               </select>
             </div>

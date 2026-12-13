@@ -22,6 +22,7 @@ import {
   sortRowsByLevel,
   isMasteryEligible,
   getMasteryKey,
+  getMaxStars,
 } from "@/lib/bio-utils";
 
 import { chipStyle } from "@/styles/bioStyles";
@@ -336,7 +337,7 @@ export default function Home() {
 
     for (const row of rows) {
       if (row._season !== "常駐" || !Object.prototype.hasOwnProperty.call(totals, row._type)) continue;
-      const maxStars = row._name === "破損的海貝" ? 1 : 5;
+      const maxStars = getMaxStars(row._name);
       const savedStars = Number(starRecords[row._name] ?? 0);
       const owned = Number.isFinite(savedStars)
         ? Math.min(maxStars, Math.max(0, savedStars))
@@ -347,14 +348,14 @@ export default function Home() {
 
     return {
       byType: totals,
-      owned: Object.values(totals).reduce((sum, item) => sum + item.owned, 0),
-      total: Object.values(totals).reduce((sum, item) => sum + item.total, 0),
+      owned: ["魚", "蟲", "鳥", "貝"].reduce((sum, type) => sum + totals[type].owned, 0),
+      total: ["魚", "蟲", "鳥", "貝"].reduce((sum, type) => sum + totals[type].total, 0),
     };
   }, [rows, starRecords]);
 
   function setStarRecord(name, star) {
     if (!name) return;
-    setStarRecords((prev) => ({ ...prev, [name]: Number(star) }));
+    setStarRecords((prev) => ({ ...prev, [name]: Math.max(0, Math.min(getMaxStars(name), Number(star) || 0)) }));
   }
 
   const masteryEligibility = useMemo(() => {
@@ -396,16 +397,16 @@ export default function Home() {
         ? row._nameLower.includes(debouncedKeyword.trim().toLowerCase())
         : true;
       const matchTab =
-        tab === "全部" ? true : tab === "貓" || tab === "狗" ? false : rowType === tab;
+        tab === "全部" ? ["魚", "蟲", "鳥", "貝"].includes(rowType) : tab === "貓" || tab === "狗" ? false : rowType === tab;
       const matchWeather = isCooking || matchesWeather(rowWeather, weatherFilter);
       const matchSeason = seasonFilter === "全部" ? true : rowSeason === seasonFilter;
       const matchArea = isCooking || matchesArea(rowArea, areaFilter);
       const matchPeriod = isCooking || matchesPeriod(rowPeriod, effectivePeriod);
       const placeFilterTargets = getPlaceFilterTargets(placeFilter);
       const matchPlace = isCooking || !placeFilterTargets || placeFilterTargets.includes(rowNormalizedPlace);
-      const maxStars = rowName === "破損的海貝" ? 1 : 5;
+      const maxStars = getMaxStars(rowName);
       const matchFullStar = hideFullStars
-        ? Number(starRecords[rowName] ?? 0) !== maxStars
+        ? !(Number(starRecords[rowName] ?? 0) >= maxStars)
         : true;
       const masteryKey = getMasteryKey(row);
       const matchMastery = !hideMastered ||
@@ -507,7 +508,7 @@ export default function Home() {
               letterSpacing: "-0.02em",
             }}
           >
-            心動小鎮｜{tab === "烹飪" ? "烹飪圖鑑" : tab === "全部" ? "圖鑑" : "生物圖鑑"}
+            心動小鎮｜{tab === "烹飪" ? "烹飪圖鑑" : "生物圖鑑"}
             <span
               style={{
                 marginLeft: "10px",
@@ -685,7 +686,7 @@ export default function Home() {
               );
             })}
 
-            {(tab === "烹飪" || (tab === "全部" && cookingRows.length > 0)) && (
+            {tab === "烹飪" && (
               <div>
                 <h2 style={{ margin: "20px 0 10px", fontSize: "20px", color: "#111" }}>烹飪圖鑑</h2>
                 <BioTable

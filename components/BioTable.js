@@ -17,6 +17,7 @@ import {
   getField,
   isMasteryEligible,
   getMasteryKey,
+  getMaxStars,
 } from "@/lib/bio-utils";
 
 function formatFishShadowDisplay(value) {
@@ -222,7 +223,7 @@ export default function BioTable({
                     {(!cookingOnly || level !== "") && <span style={{ flexShrink: 0, fontSize: "13px", fontWeight: 700, color: "#444" }}>Lv.{level}</span>}
                     <span style={{ fontSize: "16px", fontWeight: 800, color: "#111", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</span>
                     <span style={{ flexShrink: 0 }}>
-                      <StarSelector name={name} value={starValue} onChange={setStarRecord} maxStars={name === "破損的海貝" ? 1 : 5} />
+                      <StarSelector name={name} value={starValue} onChange={setStarRecord} maxStars={getMaxStars(name)} />
                     </span>
                   </div>
 
@@ -335,7 +336,7 @@ export default function BioTable({
                     )}
                     </>}
                     {cell(
-                      <StarSelector name={name} value={starValue} onChange={setStarRecord} maxStars={name === "破損的海貝" ? 1 : 5} />,
+                      <StarSelector name={name} value={starValue} onChange={setStarRecord} maxStars={getMaxStars(name)} />,
                       { overflow: "visible", textOverflow: "unset", textAlign: "center" }
                     )}
                     {showMastery && cell(

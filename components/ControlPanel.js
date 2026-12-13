@@ -311,14 +311,9 @@ export default function ControlPanel({
                 {levelSelect("釣魚", fishLevel, setFishLevel, fishLevels)}
                 {levelSelect("捕蟲", bugLevel, setBugLevel, bugLevels)}
                 {levelSelect("觀鳥", birdLevel, setBirdLevel, birdLevels)}
-                <div style={{ ...(isMobile ? mobileLevelItemStyle : filterItemStyle), gridColumn: "1 / -1" }}>
-                  <span style={filterLabelStyle}>海洋清潔</span>
-                  <select value={shellLevel} onChange={(e) => setShellLevel(e.target.value)} style={isMobile ? mobileLevelSelectStyle : levelSelectStyle}>
-                    <option value="全部">全部</option>
-                    {Array.from({ length: 10 }, (_, index) => index + 1).map((level) => (
-                      <option key={level} value={level}>{level}</option>
-                    ))}
-                  </select>
+                <div style={{ gridColumn: "1 / -1", display: isMobile ? "grid" : "flex", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", flexWrap: "wrap", gap: "12px", alignItems: "center" }}>
+                  {levelSelect("海洋清潔", shellLevel, setShellLevel, Array.from({ length: 10 }, (_, index) => index + 1))}
+                  {levelSelect("烹飪", cookingLevel, setCookingLevel, Array.from({ length: 13 }, (_, index) => index + 1))}
                 </div>
               </div>
             )}

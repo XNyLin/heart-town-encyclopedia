@@ -60,6 +60,7 @@ const DEFAULT_FILTER_SETTINGS = {
   birdLevel: "全部",
   shellLevel: "全部",
   cookingLevel: "全部",
+  gardeningLevel: "全部",
   hideFullStars: false,
   hideMastered: false,
 };
@@ -114,6 +115,7 @@ export default function Home() {
   const [birdLevel, setBirdLevel] = useState("全部");
   const [shellLevel, setShellLevel] = useState("全部");
   const [cookingLevel, setCookingLevel] = useState("全部");
+  const [gardeningLevel, setGardeningLevel] = useState("全部");
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const [tab, setTab] = useState("全部");
@@ -198,6 +200,11 @@ export default function Home() {
             ? String(parsed.cookingLevel)
             : DEFAULT_FILTER_SETTINGS.cookingLevel
         );
+        setGardeningLevel(
+          parsed.gardeningLevel === "全部" || /^(?:[1-9]|1[0-3])$/.test(String(parsed.gardeningLevel))
+            ? String(parsed.gardeningLevel)
+            : DEFAULT_FILTER_SETTINGS.gardeningLevel
+        );
         setHideFullStars(
           typeof parsed.hideFullStars === "boolean"
             ? parsed.hideFullStars
@@ -229,6 +236,7 @@ export default function Home() {
           birdLevel,
           shellLevel,
           cookingLevel,
+          gardeningLevel,
           hideFullStars,
           hideMastered,
         })
@@ -244,6 +252,7 @@ export default function Home() {
     birdLevel,
     shellLevel,
     cookingLevel,
+    gardeningLevel,
     hideFullStars,
     hideMastered,
     filterSettingsReady,
@@ -439,6 +448,8 @@ export default function Home() {
         matchLevel = rowLevel <= Number(shellLevel);
       } else if (isCooking && cookingLevel !== "全部") {
         matchLevel = rowLevel <= Number(cookingLevel);
+      } else if (isGardening && gardeningLevel !== "全部") {
+        matchLevel = rowLevel <= Number(gardeningLevel);
       }
 
       return (
@@ -471,6 +482,7 @@ export default function Home() {
     birdLevel,
     shellLevel,
     cookingLevel,
+    gardeningLevel,
     effectivePeriod,
     tab,
     levelSort,
@@ -645,6 +657,8 @@ export default function Home() {
               setShellLevel={setShellLevel}
               cookingLevel={cookingLevel}
               setCookingLevel={setCookingLevel}
+              gardeningLevel={gardeningLevel}
+              setGardeningLevel={setGardeningLevel}
               fishLevels={fishLevels}
               bugLevels={bugLevels}
               birdLevels={birdLevels}

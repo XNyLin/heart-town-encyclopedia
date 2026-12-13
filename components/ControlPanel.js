@@ -68,6 +68,8 @@ export default function ControlPanel({
   setShellLevel,
   cookingLevel = "全部",
   setCookingLevel,
+  gardeningLevel = "全部",
+  setGardeningLevel,
   fishLevels,
   bugLevels,
   birdLevels,
@@ -308,7 +310,9 @@ export default function ControlPanel({
           <div style={{ minWidth: 0 }}>
             {cookingOnly ? (
               levelSelect("烹飪等級", cookingLevel, setCookingLevel, Array.from({ length: 13 }, (_, index) => index + 1))
-            ) : gardeningOnly ? null : <>
+            ) : gardeningOnly ? (
+              levelSelect("園藝等級", gardeningLevel, setGardeningLevel, Array.from({ length: 13 }, (_, index) => index + 1))
+            ) : <>
             <button onClick={() => setShowAdvanced(!showAdvanced)} style={{ ...miniChipStyle, height: "36px" }}>
               愛好等級 {showAdvanced ? "-" : "+"}
             </button>
@@ -320,6 +324,7 @@ export default function ControlPanel({
                 <div style={{ gridColumn: "1 / -1", display: isMobile ? "grid" : "flex", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", flexWrap: "wrap", gap: "12px", alignItems: "center" }}>
                   {levelSelect("海洋清潔", shellLevel, setShellLevel, Array.from({ length: 10 }, (_, index) => index + 1))}
                   {levelSelect("烹飪", cookingLevel, setCookingLevel, Array.from({ length: 13 }, (_, index) => index + 1))}
+                  {levelSelect("園藝", gardeningLevel, setGardeningLevel, Array.from({ length: 13 }, (_, index) => index + 1))}
                 </div>
               </div>
             )}

@@ -359,8 +359,8 @@ export default function Home() {
 
     return {
       byType: totals,
-      owned: ["魚", "蟲", "鳥", "貝"].reduce((sum, type) => sum + totals[type].owned, 0),
-      total: ["魚", "蟲", "鳥", "貝"].reduce((sum, type) => sum + totals[type].total, 0),
+      owned: Object.values(totals).reduce((sum, item) => sum + item.owned, 0),
+      total: Object.values(totals).reduce((sum, item) => sum + item.total, 0),
     };
   }, [rows, starRecords]);
 

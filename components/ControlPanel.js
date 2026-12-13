@@ -99,6 +99,7 @@ export default function ControlPanel({
   const bugProgress = getCompletionPercent(safeBugOwnedStars, bugTotalStars);
   const birdProgress = getCompletionPercent(safeBirdOwnedStars, birdTotalStars);
   const shellProgress = getCompletionPercent(safeShellOwnedStars, shellTotalStars);
+  const cookingProgress = getCompletionPercent(cookingOwnedStars, cookingTotalStars);
 
   const filterItemStyle = {
     display: "flex",
@@ -351,7 +352,7 @@ export default function ControlPanel({
             <div style={{ fontSize: "13px", fontWeight: 700, color: "#111", marginBottom: "6px" }}>{cookingOnly ? "常駐烹飪進度" : "常駐圖鑑進度"}</div>
             <div style={{ display: "grid", gap: "4px", fontSize: "13px", color: "#555", lineHeight: 1.5 }}>
               {cookingOnly ? (
-                <div>🍽️ {cookingOwnedStars} / {cookingTotalStars}｜<strong style={{ color: getProgressColor(getCompletionPercent(cookingOwnedStars, cookingTotalStars)) }}>完成度 {getCompletionPercent(cookingOwnedStars, cookingTotalStars)}%</strong></div>
+                <div>🍽️ {cookingOwnedStars} / {cookingTotalStars}｜<strong style={{ color: getProgressColor(cookingProgress) }}>完成度 {cookingProgress}%</strong></div>
               ) : <>
               <div>⭐️ 總數 {ownedStars} / {totalStars}｜<strong style={{ color: getProgressColor(collectionProgress) }}>完成度 {collectionProgress}%</strong></div>
               <div style={{ display: "grid", gap: "3px" }}>
@@ -359,6 +360,7 @@ export default function ControlPanel({
                 <div>🐞 {safeBugOwnedStars} / {bugTotalStars}｜<span style={{ ...progressPercentStyle, color: getProgressColor(bugProgress) }}>完成度 {bugProgress}%</span></div>
                 <div>🕊 {safeBirdOwnedStars} / {birdTotalStars}｜<span style={{ ...progressPercentStyle, color: getProgressColor(birdProgress) }}>完成度 {birdProgress}%</span></div>
                 <div>🐚 {safeShellOwnedStars} / {shellTotalStars}｜<span style={{ ...progressPercentStyle, color: getProgressColor(shellProgress) }}>完成度 {shellProgress}%</span></div>
+                <div>🍽️ {cookingOwnedStars} / {cookingTotalStars}｜<span style={{ ...progressPercentStyle, color: getProgressColor(cookingProgress) }}>完成度 {cookingProgress}%</span></div>
               </div>
               </>}
             </div>

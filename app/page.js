@@ -30,7 +30,7 @@ import { chipStyle } from "@/styles/bioStyles";
 const SHEET_CSV_URL =
   "https://docs.google.com/spreadsheets/d/1dCQmBErMhSXriigbgKQma1dQ2q7qNAo2AUTWiFv_AsQ/export?format=csv&gid=1514414564";
 
-const TOP_TABS = ["全部", "烹飪", "魚", "蟲", "鳥", "貝", "貓", "狗"];
+const TOP_TAB_ROWS = [["全部", "魚", "蟲", "鳥", "貝"], ["烹飪", "貓", "狗"]];
 
 const TAB_LABELS = {
   全部: "全部",
@@ -38,7 +38,7 @@ const TAB_LABELS = {
   蟲: "🐞 蟲",
   鳥: "🕊 鳥",
   貝: "🐚 貝",
-  烹飪: "🍳 烹飪",
+  烹飪: "🍽️烹飪",
   貓: "🐱 貓",
   狗: "🐶 狗",
 };
@@ -546,43 +546,39 @@ export default function Home() {
           </p>
         </header>
 
-        <div style={{ marginBottom: "16px" }}>
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              gap: "8px",
-            }}
-          >
-            {TOP_TABS.map((type) => {
-              const active = tab === type;
-              const showDivider = type === "烹飪" || type === "貝";
-              return (
-                <div
-                  key={type}
-                  style={{ display: "inline-flex", alignItems: "center", gap: "8px", flexBasis: type === "全部" ? "100%" : "auto" }}
-                >
-                   <button
-                    onClick={() => setTab(type)}
-                    style={{
-                      ...chipStyle,
-                      background: active ? "#111" : "#f1f1f1",
-                      color: active ? "#fff" : "#333",
-                      border: active ? "1px solid #111" : "1px solid #e5e5e5",
-                    }}
+        <div style={{ marginBottom: "16px", display: "grid", gap: "8px" }}>
+          {TOP_TAB_ROWS.map((types, rowIndex) => (
+            <div
+              key={rowIndex}
+              style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px" }}
+            >
+              {types.map((type) => {
+                const active = tab === type;
+                const showDivider = type === "全部" || type === "烹飪";
+                return (
+                  <div
+                    key={type}
+                    style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}
                   >
-                    {TAB_LABELS[type]}
-                  </button>
-                  {showDivider && (
-                    <span aria-hidden="true" style={{ color: "#bbb", fontSize: "18px", fontWeight: 600 }}>
-                      ｜
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+                    <button
+                      onClick={() => setTab(type)}
+                      style={{
+                        ...chipStyle,
+                        background: active ? "#111" : "#f1f1f1",
+                        color: active ? "#fff" : "#333",
+                        border: active ? "1px solid #111" : "1px solid #e5e5e5",
+                      }}
+                    >
+                      {TAB_LABELS[type]}
+                    </button>
+                    {showDivider && (
+                      <span aria-hidden="true" style={{ color: "#bbb", fontSize: "18px", fontWeight: 600 }}>｜</span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
         </div>
 
         {tab === "貓" ? (

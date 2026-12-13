@@ -30,10 +30,10 @@ import { chipStyle } from "@/styles/bioStyles";
 const SHEET_CSV_URL =
   "https://docs.google.com/spreadsheets/d/1dCQmBErMhSXriigbgKQma1dQ2q7qNAo2AUTWiFv_AsQ/export?format=csv&gid=1514414564";
 
-const TOP_TAB_ROWS = [["全部", "魚", "蟲", "鳥", "貝"], ["烹飪", "貓", "狗"]];
+const TOP_TAB_ROWS = [["全部", "魚", "蟲", "鳥", "貝", "烹飪", "貓", "狗"]];
 
 const TAB_LABELS = {
-  全部: "全部",
+  全部: "全部生物",
   魚: "🐟 魚",
   蟲: "🐞 蟲",
   鳥: "🕊 鳥",
@@ -554,7 +554,7 @@ export default function Home() {
             >
               {types.map((type) => {
                 const active = tab === type;
-                const showDivider = type === "全部" || type === "烹飪";
+                const showDivider = type === "全部" || type === "貝" || type === "烹飪";
                 return (
                   <div
                     key={type}

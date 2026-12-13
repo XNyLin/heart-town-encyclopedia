@@ -146,6 +146,7 @@ export default function BioTable({
   setPlaceFilter,
   starRecords = {},
   setStarRecord,
+  showMastery = false,
   masteryRecords = {},
   masteryRecordsReady = false,
   setMasteryRecord,
@@ -253,9 +254,11 @@ export default function BioTable({
                       </div>
                     </div>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ marginBottom: "8px" }}>
-                        <MasteryCheckbox row={row} records={masteryRecords} ready={masteryRecordsReady} onChange={setMasteryRecord} showLabel />
-                      </div>
+                      {showMastery && (
+                        <div style={{ marginBottom: "8px" }}>
+                          <MasteryCheckbox row={row} records={masteryRecords} ready={masteryRecordsReady} onChange={setMasteryRecord} showLabel />
+                        </div>
+                      )}
                       <div style={{ color: "#888", marginBottom: "6px" }}>Note.</div>
                       <div style={{ whiteSpace: "pre-line", lineHeight: 1.5, overflowWrap: "break-word" }}>{formatFishShadowDisplay(note)}</div>
                     </div>
@@ -291,14 +294,16 @@ export default function BioTable({
               <th style={{ ...mobileThStyle, width: "108px" }}>時段</th>
               <th style={{ ...mobileThStyle, width: "106px" }}>地點</th>
               <th style={{ ...mobileThStyle, width: "118px" }}>星數</th>
-              <th style={{ ...mobileThStyle, width: "44px", textAlign: "center" }}>精通</th>
+              {showMastery && (
+                <th style={{ ...mobileThStyle, width: "44px", textAlign: "center" }}>精通</th>
+              )}
               <th style={{ ...mobileThStyle }}>Note</th>
             </tr>
           </thead>
           <tbody>
             {filteredRows.length === 0 ? (
               <tr>
-                <td colSpan={9} style={{ padding: "20px", textAlign: "center", color: "#777", fontSize: "13px" }}>沒有符合條件的資料</td>
+                <td colSpan={showMastery ? 9 : 8} style={{ padding: "20px", textAlign: "center", color: "#777", fontSize: "13px" }}>沒有符合條件的資料</td>
               </tr>
             ) : (
               filteredRows.map((row, index) => {
@@ -330,7 +335,7 @@ export default function BioTable({
                       <StarSelector name={name} value={starValue} onChange={setStarRecord} maxStars={name === "破損的海貝" ? 1 : 5} />,
                       { overflow: "visible", textOverflow: "unset", textAlign: "center" }
                     )}
-                    {cell(
+                    {showMastery && cell(
                       <MasteryCheckbox row={row} records={masteryRecords} ready={masteryRecordsReady} onChange={setMasteryRecord} />,
                       { textAlign: "center" }
                     )}

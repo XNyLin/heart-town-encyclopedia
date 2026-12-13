@@ -344,6 +344,12 @@ export default function Home() {
 
   function setMasteryRecord(key, checked) {
     if (!key || !masteryRecordsReady) return;
+    try {
+      const [season] = JSON.parse(key);
+      if (season !== "常駐") return;
+    } catch {
+      return;
+    }
     setMasteryRecords((prev) => {
       const next = { ...prev };
       if (checked) next[key] = true;
@@ -631,6 +637,7 @@ export default function Home() {
                     setPlaceFilter={setPlaceFilter}
                     starRecords={starRecords}
                     setStarRecord={setStarRecord}
+                    showMastery={isPermanent}
                     masteryRecords={masteryRecords}
                     masteryRecordsReady={masteryRecordsReady}
                     setMasteryRecord={setMasteryRecord}

@@ -541,31 +541,50 @@ export default function Home() {
               setHideFullStars={setHideFullStars}
             />
 
-            {seasonGroups.map(({ season, rows: seasonRows }) => (
-              <div key={season}>
-                <h2
-                  style={{
-                    margin: "20px 0 10px",
-                    fontSize: "20px",
-                    color: "#111",
-                  }}
-                >
-                  {season}圖鑑
-                </h2>
-                <BioTable
-                  loading={loading}
-                  filteredRows={seasonRows}
-                  levelSort={levelSort}
-                  setLevelSort={setLevelSort}
-                  placeFilter={placeFilter}
-                  setPlaceFilter={setPlaceFilter}
-                  starRecords={starRecords}
-                  setStarRecord={setStarRecord}
-                  hideFullStars={hideFullStars}
-                  setHideFullStars={setHideFullStars}
-                />
-              </div>
-            ))}
+            {seasonGroups.map(({ season, rows: seasonRows }) => {
+              const isPermanent = season === "常駐";
+              const Group = isPermanent ? "div" : "details";
+
+              return (
+                <Group key={season}>
+                  {isPermanent ? (
+                    <h2
+                      style={{
+                        margin: "20px 0 10px",
+                        fontSize: "20px",
+                        color: "#111",
+                      }}
+                    >
+                      {season}圖鑑
+                    </h2>
+                  ) : (
+                    <summary
+                      style={{
+                        margin: "20px 0 10px",
+                        fontSize: "20px",
+                        fontWeight: 700,
+                        color: "#111",
+                        cursor: "pointer",
+                      }}
+                    >
+                      {season}圖鑑
+                    </summary>
+                  )}
+                  <BioTable
+                    loading={loading}
+                    filteredRows={seasonRows}
+                    levelSort={levelSort}
+                    setLevelSort={setLevelSort}
+                    placeFilter={placeFilter}
+                    setPlaceFilter={setPlaceFilter}
+                    starRecords={starRecords}
+                    setStarRecord={setStarRecord}
+                    hideFullStars={hideFullStars}
+                    setHideFullStars={setHideFullStars}
+                  />
+                </Group>
+              );
+            })}
 
             {!["魚", "蟲", "鳥"].includes(tab) ? null : <SourceBlock tab={tab} />}
           </>

@@ -337,7 +337,7 @@ export default function Home() {
 
     for (const row of rows) {
       const season = String(row._season ?? "").trim();
-      const isPermanent = season === "常駐" || (row._type === "烹飪" && season === "");
+      const isPermanent = season === "常駐";
       if (!isPermanent || !Object.prototype.hasOwnProperty.call(totals, row._type)) continue;
       const maxStars = getMaxStars(row._name);
       const savedStars = Number(starRecords[row._name] ?? 0);

@@ -236,6 +236,15 @@ export default function ControlPanel({
                 自動
               </div>
             </InfoPill>
+            <div style={filterItemStyle}>
+              <span style={filterLabelStyle}>天氣</span>
+              <select value={weatherFilter} onChange={(e) => setWeatherFilter(e.target.value)} style={{ ...compactSelectStyle, width: "auto", minWidth: 0 }}>
+                <option value="全部">全部</option>
+                <option value="晴天">晴天 ☀️</option>
+                <option value="雨/雪">雨/雪 ☔️⛄️</option>
+                <option value="彩虹">彩虹 🌈</option>
+              </select>
+            </div>
             {placeFilter && (
               <>
                 <InfoPill label="📍現在查看的位置" value={placeFilter} />
@@ -256,16 +265,6 @@ export default function ControlPanel({
           </div>
 
           <div style={filterGridStyle}>
-            <div style={filterItemStyle}>
-              <span style={filterLabelStyle}>天氣</span>
-              <select value={weatherFilter} onChange={(e) => setWeatherFilter(e.target.value)} style={compactSelectStyle}>
-                <option value="全部">全部</option>
-                <option value="晴天">晴天 ☀️</option>
-                <option value="雨/雪">雨/雪 ☔️⛄️</option>
-                <option value="彩虹">彩虹 🌈</option>
-              </select>
-            </div>
-
             <div style={filterItemStyle}>
               <span style={filterLabelStyle}>地區</span>
               <select value={areaFilter} onChange={(e) => setAreaFilter(e.target.value)} style={compactSelectStyle}>

@@ -89,6 +89,8 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [starRecords, setStarRecords] = useState({});
   const [starRecordsReady, setStarRecordsReady] = useState(false);
+  const [masteryRecords, setMasteryRecords] = useState({});
+  const [masteryRecordsReady, setMasteryRecordsReady] = useState(false);
   const [filterSettingsReady, setFilterSettingsReady] = useState(false);
   const [hideFullStars, setHideFullStars] = useState(false);
 
@@ -131,6 +133,31 @@ export default function Home() {
       console.error("儲存星數紀錄失敗:", error);
     }
   }, [starRecords, starRecordsReady]);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("heartTownMasteryRecords");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          setMasteryRecords(parsed);
+        }
+      }
+    } catch (error) {
+      console.error("讀取精通紀錄失敗:", error);
+    } finally {
+      setMasteryRecordsReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!masteryRecordsReady) return;
+    try {
+      window.localStorage.setItem("heartTownMasteryRecords", JSON.stringify(masteryRecords));
+    } catch (error) {
+      console.error("儲存精通紀錄失敗:", error);
+    }
+  }, [masteryRecords, masteryRecordsReady]);
 
   useEffect(() => {
     try {
@@ -313,6 +340,16 @@ export default function Home() {
   function setStarRecord(name, star) {
     if (!name) return;
     setStarRecords((prev) => ({ ...prev, [name]: Number(star) }));
+  }
+
+  function setMasteryRecord(key, checked) {
+    if (!key || !masteryRecordsReady) return;
+    setMasteryRecords((prev) => {
+      const next = { ...prev };
+      if (checked) next[key] = true;
+      else delete next[key];
+      return next;
+    });
   }
 
   const filteredRows = useMemo(() => {
@@ -594,6 +631,9 @@ export default function Home() {
                     setPlaceFilter={setPlaceFilter}
                     starRecords={starRecords}
                     setStarRecord={setStarRecord}
+                    masteryRecords={masteryRecords}
+                    masteryRecordsReady={masteryRecordsReady}
+                    setMasteryRecord={setMasteryRecord}
                     hideFullStars={hideFullStars}
                     setHideFullStars={setHideFullStars}
                   />

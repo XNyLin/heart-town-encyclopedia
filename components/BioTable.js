@@ -16,6 +16,7 @@ import {
   getNextLevelSort,
   getField,
   isMasteryEligible,
+  getMasteryKey,
 } from "@/lib/bio-utils";
 
 function formatFishShadowDisplay(value) {
@@ -117,11 +118,7 @@ function StarSelector({ name, value, onChange, maxStars = 5 }) {
 
 function MasteryCheckbox({ row, records, ready, onChange, showLabel = false }) {
   const name = getField(row, ["名稱"]);
-  const key = JSON.stringify([
-    getField(row, ["季節"]),
-    getField(row, ["類型"]),
-    name,
-  ]);
+  const key = getMasteryKey(row);
 
   return (
     <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", cursor: ready ? "pointer" : "default", whiteSpace: "nowrap" }}>
@@ -255,7 +252,7 @@ export default function BioTable({
                       </div>
                     </div>
                     <div style={{ minWidth: 0 }}>
-                      {showMastery && isMasteryEligible(getField(row, ["季節"]), name) && (
+                      {showMastery && isMasteryEligible(row) && (
                         <div style={{ marginBottom: "8px" }}>
                           <MasteryCheckbox row={row} records={masteryRecords} ready={masteryRecordsReady} onChange={setMasteryRecord} showLabel />
                         </div>
@@ -337,7 +334,7 @@ export default function BioTable({
                       { overflow: "visible", textOverflow: "unset", textAlign: "center" }
                     )}
                     {showMastery && cell(
-                      isMasteryEligible(getField(row, ["季節"]), name)
+                      isMasteryEligible(row)
                         ? <MasteryCheckbox row={row} records={masteryRecords} ready={masteryRecordsReady} onChange={setMasteryRecord} />
                         : <span aria-label="不適用精通" style={{ color: "#aaa" }}>—</span>,
                       { textAlign: "center" }

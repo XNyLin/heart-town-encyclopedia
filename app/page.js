@@ -21,6 +21,7 @@ import {
   getUniqueSortedLevels,
   sortRowsByLevel,
   isMasteryEligible,
+  getMasteryKey,
 } from "@/lib/bio-utils";
 
 import { chipStyle } from "@/styles/bioStyles";
@@ -352,14 +353,19 @@ export default function Home() {
     setStarRecords((prev) => ({ ...prev, [name]: Number(star) }));
   }
 
-  function setMasteryRecord(key, checked) {
-    if (!key || !masteryRecordsReady) return;
-    try {
-      const [season, , name] = JSON.parse(key);
-      if (!isMasteryEligible(season, name)) return;
-    } catch {
-      return;
+  const masteryEligibility = useMemo(() => {
+    const keys = new Set();
+    const seasons = new Set();
+    for (const row of rows) {
+      if (!isMasteryEligible(row)) continue;
+      keys.add(getMasteryKey(row));
+      seasons.add(row._season || "其他季節");
     }
+    return { keys, seasons };
+  }, [rows]);
+
+  function setMasteryRecord(key, checked) {
+    if (!key || !masteryRecordsReady || !masteryEligibility.keys.has(key)) return;
     setMasteryRecords((prev) => {
       const next = { ...prev };
       if (checked) next[key] = true;
@@ -398,9 +404,9 @@ export default function Home() {
       const matchFullStar = hideFullStars
         ? Number(starRecords[rowName] ?? 0) !== maxStars
         : true;
-      const masteryKey = JSON.stringify([rowSeason, rowType, rowName]);
+      const masteryKey = getMasteryKey(row);
       const matchMastery = !hideMastered ||
-        !isMasteryEligible(rowSeason, rowName) ||
+        !isMasteryEligible(row) ||
         masteryRecords[masteryKey] !== true;
 
       let matchLevel = true;
@@ -656,7 +662,7 @@ export default function Home() {
                     setPlaceFilter={setPlaceFilter}
                     starRecords={starRecords}
                     setStarRecord={setStarRecord}
-                    showMastery={isPermanent}
+                    showMastery={masteryEligibility.seasons.has(season)}
                     masteryRecords={masteryRecords}
                     masteryRecordsReady={masteryRecordsReady}
                     setMasteryRecord={setMasteryRecord}

@@ -12,6 +12,12 @@ import {
   miniChipStyle,
 } from "@/styles/bioStyles";
 
+function getCompletionPercent(owned, total) {
+  if (total <= 0) return 0;
+  if (owned >= total) return 100;
+  return Math.floor((Math.max(0, owned) * 10000) / total) / 100;
+}
+
 export default function ControlPanel({
   currentTimeInfo,
   effectivePeriodName,
@@ -75,15 +81,15 @@ export default function ControlPanel({
 
   const latestLog = CHANGELOG?.[0];
   const olderLogs = CHANGELOG?.slice(1) ?? [];
-  const collectionProgress = totalStars > 0 ? Math.round((ownedStars / totalStars) * 100) : 0;
+  const collectionProgress = getCompletionPercent(ownedStars, totalStars);
   const safeFishOwnedStars = Number(fishOwnedStars || 0);
   const safeBugOwnedStars = Number(bugOwnedStars || 0);
   const safeBirdOwnedStars = Number(birdOwnedStars || 0);
   const safeShellOwnedStars = Number(shellOwnedStars || 0);
-  const fishProgress = fishTotalStars > 0 ? Math.round((safeFishOwnedStars / fishTotalStars) * 100) : 0;
-  const bugProgress = bugTotalStars > 0 ? Math.round((safeBugOwnedStars / bugTotalStars) * 100) : 0;
-  const birdProgress = birdTotalStars > 0 ? Math.round((safeBirdOwnedStars / birdTotalStars) * 100) : 0;
-  const shellProgress = shellTotalStars > 0 ? Math.round((safeShellOwnedStars / shellTotalStars) * 100) : 0;
+  const fishProgress = getCompletionPercent(safeFishOwnedStars, fishTotalStars);
+  const bugProgress = getCompletionPercent(safeBugOwnedStars, bugTotalStars);
+  const birdProgress = getCompletionPercent(safeBirdOwnedStars, birdTotalStars);
+  const shellProgress = getCompletionPercent(safeShellOwnedStars, shellTotalStars);
 
   const filterItemStyle = {
     display: "flex",

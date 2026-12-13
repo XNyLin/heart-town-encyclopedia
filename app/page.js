@@ -284,6 +284,32 @@ export default function Home() {
   const birdCount = useMemo(() => rows.filter((row) => row._type === "鳥").length, [rows]);
   const shellCount = useMemo(() => rows.filter((row) => row._type === "貝").length, [rows]);
 
+  const permanentProgress = useMemo(() => {
+    const totals = {
+      魚: { owned: 0, total: 0 },
+      蟲: { owned: 0, total: 0 },
+      鳥: { owned: 0, total: 0 },
+      貝: { owned: 0, total: 0 },
+    };
+
+    for (const row of rows) {
+      if (row._season !== "常駐" || !Object.prototype.hasOwnProperty.call(totals, row._type)) continue;
+      const maxStars = row._name === "破損的海貝" ? 1 : 5;
+      const savedStars = Number(starRecords[row._name] ?? 0);
+      const owned = Number.isFinite(savedStars)
+        ? Math.min(maxStars, Math.max(0, savedStars))
+        : 0;
+      totals[row._type].owned += owned;
+      totals[row._type].total += maxStars;
+    }
+
+    return {
+      byType: totals,
+      owned: Object.values(totals).reduce((sum, item) => sum + item.owned, 0),
+      total: Object.values(totals).reduce((sum, item) => sum + item.total, 0),
+    };
+  }, [rows, starRecords]);
+
   function setStarRecord(name, star) {
     if (!name) return;
     setStarRecords((prev) => ({ ...prev, [name]: Number(star) }));
@@ -498,27 +524,16 @@ export default function Home() {
               bugCount={bugCount}
               birdCount={birdCount}
               shellCount={shellCount}
-              fishOwnedStars={rows
-                .filter((row) => row._type === "魚")
-                .reduce((sum, row) => sum + Number(starRecords[row._name] ?? 0), 0)}
-              bugOwnedStars={rows
-                .filter((row) => row._type === "蟲")
-                .reduce((sum, row) => sum + Number(starRecords[row._name] ?? 0), 0)}
-              birdOwnedStars={rows
-                .filter((row) => row._type === "鳥")
-                .reduce((sum, row) => sum + Number(starRecords[row._name] ?? 0), 0)}
-              shellOwnedStars={rows
-                .filter((row) => row._type === "貝")
-                .reduce((sum, row) => sum + Number(starRecords[row._name] ?? 0), 0)}
-              ownedStars={rows.reduce(
-                (sum, row) => sum + Number(starRecords[row._name] ?? 0),
-                0
-              )}
-              totalStars={rows.reduce(
-  (sum, row) =>
-    sum + (row._name === "破損的海貝" ? 1 : 5),
-  0
-)}
+              fishOwnedStars={permanentProgress.byType.魚.owned}
+              bugOwnedStars={permanentProgress.byType.蟲.owned}
+              birdOwnedStars={permanentProgress.byType.鳥.owned}
+              shellOwnedStars={permanentProgress.byType.貝.owned}
+              fishTotalStars={permanentProgress.byType.魚.total}
+              bugTotalStars={permanentProgress.byType.蟲.total}
+              birdTotalStars={permanentProgress.byType.鳥.total}
+              shellTotalStars={permanentProgress.byType.貝.total}
+              ownedStars={permanentProgress.owned}
+              totalStars={permanentProgress.total}
               filteredCount={filteredRows.length}
               tab={tab}
               placeFilter={placeFilter}

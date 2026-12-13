@@ -35,6 +35,10 @@ export default function ControlPanel({
   bugOwnedStars,
   birdOwnedStars,
   shellOwnedStars,
+  fishTotalStars,
+  bugTotalStars,
+  birdTotalStars,
+  shellTotalStars,
   ownedStars,
   totalStars,
   placeFilter,
@@ -72,10 +76,6 @@ export default function ControlPanel({
   const latestLog = CHANGELOG?.[0];
   const olderLogs = CHANGELOG?.slice(1) ?? [];
   const collectionProgress = totalStars > 0 ? Math.round((ownedStars / totalStars) * 100) : 0;
-  const fishTotalStars = fishCount * 5;
-  const bugTotalStars = bugCount * 5;
-  const birdTotalStars = birdCount * 5;
-  const shellTotalStars = Math.max(0, shellCount * 5 - 4);
   const safeFishOwnedStars = Number(fishOwnedStars || 0);
   const safeBugOwnedStars = Number(bugOwnedStars || 0);
   const safeBirdOwnedStars = Number(birdOwnedStars || 0);
@@ -318,7 +318,7 @@ export default function ControlPanel({
           </div>
 
           <div style={rightColumnCardStyle}>
-            <div style={{ fontSize: "13px", fontWeight: 700, color: "#111", marginBottom: "6px" }}>圖鑑進度</div>
+            <div style={{ fontSize: "13px", fontWeight: 700, color: "#111", marginBottom: "6px" }}>常駐圖鑑進度</div>
             <div style={{ display: "grid", gap: "4px", fontSize: "13px", color: "#555", lineHeight: 1.5 }}>
               <div>⭐️ 總數 {ownedStars} / {totalStars}｜<strong style={{ color: getProgressColor(collectionProgress) }}>完成度 {collectionProgress}%</strong></div>
               <div style={{ display: "grid", gap: "3px" }}>

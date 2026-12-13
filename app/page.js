@@ -37,7 +37,7 @@ const TAB_LABELS = {
   蟲: "🐞 蟲",
   鳥: "🕊 鳥",
   貝: "🐚 貝",
-  烹飪: "🍳 烹飪",
+  烹飪: "🍽️烹飪",
   貓: "🐱 貓",
   狗: "🐶 狗",
 };
@@ -541,14 +541,17 @@ export default function Home() {
               gap: "8px",
             }}
           >
-            {TOP_TABS.map((type, index) => {
+            {TOP_TABS.map((type) => {
               const active = tab === type;
-              const showDivider = !isMobile && TOP_TABS[index] === "烹飪";
+              const showDivider = type === "烹飪";
               return (
                 <div
                   key={type}
-                  style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}
+                  style={{ display: "inline-flex", alignItems: "center", gap: "8px", flexBasis: type === "全部" ? "100%" : "auto" }}
                 >
+                  {showDivider && (
+                    <span aria-hidden="true" style={{ color: "#bbb", fontSize: "18px", fontWeight: 600 }}>｜</span>
+                  )}
                   <button
                     onClick={() => setTab(type)}
                     style={{
@@ -561,7 +564,7 @@ export default function Home() {
                     {TAB_LABELS[type]}
                   </button>
                   {showDivider && (
-                    <span style={{ color: "#bbb", fontSize: "18px", fontWeight: 600 }}>
+                    <span aria-hidden="true" style={{ color: "#bbb", fontSize: "18px", fontWeight: 600 }}>
                       ｜
                     </span>
                   )}

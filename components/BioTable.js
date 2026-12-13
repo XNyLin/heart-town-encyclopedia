@@ -69,7 +69,7 @@ function formatPlaceDisplay(value) {
 }
 
 function getTypeEmoji(type) {
-  return { 魚: "🐟", 蟲: "🐞", 鳥: "🕊", 貝: "🐚" }[type] || "";
+  return { 魚: "🐟", 蟲: "🐞", 鳥: "🕊", 貝: "🐚", 烹飪: "🍳" }[type] || "";
 }
 
 function StarSelector({ name, value, onChange, maxStars = 5 }) {
@@ -144,6 +144,7 @@ export default function BioTable({
   setPlaceFilter,
   starRecords = {},
   setStarRecord,
+  cookingOnly = false,
   showMastery = false,
   masteryRecords = {},
   masteryRecordsReady = false,
@@ -218,15 +219,15 @@ export default function BioTable({
                 <div key={`${name}-${index}`} style={{ border: "1px solid #ececec", borderRadius: "14px", padding: "12px", background: "#fff" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "10px", minWidth: 0 }}>
                     <span style={{ fontSize: "18px", flexShrink: 0 }}>{getTypeEmoji(type)}</span>
-                    <span style={{ flexShrink: 0, fontSize: "13px", fontWeight: 700, color: "#444" }}>Lv.{level}</span>
+                    {(!cookingOnly || level !== "") && <span style={{ flexShrink: 0, fontSize: "13px", fontWeight: 700, color: "#444" }}>Lv.{level}</span>}
                     <span style={{ fontSize: "16px", fontWeight: 800, color: "#111", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</span>
                     <span style={{ flexShrink: 0 }}>
                       <StarSelector name={name} value={starValue} onChange={setStarRecord} maxStars={name === "破損的海貝" ? 1 : 5} />
                     </span>
                   </div>
 
-                  <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: "12px", fontSize: "13px", color: "#444", lineHeight: 1.45 }}>
-                    <div style={{ display: "grid", gap: "6px", minWidth: 0 }}>
+                  <div style={{ display: "grid", gridTemplateColumns: cookingOnly ? "minmax(0, 1fr)" : "minmax(0, 1fr) minmax(0, 1fr)", gap: "12px", fontSize: "13px", color: "#444", lineHeight: 1.45 }}>
+                    {!cookingOnly && <div style={{ display: "grid", gap: "6px", minWidth: 0 }}>
                       {infoRow("天氣", formatWeatherDisplay(weather))}
                       {infoRow("時段", formatPeriodDisplay(period))}
                       <div style={{ display: "grid", gridTemplateColumns: "52px minmax(0, 1fr)", gap: "8px", alignItems: "start" }}>
@@ -250,7 +251,7 @@ export default function BioTable({
                           {formatPlaceDisplay(place)}
                         </button>
                       </div>
-                    </div>
+                    </div>}
                     <div style={{ minWidth: 0 }}>
                       {showMastery && isMasteryEligible(row) && (
                         <div style={{ marginBottom: "8px" }}>
@@ -287,10 +288,12 @@ export default function BioTable({
                   </button>
                 </div>
               </th>
-              <th style={{ ...mobileThStyle, width: "112px" }}>名稱</th>
-              <th style={{ ...mobileThStyle, width: "68px" }}>天氣</th>
-              <th style={{ ...mobileThStyle, width: "108px" }}>時段</th>
-              <th style={{ ...mobileThStyle, width: "106px" }}>地點</th>
+              <th style={{ ...mobileThStyle, width: cookingOnly ? "220px" : "112px" }}>名稱</th>
+              {!cookingOnly && <>
+                <th style={{ ...mobileThStyle, width: "68px" }}>天氣</th>
+                <th style={{ ...mobileThStyle, width: "108px" }}>時段</th>
+                <th style={{ ...mobileThStyle, width: "106px" }}>地點</th>
+              </>}
               <th style={{ ...mobileThStyle, width: "118px" }}>星數</th>
               {showMastery && (
                 <th style={{ ...mobileThStyle, width: "44px", textAlign: "center" }}>精通</th>
@@ -301,7 +304,7 @@ export default function BioTable({
           <tbody>
             {filteredRows.length === 0 ? (
               <tr>
-                <td colSpan={showMastery ? 9 : 8} style={{ padding: "20px", textAlign: "center", color: "#777", fontSize: "13px" }}>沒有符合條件的資料</td>
+                <td colSpan={(cookingOnly ? 5 : 8) + (showMastery ? 1 : 0)} style={{ padding: "20px", textAlign: "center", color: "#777", fontSize: "13px" }}>沒有符合條件的資料</td>
               </tr>
             ) : (
               filteredRows.map((row, index) => {
@@ -319,6 +322,7 @@ export default function BioTable({
                     {cell(getTypeEmoji(getField(row, ["類型"])), { textAlign: "center", fontSize: "15px" })}
                     {cell(getField(row, ["Level", "等級"]), { textAlign: "center" })}
                     <td style={{ ...mobileTdStrongStyle, background: rowBackground }}>{name}</td>
+                    {!cookingOnly && <>
                     {cell(formatWeatherDisplay(getField(row, ["天氣"])))}
                     {cell(formatPeriodDisplay(getField(row, ["時段", "時間"])))}
                     {cell(
@@ -329,6 +333,7 @@ export default function BioTable({
                         {formatPlaceDisplay(place)}
                       </button>
                     )}
+                    </>}
                     {cell(
                       <StarSelector name={name} value={starValue} onChange={setStarRecord} maxStars={name === "破損的海貝" ? 1 : 5} />,
                       { overflow: "visible", textOverflow: "unset", textAlign: "center" }

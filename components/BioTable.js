@@ -15,6 +15,7 @@ import {
   getLevelSortIcon,
   getNextLevelSort,
   getField,
+  isMasteryEligible,
 } from "@/lib/bio-utils";
 
 function formatFishShadowDisplay(value) {
@@ -254,7 +255,7 @@ export default function BioTable({
                       </div>
                     </div>
                     <div style={{ minWidth: 0 }}>
-                      {showMastery && (
+                      {showMastery && isMasteryEligible(getField(row, ["季節"]), name) && (
                         <div style={{ marginBottom: "8px" }}>
                           <MasteryCheckbox row={row} records={masteryRecords} ready={masteryRecordsReady} onChange={setMasteryRecord} showLabel />
                         </div>
@@ -336,7 +337,9 @@ export default function BioTable({
                       { overflow: "visible", textOverflow: "unset", textAlign: "center" }
                     )}
                     {showMastery && cell(
-                      <MasteryCheckbox row={row} records={masteryRecords} ready={masteryRecordsReady} onChange={setMasteryRecord} />,
+                      isMasteryEligible(getField(row, ["季節"]), name)
+                        ? <MasteryCheckbox row={row} records={masteryRecords} ready={masteryRecordsReady} onChange={setMasteryRecord} />
+                        : <span aria-label="不適用精通" style={{ color: "#aaa" }}>—</span>,
                       { textAlign: "center" }
                     )}
                     {cell(formatFishShadowDisplay(getField(row, ["Note", "備註"])), {

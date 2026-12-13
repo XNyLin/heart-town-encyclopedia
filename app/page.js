@@ -20,6 +20,7 @@ import {
   getCurrentTimeInfo,
   getUniqueSortedLevels,
   sortRowsByLevel,
+  isMasteryEligible,
 } from "@/lib/bio-utils";
 
 import { chipStyle } from "@/styles/bioStyles";
@@ -345,8 +346,8 @@ export default function Home() {
   function setMasteryRecord(key, checked) {
     if (!key || !masteryRecordsReady) return;
     try {
-      const [season] = JSON.parse(key);
-      if (season !== "常駐") return;
+      const [season, , name] = JSON.parse(key);
+      if (!isMasteryEligible(season, name)) return;
     } catch {
       return;
     }

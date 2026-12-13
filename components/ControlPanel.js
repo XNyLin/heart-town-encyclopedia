@@ -63,6 +63,8 @@ export default function ControlPanel({
   setBirdLevel,
   shellLevel,
   setShellLevel,
+  cookingLevel = "全部",
+  setCookingLevel,
   fishLevels,
   bugLevels,
   birdLevels,
@@ -297,7 +299,9 @@ export default function ControlPanel({
           </div>
 
           <div style={{ minWidth: 0 }}>
-            {!cookingOnly && <>
+            {cookingOnly ? (
+              levelSelect("烹飪等級", cookingLevel, setCookingLevel, Array.from({ length: 13 }, (_, index) => index + 1))
+            ) : <>
             <button onClick={() => setShowAdvanced(!showAdvanced)} style={{ ...miniChipStyle, height: "36px" }}>
               愛好等級 {showAdvanced ? "-" : "+"}
             </button>
@@ -319,7 +323,7 @@ export default function ControlPanel({
             )}
 
             </>}
-            <div style={{ marginTop: cookingOnly ? 0 : "12px" }}>
+            <div style={{ marginTop: "12px" }}>
               <button type="button" onClick={() => setShowSearch((value) => !value)} style={{ ...miniChipStyle, height: "36px" }}>
                 搜尋 {showSearch ? "-" : "+"}
               </button>

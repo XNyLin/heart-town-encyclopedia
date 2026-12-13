@@ -56,6 +56,7 @@ const DEFAULT_FILTER_SETTINGS = {
   birdLevel: "全部",
   shellLevel: "全部",
   hideFullStars: false,
+  hideMastered: false,
 };
 
 function getValidStoredValue(value, fallback) {
@@ -94,6 +95,7 @@ export default function Home() {
   const [masteryRecordsReady, setMasteryRecordsReady] = useState(false);
   const [filterSettingsReady, setFilterSettingsReady] = useState(false);
   const [hideFullStars, setHideFullStars] = useState(false);
+  const [hideMastered, setHideMastered] = useState(false);
 
   const [keyword, setKeyword] = useState("");
   const [debouncedKeyword, setDebouncedKeyword] = useState("");
@@ -190,6 +192,11 @@ export default function Home() {
             ? parsed.hideFullStars
             : DEFAULT_FILTER_SETTINGS.hideFullStars
         );
+        setHideMastered(
+          typeof parsed.hideMastered === "boolean"
+            ? parsed.hideMastered
+            : DEFAULT_FILTER_SETTINGS.hideMastered
+        );
       }
     } catch (error) {
       console.error("讀取篩選設定失敗:", error);
@@ -211,6 +218,7 @@ export default function Home() {
           birdLevel,
           shellLevel,
           hideFullStars,
+          hideMastered,
         })
       );
     } catch (error) {
@@ -224,6 +232,7 @@ export default function Home() {
     birdLevel,
     shellLevel,
     hideFullStars,
+    hideMastered,
     filterSettingsReady,
   ]);
 
@@ -389,6 +398,10 @@ export default function Home() {
       const matchFullStar = hideFullStars
         ? Number(starRecords[rowName] ?? 0) !== maxStars
         : true;
+      const masteryKey = JSON.stringify([rowSeason, rowType, rowName]);
+      const matchMastery = !hideMastered ||
+        !isMasteryEligible(rowSeason, rowName) ||
+        masteryRecords[masteryKey] !== true;
 
       let matchLevel = true;
       if (rowType === "魚" && fishLevel !== "全部") {
@@ -412,6 +425,7 @@ export default function Home() {
         matchPlace &&
         matchLevel &&
         matchFullStar &&
+        matchMastery &&
         rowPlace !== "" &&
         rowNote !== undefined
       );
@@ -434,6 +448,8 @@ export default function Home() {
     levelSort,
     starRecords,
     hideFullStars,
+    masteryRecords,
+    hideMastered,
   ]);
 
   const seasonGroups = useMemo(() => {
@@ -598,6 +614,8 @@ export default function Home() {
               shellLevels={shellLevels}
               hideFullStars={hideFullStars}
               setHideFullStars={setHideFullStars}
+              hideMastered={hideMastered}
+              setHideMastered={setHideMastered}
             />
 
             {seasonGroups.map(({ season, rows: seasonRows }) => {

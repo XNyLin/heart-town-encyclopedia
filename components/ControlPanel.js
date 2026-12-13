@@ -65,6 +65,8 @@ export default function ControlPanel({
   filteredCount,
   hideFullStars,
   setHideFullStars,
+  hideMastered,
+  setHideMastered,
 }) {
   const [isMobile, setIsMobile] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
@@ -234,16 +236,23 @@ export default function ControlPanel({
                 自動
               </div>
             </InfoPill>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
-              <ToggleSwitch checked={hideFullStars} onChange={setHideFullStars} />
-              隱藏滿星
-            </div>
             {placeFilter && (
               <>
                 <InfoPill label="📍現在查看的位置" value={placeFilter} />
                 <button onClick={() => setPlaceFilter("")} style={miniChipStyle}>返回全部位置</button>
               </>
             )}
+          </div>
+
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "16px", alignItems: "center" }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
+              <ToggleSwitch checked={hideFullStars} onChange={setHideFullStars} />
+              隱藏滿星
+            </div>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
+              <ToggleSwitch checked={hideMastered} onChange={setHideMastered} />
+              隱藏精通
+            </div>
           </div>
 
           <div style={filterGridStyle}>

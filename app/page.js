@@ -30,7 +30,7 @@ import { chipStyle } from "@/styles/bioStyles";
 const SHEET_CSV_URL =
   "https://docs.google.com/spreadsheets/d/1dCQmBErMhSXriigbgKQma1dQ2q7qNAo2AUTWiFv_AsQ/export?format=csv&gid=1514414564";
 
-const TOP_TAB_ROWS = [["全部", "魚", "蟲", "鳥", "貝", "烹飪", "貓", "狗"]];
+const TOP_TAB_ROWS = [["全部", "魚", "蟲", "鳥", "貝", "烹飪", "園藝", "貓", "狗"]];
 
 const TAB_LABELS = {
   全部: "全部生物",
@@ -39,6 +39,7 @@ const TAB_LABELS = {
   鳥: "🕊 鳥",
   貝: "🐚 貝",
   烹飪: "🍽️烹飪",
+  園藝: "🪏園藝",
   貓: "🐱 貓",
   狗: "🐶 狗",
 };
@@ -334,6 +335,7 @@ export default function Home() {
   const shellCount = useMemo(() => rows.filter((row) => row._type === "貝").length, [rows]);
 
   const cookingCount = useMemo(() => rows.filter((row) => row._type === "烹飪").length, [rows]);
+  const gardeningCount = useMemo(() => rows.filter((row) => row._type === "園藝").length, [rows]);
 
   const permanentProgress = useMemo(() => {
     const totals = {
@@ -342,6 +344,7 @@ export default function Home() {
       鳥: { owned: 0, total: 0 },
       貝: { owned: 0, total: 0 },
       烹飪: { owned: 0, total: 0 },
+      園藝: { owned: 0, total: 0 },
     };
 
     for (const row of rows) {
@@ -394,6 +397,8 @@ export default function Home() {
     const baseFiltered = rows.filter((row) => {
       const rowType = row._type;
       const isCooking = rowType === "烹飪";
+      const isGardening = rowType === "園藝";
+      const nonGeographic = isCooking || isGardening;
       const rowName = row._name;
       const rowLevel = row._level;
       const rowWeather = row._weather;
@@ -409,12 +414,12 @@ export default function Home() {
         : true;
       const matchTab =
         tab === "全部" ? ["魚", "蟲", "鳥", "貝"].includes(rowType) : tab === "貓" || tab === "狗" ? false : rowType === tab;
-      const matchWeather = isCooking || matchesWeather(rowWeather, weatherFilter);
+      const matchWeather = nonGeographic || matchesWeather(rowWeather, weatherFilter);
       const matchSeason = seasonFilter === "全部" ? true : rowSeason === seasonFilter;
-      const matchArea = isCooking || matchesArea(rowArea, areaFilter);
-      const matchPeriod = isCooking || matchesPeriod(rowPeriod, effectivePeriod);
+      const matchArea = nonGeographic || matchesArea(rowArea, areaFilter);
+      const matchPeriod = nonGeographic || matchesPeriod(rowPeriod, effectivePeriod);
       const placeFilterTargets = getPlaceFilterTargets(placeFilter);
-      const matchPlace = isCooking || !placeFilterTargets || placeFilterTargets.includes(rowNormalizedPlace);
+      const matchPlace = nonGeographic || !placeFilterTargets || placeFilterTargets.includes(rowNormalizedPlace);
       const maxStars = getMaxStars(rowName);
       const matchFullStar = hideFullStars
         ? !(Number(starRecords[rowName] ?? 0) >= maxStars)
@@ -448,7 +453,7 @@ export default function Home() {
         matchLevel &&
         matchFullStar &&
         matchMastery &&
-        (isCooking || rowPlace !== "") &&
+        (nonGeographic || rowPlace !== "") &&
         rowNote !== undefined
       );
     });
@@ -476,7 +481,7 @@ export default function Home() {
   ]);
 
   const seasonGroups = useMemo(() => {
-    const groupedRows = filteredRows.filter((row) => row._type !== "烹飪").reduce((groups, row) => {
+    const groupedRows = filteredRows.filter((row) => !["烹飪", "園藝"].includes(row._type)).reduce((groups, row) => {
       const season = row._season || "其他季節";
       if (!groups[season]) groups[season] = [];
       groups[season].push(row);
@@ -498,6 +503,8 @@ export default function Home() {
 
   const cookingRows = useMemo(() => filteredRows.filter((row) => row._type === "烹飪"), [filteredRows]);
   const cookingHasMastery = useMemo(() => rows.some((row) => row._type === "烹飪" && isMasteryEligible(row)), [rows]);
+  const gardeningRows = useMemo(() => filteredRows.filter((row) => row._type === "園藝"), [filteredRows]);
+  const gardeningHasMastery = useMemo(() => rows.some((row) => row._type === "園藝" && isMasteryEligible(row)), [rows]);
 
   return (
     <main
@@ -521,7 +528,7 @@ export default function Home() {
               letterSpacing: "-0.02em",
             }}
           >
-            心動小鎮｜{tab === "烹飪" ? "烹飪圖鑑" : "生物圖鑑"}
+            心動小鎮｜{tab === "烹飪" ? "烹飪圖鑑" : tab === "園藝" ? "園藝圖鑑" : "生物圖鑑"}
             <span
               style={{
                 marginLeft: "10px",
@@ -554,7 +561,7 @@ export default function Home() {
             >
               {types.map((type) => {
                 const active = tab === type;
-                const showDivider = type === "全部" || type === "貝" || type === "烹飪";
+                const showDivider = type === "全部" || type === "貝" || type === "園藝";
                 return (
                   <div
                     key={type}
@@ -606,6 +613,9 @@ export default function Home() {
               bugCount={bugCount}
               birdCount={birdCount}
               shellCount={shellCount}
+              gardeningCount={gardeningCount}
+              gardeningOwnedStars={permanentProgress.byType.園藝.owned}
+              gardeningTotalStars={permanentProgress.byType.園藝.total}
               cookingCount={cookingCount}
               cookingOwnedStars={permanentProgress.byType.烹飪.owned}
               cookingTotalStars={permanentProgress.byType.烹飪.total}
@@ -694,20 +704,20 @@ export default function Home() {
               );
             })}
 
-            {tab === "烹飪" && (
+            {["烹飪", "園藝"].includes(tab) && (
               <div>
-                <h2 style={{ margin: "20px 0 10px", fontSize: "20px", color: "#111" }}>烹飪圖鑑</h2>
+                <h2 style={{ margin: "20px 0 10px", fontSize: "20px", color: "#111" }}>{tab}圖鑑</h2>
                 <BioTable
                   cookingOnly
                   loading={loading}
-                  filteredRows={cookingRows}
+                  filteredRows={tab === "園藝" ? gardeningRows : cookingRows}
                   levelSort={levelSort}
                   setLevelSort={setLevelSort}
                   placeFilter={placeFilter}
                   setPlaceFilter={setPlaceFilter}
                   starRecords={starRecords}
                   setStarRecord={setStarRecord}
-                  showMastery={cookingHasMastery}
+                  showMastery={tab === "園藝" ? gardeningHasMastery : cookingHasMastery}
                   masteryRecords={masteryRecords}
                   masteryRecordsReady={masteryRecordsReady}
                   setMasteryRecord={setMasteryRecord}

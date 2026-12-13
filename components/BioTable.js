@@ -70,7 +70,7 @@ function formatPlaceDisplay(value) {
 }
 
 function getTypeEmoji(type) {
-  return { 魚: "🐟", 蟲: "🐞", 鳥: "🕊", 貝: "🐚", 烹飪: "🍳" }[type] || "";
+  return { 魚: "🐟", 蟲: "🐞", 鳥: "🕊", 貝: "🐚", 烹飪: "🍳", 園藝: "🪏" }[type] || "";
 }
 
 function StarSelector({ name, value, onChange, maxStars = 5 }) {

@@ -37,6 +37,9 @@ export default function ControlPanel({
   bugCount,
   birdCount,
   shellCount,
+  gardeningCount = 0,
+  gardeningOwnedStars = 0,
+  gardeningTotalStars = 0,
   cookingCount = 0,
   cookingOwnedStars = 0,
   cookingTotalStars = 0,
@@ -75,6 +78,8 @@ export default function ControlPanel({
   setHideMastered,
 }) {
   const cookingOnly = tab === "烹飪";
+  const gardeningOnly = tab === "園藝";
+  const nonGeographic = cookingOnly || gardeningOnly;
   const [isMobile, setIsMobile] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [showOlderLogs, setShowOlderLogs] = useState(false);
@@ -100,6 +105,7 @@ export default function ControlPanel({
   const birdProgress = getCompletionPercent(safeBirdOwnedStars, birdTotalStars);
   const shellProgress = getCompletionPercent(safeShellOwnedStars, shellTotalStars);
   const cookingProgress = getCompletionPercent(cookingOwnedStars, cookingTotalStars);
+  const gardeningProgress = getCompletionPercent(gardeningOwnedStars, gardeningTotalStars);
 
   const filterItemStyle = {
     display: "flex",
@@ -214,7 +220,7 @@ export default function ControlPanel({
         }}
       >
         <div style={{ display: "grid", gap: "12px", minWidth: 0 }}>
-          {!cookingOnly && (
+          {!nonGeographic && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
             <InfoPill label="時段" value={autoPeriod ? effectivePeriodName : ""}>
               {!autoPeriod && (
@@ -275,7 +281,7 @@ export default function ControlPanel({
           </div>
 
           <div style={filterGridStyle}>
-            {!cookingOnly && (
+            {!nonGeographic && (
             <div style={filterItemStyle}>
               <span style={filterLabelStyle}>地區</span>
               <select value={areaFilter} onChange={(e) => setAreaFilter(e.target.value)} style={compactSelectStyle}>
@@ -302,7 +308,7 @@ export default function ControlPanel({
           <div style={{ minWidth: 0 }}>
             {cookingOnly ? (
               levelSelect("烹飪等級", cookingLevel, setCookingLevel, Array.from({ length: 13 }, (_, index) => index + 1))
-            ) : <>
+            ) : gardeningOnly ? null : <>
             <button onClick={() => setShowAdvanced(!showAdvanced)} style={{ ...miniChipStyle, height: "36px" }}>
               愛好等級 {showAdvanced ? "-" : "+"}
             </button>
@@ -326,7 +332,7 @@ export default function ControlPanel({
               {showSearch && (
                 <div style={{ marginTop: "8px", maxWidth: "360px" }}>
                   <label style={labelStyle}>搜尋</label>
-                  <input type="text" placeholder={cookingOnly ? "輸入料理名稱" : "輸入圖鑑名稱"} value={keyword} onChange={(e) => setKeyword(e.target.value)} style={inputStyle} />
+                  <input type="text" placeholder={cookingOnly ? "輸入料理名稱" : gardeningOnly ? "輸入園藝名稱" : "輸入圖鑑名稱"} value={keyword} onChange={(e) => setKeyword(e.target.value)} style={inputStyle} />
                 </div>
               )}
             </div>
@@ -337,21 +343,25 @@ export default function ControlPanel({
           <div style={rightColumnCardStyle}>
             <div style={{ fontSize: "13px", fontWeight: 700, color: "#111", marginBottom: "6px" }}>圖鑑筆數</div>
             <div style={{ display: "grid", gap: "4px", fontSize: "13px", color: "#555", lineHeight: 1.5 }}>
-              {!cookingOnly && <div>🐟 {fishCount} 筆｜🐞 {bugCount} 筆｜🕊 {birdCount} 筆｜🐚 {shellCount} 筆</div>}
+              {!nonGeographic && <div>🐟 {fishCount} 筆｜🐞 {bugCount} 筆｜🕊 {birdCount} 筆｜🐚 {shellCount} 筆</div>}
               {cookingOnly && <div>🍽️ 烹飪 {cookingCount} 筆</div>}
-              <div>{cookingOnly ? "烹飪圖鑑" : "總圖鑑"} {cookingOnly ? cookingCount : fishCount + bugCount + birdCount + shellCount} 筆｜<strong>篩選後 {filteredCount} 筆</strong></div>
+              {gardeningOnly && <div>🪏 園藝 {gardeningCount} 筆</div>}
+              <div>{cookingOnly ? "烹飪圖鑑" : gardeningOnly ? "園藝圖鑑" : "總圖鑑"} {cookingOnly ? cookingCount : gardeningOnly ? gardeningCount : fishCount + bugCount + birdCount + shellCount} 筆｜<strong>篩選後 {filteredCount} 筆</strong></div>
             </div>
           </div>
 
           <div style={rightColumnCardStyle}>
-            <div style={{ fontSize: "13px", fontWeight: 700, color: "#111", marginBottom: "6px" }}>{cookingOnly ? "常駐烹飪進度" : "常駐圖鑑進度"}</div>
+            <div style={{ fontSize: "13px", fontWeight: 700, color: "#111", marginBottom: "6px" }}>{cookingOnly ? "常駐烹飪進度" : gardeningOnly ? "常駐園藝進度" : "常駐圖鑑進度"}</div>
             <div style={{ display: "grid", gap: "4px", fontSize: "13px", color: "#555", lineHeight: 1.5 }}>
               {cookingOnly ? (
                 <div>🍽️ {cookingOwnedStars} / {cookingTotalStars}｜<strong style={{ color: getProgressColor(cookingProgress) }}>完成度 {cookingProgress}%</strong></div>
+              ) : gardeningOnly ? (
+                <div>🪏 {gardeningOwnedStars} / {gardeningTotalStars}｜<strong style={{ color: getProgressColor(gardeningProgress) }}>完成度 {gardeningProgress}%</strong></div>
               ) : <>
               <div>⭐️ 總數 {ownedStars} / {totalStars}｜<strong style={{ color: getProgressColor(collectionProgress) }}>完成度 {collectionProgress}%</strong></div>
               <div style={{ display: "grid", gap: "3px" }}>
                 <div>🍽️ {cookingOwnedStars} / {cookingTotalStars}｜<span style={{ ...progressPercentStyle, color: getProgressColor(cookingProgress) }}>完成度 {cookingProgress}%</span></div>
+                <div>🪏 {gardeningOwnedStars} / {gardeningTotalStars}｜<span style={{ ...progressPercentStyle, color: getProgressColor(gardeningProgress) }}>完成度 {gardeningProgress}%</span></div>
                 <div>🐟 {safeFishOwnedStars} / {fishTotalStars}｜<span style={{ ...progressPercentStyle, color: getProgressColor(fishProgress) }}>完成度 {fishProgress}%</span></div>
                 <div>🐞 {safeBugOwnedStars} / {bugTotalStars}｜<span style={{ ...progressPercentStyle, color: getProgressColor(bugProgress) }}>完成度 {bugProgress}%</span></div>
                 <div>🕊 {safeBirdOwnedStars} / {birdTotalStars}｜<span style={{ ...progressPercentStyle, color: getProgressColor(birdProgress) }}>完成度 {birdProgress}%</span></div>

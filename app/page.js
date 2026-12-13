@@ -421,8 +421,7 @@ export default function Home() {
         : true;
       const masteryKey = getMasteryKey(row);
       const matchMastery = !hideMastered ||
-        !isMasteryEligible(row) ||
-        masteryRecords[masteryKey] !== true;
+        (isMasteryEligible(row) && masteryRecords[masteryKey] !== true);
 
       let matchLevel = true;
       if (rowType === "魚" && fishLevel !== "全部") {

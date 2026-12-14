@@ -348,12 +348,12 @@ export default function Home() {
 
   const permanentProgress = useMemo(() => {
     const totals = {
-      魚: { owned: 0, total: 0 },
-      蟲: { owned: 0, total: 0 },
-      鳥: { owned: 0, total: 0 },
-      貝: { owned: 0, total: 0 },
-      烹飪: { owned: 0, total: 0 },
-      園藝: { owned: 0, total: 0 },
+      魚: { owned: 0, total: 0, count: 0 },
+      蟲: { owned: 0, total: 0, count: 0 },
+      鳥: { owned: 0, total: 0, count: 0 },
+      貝: { owned: 0, total: 0, count: 0 },
+      烹飪: { owned: 0, total: 0, count: 0 },
+      園藝: { owned: 0, total: 0, count: 0 },
     };
 
     for (const row of rows) {
@@ -367,6 +367,7 @@ export default function Home() {
         : 0;
       totals[row._type].owned += owned;
       totals[row._type].total += maxStars;
+      totals[row._type].count += 1;
     }
 
     return {
@@ -639,6 +640,7 @@ export default function Home() {
               bugTotalStars={permanentProgress.byType.蟲.total}
               birdTotalStars={permanentProgress.byType.鳥.total}
               shellTotalStars={permanentProgress.byType.貝.total}
+              permanentCounts={permanentProgress.byType}
               ownedStars={permanentProgress.owned}
               totalStars={permanentProgress.total}
               filteredCount={filteredRows.length}

@@ -1,6 +1,7 @@
 export const metadata = {
   title: "心動小鎮｜生物圖鑑",
   description: "Heart Town Encyclopedia",
+  icons: { icon: { url: "/xny-heartopia.ico", type: "image/x-icon", sizes: "any" } },
 };
 
 export default function RootLayout({ children }) {

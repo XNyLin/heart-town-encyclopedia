@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import ToggleSwitch from "@/components/ui/ToggleSwitch";
 import InfoPill from "@/components/ui/InfoPill";
-import ShareButton from "@/components/ShareButton";
 import ProgressShare from "@/components/ProgressShare";
 import ProgressBackup from "@/components/ProgressBackup";
 import { CHANGELOG } from "@/lib/changelog";
@@ -380,7 +379,6 @@ export default function ControlPanel({
           <div style={rightColumnCardStyle}>
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "6px", marginBottom: "6px" }}>
               <div style={{ fontSize: "13px", fontWeight: 700, color: "#111" }}>{cookingOnly ? "常駐烹飪進度" : gardeningOnly ? "常駐園藝進度" : "常駐圖鑑進度"}</div>
-              <ShareButton />
             </div>
             <div style={{ display: "grid", gap: "4px", fontSize: "13px", color: "#555", lineHeight: 1.5 }}>
               {cookingOnly ? (

@@ -600,8 +600,9 @@ export default function Home() {
               lineHeight: 1.6,
             }}
           >
-            {loading ? "資料載入中..." : ""}
+            心動小鎮（Heartopia）玩家圖鑑，查詢魚、蟲、鳥、貝、烹飪與園藝，依時段、天氣、地區、季節及愛好等級篩選，記錄星級、精通與圖鑑完成度。
           </p>
+          {loading && <p role="status" style={{ margin: "4px 0 0", fontSize: "13px", color: "#666" }}>資料載入中...</p>}
         </header>
 
         <div style={{ marginBottom: "16px", display: "grid", gap: "8px" }}>

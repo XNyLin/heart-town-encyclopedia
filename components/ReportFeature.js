@@ -30,6 +30,9 @@ export default function ReportFeature() {
   const [screenshot, setScreenshot] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const submittingRef = useRef(false);
+  const isWebsite = form.category === "其他／網站功能";
   const dialogRef = useRef(null);
   const fileRef = useRef(null);
 
@@ -57,6 +60,8 @@ export default function ReportFeature() {
 
   async function submitReport(event) {
     event.preventDefault();
+    if (submittingRef.current || submitted) return;
+    submittingRef.current = true;
     setSubmitting(true);
     setMessage("");
 
@@ -73,10 +78,11 @@ export default function ReportFeature() {
       setForm(initialForm);
       setScreenshot(null);
       if (fileRef.current) fileRef.current.value = "";
-      setMessage("已收到回報，謝謝你的補充！");
+      setSubmitted(true);
     } catch (error) {
       setMessage(error.message || "目前無法送出回報，請稍後再試。");
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   }
@@ -88,6 +94,7 @@ export default function ReportFeature() {
           type="button"
           onClick={() => {
             setMessage("");
+            setSubmitted(false);
             setOpen(true);
           }}
           style={{
@@ -157,6 +164,14 @@ export default function ReportFeature() {
               </button>
             </div>
 
+            {submitted ? (
+              <div role="status" style={{ textAlign: "center", padding: "24px 0 4px", display: "grid", gap: "12px" }}>
+                <div aria-hidden="true" style={{ fontSize: "32px", color: "#18794e" }}>✓</div>
+                <strong style={{ color: "#18794e", fontSize: "19px" }}>回報已成功送出</strong>
+                <p style={{ margin: 0, color: "#555", fontSize: "14px" }}>已收到回報，謝謝你的補充！請勿重複送出。</p>
+                <button type="button" onClick={() => setOpen(false)} style={{ height: "44px", border: 0, borderRadius: "11px", color: "#fff", background: "#111", fontSize: "15px", cursor: "pointer" }}>完成</button>
+              </div>
+            ) : (
             <form onSubmit={submitReport} style={{ display: "grid", gap: "15px", marginTop: "18px" }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
                 {["補充", "錯誤"].map((type) => (
@@ -186,21 +201,21 @@ export default function ReportFeature() {
                 </select>
               </label>
 
-              <label style={{ display: "grid", gap: "6px", color: "#333", fontSize: "14px", fontWeight: 700 }}>
+              {!isWebsite && <label style={{ display: "grid", gap: "6px", color: "#333", fontSize: "14px", fontWeight: 700 }}>
                 等級 *
                 <select name="level" value={form.level} onChange={updateField} style={fieldStyle}>
-                  {Array.from({ length: 12 }, (_, index) => `Lv.${index + 1}`).map((level) => (
+                  {Array.from({ length: 13 }, (_, index) => `Lv.${index + 1}`).map((level) => (
                     <option key={level}>{level}</option>
                   ))}
                 </select>
-              </label>
+              </label>}
 
               <label style={{ display: "grid", gap: "6px", color: "#333", fontSize: "14px", fontWeight: 700 }}>
-                名稱 *
+                {isWebsite ? "問題／功能名稱 *" : "名稱 *"}
                 <input name="name" value={form.name} onChange={updateField} maxLength={80} required style={fieldStyle} />
               </label>
 
-              {form.type === "錯誤" && (
+              {(form.type === "錯誤" || isWebsite) && (
                 <label style={{ display: "grid", gap: "6px", color: "#333", fontSize: "14px", fontWeight: 700 }}>
                   說明 *
                   <textarea
@@ -253,7 +268,7 @@ export default function ReportFeature() {
               >
                 {submitting ? "送出中…" : "送出回報"}
               </button>
-            </form>
+            </form>)}
           </section>
         </div>
       )}

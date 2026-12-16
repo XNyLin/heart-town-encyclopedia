@@ -67,10 +67,10 @@ export default function ProgressBackup({ ready, starRecords, masteryRecords, onI
     finally{setBusy(false);}
   }
 
-  return <div id="progress-backup" style={{marginTop:8,borderTop:compact?"none":"1px solid #eee",paddingTop:compact?0:10,scrollMarginTop:12}}>
-    <button type="button" style={{...button,width:compact?"auto":"100%"}} disabled={!ready} onClick={toggle} aria-expanded={open}>備份／移轉 {open?"−":"+"}</button>
+  return <div id="progress-backup" style={{marginTop:4,borderTop:compact?"none":"1px solid #eee",paddingTop:compact?0:10,scrollMarginTop:12}}>
+    <button type="button" style={{...button,padding:compact?"5px 10px":"8px 11px",width:compact?"auto":"100%"}} disabled={!ready} onClick={toggle} aria-controls="progress-backup-body" aria-expanded={open}>備份／移轉 {open?"−":"+"}</button>
     {open && <p style={{fontSize:12,color:"#666",margin:"7px 0 0",lineHeight:1.5}}>進度僅存於此瀏覽器與網址；換裝置、換網址或清除資料前請備份。</p>}
-    {open&&<div style={{display:"grid",gap:9,marginTop:10,fontSize:12}}>
+    {open&&<div id="progress-backup-body" style={{display:"grid",gap:9,marginTop:10,fontSize:12}}>
       <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
         <button type="button" style={button} disabled={busy} onClick={()=>{try{download(current());setStatus("已開始下載備份。");}catch(error){setStatus(error.message);}}}>匯出 JSON</button>
         <button type="button" style={button} disabled={busy} onClick={()=>input.current?.click()}>匯入 JSON</button>
@@ -92,7 +92,7 @@ export default function ProgressBackup({ ready, starRecords, masteryRecords, onI
       </div>}
       <span role="status" aria-live="polite">{status}</span>
       <details><summary style={{cursor:"pointer"}}>舊站進度移轉</summary><p>用原瀏覽器匯出舊站 JSON，再於本站匯入。</p><div style={{display:"flex",flexWrap:"wrap",gap:8}}><a href="https://xny-heartopia.vercel.app/migration">xny-heartopia 舊站</a><a href="https://heart-town-encyclopedia.vercel.app/migration">heart-town-encyclopedia 舊站</a></div></details>
-      <div style={{color:"#777"}}>僅備份星級與精通，不含篩選；不上傳。</div>
+      <div style={{color:"#595959"}}>僅備份星級與精通，不含篩選；不上傳。</div>
     </div>}
   </div>;
 }

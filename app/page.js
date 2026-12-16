@@ -717,10 +717,10 @@ export default function Home() {
           '-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif',
       }}
     >
-      <style>{`@media (max-width: 768px) { .ht-page { padding: 16px 12px 24px !important; } .ht-header { margin-bottom: 10px !important; } .ht-heading { font-size: 24px !important; } .ht-intro { font-size: 12px !important; line-height: 1.45 !important; } .ht-tab-wrap { margin-bottom: 6px !important; } .ht-tab-strip { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px !important; overflow: visible !important; padding-bottom: 0 !important; } .ht-tab-item { display: block !important; min-width: 0; } .ht-tab-item button { width: 100%; padding: 7px 2px !important; font-size: 12px !important; min-height: 36px; white-space: nowrap; } .ht-tab-divider { display: none; } }`}</style>
+      <style>{`.ht-page :is(button,a,input,select,summary):focus-visible { outline: 2px solid #1565c0 !important; outline-offset: 2px; } @media (max-width: 768px) { .ht-page { padding: 10px 12px 24px !important; } .ht-header { margin-bottom: 6px !important; } .ht-header-title { gap: 4px 8px !important; margin-bottom: 4px !important; } .ht-heading { font-size: 24px !important; } .ht-intro { font-size: 12px !important; line-height: 1.45 !important; } .ht-tab-wrap { margin-bottom: 6px !important; } .ht-tab-strip { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px !important; overflow: visible !important; padding-bottom: 0 !important; } .ht-tab-item { display: block !important; min-width: 0; } .ht-tab-item button { width: 100%; padding: 7px 2px !important; font-size: 12px !important; min-height: 36px; white-space: nowrap; } .ht-tab-divider { display: none; } }`}</style>
       <div style={{ maxWidth: "1000px", width: "100%", margin: "0 auto" }}>
         <header className="ht-header" style={{ marginBottom: "20px" }}>
-          <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px 12px", marginBottom: "10px" }}>
+          <div className="ht-header-title" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px 12px", marginBottom: "10px" }}>
           <h1 className="ht-heading"
             style={{
               fontSize: "34px",
@@ -766,7 +766,7 @@ export default function Home() {
             <div
               key={rowIndex}
               ref={rowIndex === 0 ? tabStripRef : undefined}
-              aria-label="圖鑑分類" className="ht-tab-strip"
+              role="group" aria-label="圖鑑分類" className="ht-tab-strip"
               style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", minWidth: 0, overflowX: "visible", paddingBottom: 0, WebkitOverflowScrolling: "touch" }}
             >
               {types.map((type) => {
@@ -778,7 +778,7 @@ export default function Home() {
                     className="ht-tab-item"
                     style={{ display: "inline-flex", alignItems: "center", gap: "8px", flexShrink: 0 }}
                   >
-                    <button
+                    <button type="button"
                       onClick={() => setTab(type)}
                       aria-pressed={active}
                       style={{
@@ -792,7 +792,7 @@ export default function Home() {
                       {TAB_LABELS[type]}
                     </button>
                     {showDivider && (
-                      <span className="ht-tab-divider" aria-hidden="true" style={{ color: "#bbb", fontSize: "18px", fontWeight: 600 }}>｜</span>
+                      <span className="ht-tab-divider" aria-hidden="true" style={{ color: "#767676", fontSize: "18px", fontWeight: 600 }}>｜</span>
                     )}
                   </div>
                 );
@@ -930,7 +930,7 @@ export default function Home() {
                         cursor: "pointer",
                       }}
                     >
-                      {season}圖鑑
+                      <h2 style={{display:"inline",fontSize:"inherit",fontWeight:"inherit",margin:0}}>{season}圖鑑</h2>
                     </summary>
                   )}
                   <BioTable
@@ -985,13 +985,13 @@ export default function Home() {
             marginTop: "28px",
             textAlign: "center",
             fontSize: "13px",
-            color: "#888",
+            color: "#595959",
           }}
         >
-          {catalogUpdatedAt && <div style={{ marginBottom: "12px", fontSize: "12px", lineHeight: 1.6 }}>
+          {catalogUpdatedAt && <div role="status" style={{ marginBottom: "8px", fontSize: "12px", lineHeight: 1.6 }}>
             更新：{new Date(catalogUpdatedAt).toLocaleString("zh-TW", { timeZone: "Asia/Taipei", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
-            {catalogStatus === "checking" && <span> · {slowLoading ? "更新較慢" : "更新中"}</span>}
-            {catalogStatus === "fallback" && <span> · 使用備援資料 <button type="button" onClick={() => setLoadAttempt(n => n + 1)} style={{ background: "none", border: 0, padding: "4px", color: "#555", textDecoration: "underline", cursor: "pointer" }}>重試更新</button></span>}
+            
+            {catalogStatus === "fallback" && <span> · 備援資料 <button type="button" onClick={() => setLoadAttempt(n => n + 1)} style={{ background: "none", border: 0, padding: "4px", color: "#555", textDecoration: "underline", cursor: "pointer" }}>重試</button></span>}
           </div>}
           Powered By{" "}
           <a

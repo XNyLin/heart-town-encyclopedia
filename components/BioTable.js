@@ -37,7 +37,7 @@ function formatNoteDisplay(type, value) {
 }
 
 function NoMastery() {
-  return <span style={{ color: "#888", fontSize: "11px", whiteSpace: "nowrap" }} aria-label="此條目無精通">無精通</span>;
+  return <span style={{ color: "#595959", fontSize: "11px", whiteSpace: "nowrap" }} aria-label="此條目無精通">無精通</span>;
 }
 
 function formatPlaceDisplay(value) {
@@ -107,7 +107,7 @@ function StarSelector({ name, value, onChange, maxStars = 5, mobile = false }) {
             style={{
               border: "none",
               background: "transparent",
-              color: active ? "#111" : "#c7c7c7",
+              color: active ? "#111" : "#767676",
               padding: 0,
               width: mobile ? "32px" : "28px",
               height: mobile ? "36px" : "32px",
@@ -138,14 +138,14 @@ function MasteryCheckbox({ row, records, ready, onChange, showLabel = false }) {
   const key = getMasteryKey(row);
 
   return (
-    <label style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "6px", minWidth: "36px", minHeight: "36px", boxSizing: "border-box", padding: "6px", touchAction: "manipulation", cursor: ready ? "pointer" : "default", whiteSpace: "nowrap" }}>
+    <label style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "6px", minWidth: "44px", minHeight: "44px", boxSizing: "border-box", padding: "6px", touchAction: "manipulation", cursor: ready ? "pointer" : "default", whiteSpace: "nowrap" }}>
       <input
         type="checkbox"
         checked={records[key] === true}
         disabled={!ready}
         onChange={(event) => onChange(key, event.target.checked)}
         aria-label={`${name} 精通`}
-        style={{ width: "16px", height: "16px", margin: 0, accentColor: "#111", cursor: ready ? "pointer" : "default" }}
+        style={{ width: "18px", height: "18px", margin: 0, accentColor: "#111", cursor: ready ? "pointer" : "default" }}
       />
       {showLabel && <span>精通</span>}
     </label>
@@ -201,10 +201,10 @@ export default function BioTable({
 
   if (isMobile) {
     return (
-      <section style={{ ...panelStyle, padding: "12px" }}>
+      <section aria-label="圖鑑資料" style={{ ...panelStyle, padding: "10px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", gap: "8px" }}>
           <div style={{ fontSize: "14px", fontWeight: 700, color: "#333" }}>圖鑑資料</div>
-          <button onClick={() => setLevelSort(getNextLevelSort(levelSort))} style={{ ...miniChipStyle, height: "32px", display: "inline-flex", alignItems: "center", gap: "6px" }}>
+          <button type="button" aria-label="切換等級排序" onClick={() => setLevelSort(getNextLevelSort(levelSort))} style={{ ...miniChipStyle, height: "32px", display: "inline-flex", alignItems: "center", gap: "6px" }}>
             等級 {getLevelSortIcon(levelSort)}
           </button>
         </div>
@@ -212,7 +212,7 @@ export default function BioTable({
         {loading ? (
           <div style={{ padding: "16px 4px", color: "#666" }}>載入中…</div>
         ) : filteredRows.length === 0 ? (
-          <div style={{ padding: "16px 4px", color: "#777", fontSize: "13px", textAlign: "center" }}>查無結果</div>
+          <div style={{ padding: "16px 4px", color: "#595959", fontSize: "13px", textAlign: "center" }}>查無結果</div>
         ) : (
           <div style={{ display: "grid", gap: cookingOnly ? "6px" : "10px" }}>
             {filteredRows.map((row, index) => {
@@ -228,7 +228,7 @@ export default function BioTable({
 
               const infoRow = (label, content) => (
                 <div style={{ display: "grid", gridTemplateColumns: "52px minmax(0, 1fr)", gap: "8px", alignItems: "start" }}>
-                  <span style={{ color: "#888" }}>{label}</span>
+                  <span style={{ color: "#595959" }}>{label}</span>
                   <span style={{ minWidth: 0 }}>{content}</span>
                 </div>
               );
@@ -250,7 +250,7 @@ export default function BioTable({
                       {infoRow("天氣", formatWeatherDisplay(weather))}
                       {infoRow("時段", formatPeriodDisplay(period))}
                       <div style={{ display: "grid", gridTemplateColumns: "52px minmax(0, 1fr)", gap: "8px", alignItems: "start" }}>
-                        <span style={{ color: "#888" }}>地點</span>
+                        <span style={{ color: "#595959" }}>地點</span>
                         <button
                           onClick={() => setPlaceFilter(place)}
                           style={{
@@ -280,7 +280,7 @@ export default function BioTable({
                         </div>
                       )}
                       {String(note ?? "").trim() && <>
-                        <div style={{ color: "#888", marginBottom: cookingOnly ? "2px" : "6px" }}>{noteLabel ?? (type === "園藝" ? "收成時間" : type === "烹飪" ? "食材" : "Note.")}</div>
+                        <div style={{ color: "#595959", marginBottom: cookingOnly ? "2px" : "6px" }}>{noteLabel ?? (type === "園藝" ? "收成時間" : type === "烹飪" ? "食材" : "Note.")}</div>
                         <div style={{ whiteSpace: "pre-line", lineHeight: 1.5, overflowWrap: "break-word" }}>{formatNoteDisplay(type, note)}</div>
                       </>}
                     </div>
@@ -295,39 +295,39 @@ export default function BioTable({
   }
 
   return (
-    <section style={{ ...panelStyle, padding: "10px 14px", overflowX: "auto" }}>
+    <section aria-label="圖鑑資料" style={{ ...panelStyle, padding: "10px 14px", overflowX: "auto" }}>
       {loading ? (
         <div style={{ padding: "20px", color: "#666" }}>載入中…</div>
       ) : (
         <table style={{ width: "100%", minWidth: cookingOnly ? "580px" : "850px", borderCollapse: "collapse", tableLayout: "fixed" }}>
           <thead>
             <tr>
-              <th style={{ ...mobileThStyle, width: "34px", textAlign: "center" }}>類型</th>
-              <th style={{ ...mobileThStyle, width: "54px", textAlign: "center" }}>
+              <th scope="col" style={{ ...mobileThStyle, width: "34px", textAlign: "center" }}>類型</th>
+              <th scope="col" style={{ ...mobileThStyle, width: "54px", textAlign: "center" }}>
                 <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "4px" }}>
                   等級
-                  <button onClick={() => setLevelSort(getNextLevelSort(levelSort))} style={{ ...sortIconButtonStyle, width: "20px", height: "20px", fontSize: "11px" }}>
+                  <button type="button" aria-label="切換等級排序" onClick={() => setLevelSort(getNextLevelSort(levelSort))} style={{ ...sortIconButtonStyle, width: "20px", height: "20px", fontSize: "11px" }}>
                     {getLevelSortIcon(levelSort)}
                   </button>
                 </div>
               </th>
-              <th style={{ ...mobileThStyle, width: cookingOnly ? "220px" : "112px" }}>名稱</th>
+              <th scope="col" style={{ ...mobileThStyle, width: cookingOnly ? "220px" : "112px" }}>名稱</th>
               {!cookingOnly && <>
-                <th style={{ ...mobileThStyle, width: "68px" }}>天氣</th>
-                <th style={{ ...mobileThStyle, width: "108px" }}>時段</th>
-                <th style={{ ...mobileThStyle, width: "106px" }}>地點</th>
+                <th scope="col" style={{ ...mobileThStyle, width: "68px" }}>天氣</th>
+                <th scope="col" style={{ ...mobileThStyle, width: "108px" }}>時段</th>
+                <th scope="col" style={{ ...mobileThStyle, width: "106px" }}>地點</th>
               </>}
-              <th style={{ ...mobileThStyle, width: "152px" }}>星數</th>
+              <th scope="col" style={{ ...mobileThStyle, width: "152px" }}>星數</th>
               {showMastery && (
-                <th style={{ ...mobileThStyle, width: "54px", textAlign: "center" }}>精通</th>
+                <th scope="col" style={{ ...mobileThStyle, width: "54px", textAlign: "center" }}>精通</th>
               )}
-              <th style={{ ...mobileThStyle }}>{noteLabel ?? (cookingOnly ? (filteredRows[0]?._type === "園藝" ? "收成時間" : "食材") : "Note")}</th>
+              <th scope="col" style={{ ...mobileThStyle }}>{noteLabel ?? (cookingOnly ? (filteredRows[0]?._type === "園藝" ? "收成時間" : "食材") : "Note")}</th>
             </tr>
           </thead>
           <tbody>
             {filteredRows.length === 0 ? (
               <tr>
-                <td colSpan={(cookingOnly ? 5 : 8) + (showMastery ? 1 : 0)} style={{ padding: "20px", textAlign: "center", color: "#777", fontSize: "13px" }}>查無結果</td>
+                <td colSpan={(cookingOnly ? 5 : 8) + (showMastery ? 1 : 0)} style={{ padding: "20px", textAlign: "center", color: "#595959", fontSize: "13px" }}>查無結果</td>
               </tr>
             ) : (
               filteredRows.map((row, index) => {

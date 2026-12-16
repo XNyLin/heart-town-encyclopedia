@@ -205,7 +205,7 @@ export default function ControlPanel({
   function renderLog(log) {
     return (
       <div key={`${log.date}-${log.version || ""}`}>
-        <div style={{ fontSize: "12px", color: "#888", marginBottom: "8px" }}>
+        <div style={{ fontSize: "12px", color: "#595959", marginBottom: "8px" }}>
           {log.version ? `${log.date} · ${log.version}` : log.date}
         </div>
         <div style={{ display: "grid", gap: "4px", fontSize: "13px", color: "#555", lineHeight: 1.5 }}>
@@ -224,7 +224,7 @@ export default function ControlPanel({
   const levelSelect = (label, value, setter, levels) => (
     <div style={isMobile ? mobileLevelItemStyle : filterItemStyle}>
       <span style={filterLabelStyle}>{label}</span>
-      <select value={value} onChange={(e) => setter(e.target.value)} style={isMobile ? mobileLevelSelectStyle : levelSelectStyle}>
+      <select aria-label={label} value={value} onChange={(e) => setter(e.target.value)} style={isMobile ? mobileLevelSelectStyle : levelSelectStyle}>
         {[...new Set([1, ...levels.map(Number).filter(level => Number.isInteger(level) && level > 0)])].sort((a,b) => a-b).map((level) => (
           <option key={level} value={level}>{level}</option>
         ))}
@@ -249,7 +249,7 @@ export default function ControlPanel({
           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
             <InfoPill label="時段" value={autoPeriod ? effectivePeriodName : ""}>
               {!autoPeriod && (
-                <select
+                <select aria-label="時段"
                   value={manualPeriod}
                   onChange={(e) => setManualPeriod(e.target.value)}
                   style={{
@@ -272,13 +272,13 @@ export default function ControlPanel({
                 </select>
               )}
               <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", marginLeft: "8px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
-                <ToggleSwitch checked={autoPeriod} onChange={setAutoPeriod} />
+                <ToggleSwitch label="自動時段" checked={autoPeriod} onChange={setAutoPeriod} />
                 自動
               </div>
             </InfoPill>
             <div style={filterItemStyle}>
               <span style={filterLabelStyle}>天氣</span>
-              <select value={weatherFilter} onChange={(e) => setWeatherFilter(e.target.value)} style={{ ...compactSelectStyle, width: "auto", minWidth: 0 }}>
+              <select aria-label="天氣" value={weatherFilter} onChange={(e) => setWeatherFilter(e.target.value)} style={{ ...compactSelectStyle, width: "auto", minWidth: 0 }}>
                 <option value="全部">全部</option>
                 <option value="晴天">晴天 ☀️</option>
                 <option value="雨/雪">雨/雪 ☔️⛄️</option>
@@ -296,11 +296,11 @@ export default function ControlPanel({
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: "16px", alignItems: "center" }}>
             <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
-              <ToggleSwitch checked={hideFullStars} onChange={setHideFullStars} />
+              <ToggleSwitch label="隱藏滿星" checked={hideFullStars} onChange={setHideFullStars} />
               隱藏滿星
             </div>
             <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
-              <ToggleSwitch checked={hideMastered} onChange={setHideMastered} />
+              <ToggleSwitch label="隱藏精通" checked={hideMastered} onChange={setHideMastered} />
               隱藏精通
             </div>
           </div>
@@ -309,7 +309,7 @@ export default function ControlPanel({
             {!nonGeographic && (
             <div style={filterItemStyle}>
               <span style={filterLabelStyle}>地區</span>
-              <select value={areaFilter} onChange={(e) => setAreaFilter(e.target.value)} style={compactSelectStyle}>
+              <select aria-label="地區" value={areaFilter} onChange={(e) => setAreaFilter(e.target.value)} style={compactSelectStyle}>
                 {["全部", "中心城區", "北部", "東部", "西部", "南部", "鯨落峽谷"].map((item) => (
                   <option key={item} value={item}>{item}</option>
                 ))}
@@ -358,7 +358,7 @@ export default function ControlPanel({
   ) : (
     <div style={{ minWidth: 0, width: "100%", display: "grid", gap: "12px" }}>
           <div style={rightColumnCardStyle}>
-            <div style={{ fontSize: "13px", fontWeight: 700, color: "#111", marginBottom: "6px" }}>圖鑑筆數</div>
+            <h2 style={{ fontSize: "13px", fontWeight: 700, color: "#111", margin: "0 0 6px" }}>圖鑑筆數</h2>
             <div style={{ display: "grid", gap: "4px", fontSize: "13px", color: "#555", lineHeight: 1.5 }}>
               {tab === "全部" && <div>🐟 {fishCount} 筆｜🐞 {bugCount} 筆｜🕊 {birdCount} 筆｜🐚 {shellCount} 筆</div>}
               {cookingOnly && <div>🍽️ 烹飪 {cookingCount} 筆</div>}
@@ -371,7 +371,7 @@ export default function ControlPanel({
 
           <div style={rightColumnCardStyle}>
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "6px", marginBottom: "6px" }}>
-              <div style={{ fontSize: "13px", fontWeight: 700, color: "#111" }}>{cookingOnly ? "常駐烹飪進度" : gardeningOnly ? "常駐園藝進度" : "常駐圖鑑進度"}</div>
+              <h2 style={{ fontSize: "13px", fontWeight: 700, color: "#111", margin: 0 }}>{cookingOnly ? "常駐烹飪進度" : gardeningOnly ? "常駐園藝進度" : "常駐圖鑑進度"}</h2>
             </div>
             <div style={{ display: "grid", gap: "4px", fontSize: "13px", color: "#555", lineHeight: 1.5 }}>
               {cookingOnly ? (
@@ -399,7 +399,7 @@ export default function ControlPanel({
   const updateLogs = (
     <div style={{ minWidth: 0, width: "100%" }}>
           <div style={rightColumnCardStyle}>
-            <div style={{ fontSize: "13px", fontWeight: 700, color: "#111", marginBottom: "6px" }}>更新日誌</div>
+            <h2 style={{ fontSize: "13px", fontWeight: 700, color: "#111", margin: "0 0 6px" }}>更新日誌</h2>
             {latestLog ? (
               <>
                 {renderLog(latestLog)}
@@ -415,7 +415,7 @@ export default function ControlPanel({
                 )}
               </>
             ) : (
-              <div style={{ fontSize: "13px", color: "#888" }}>無更新</div>
+              <div style={{ fontSize: "13px", color: "#595959" }}>無更新</div>
             )}
           </div>
         </div>
@@ -445,20 +445,20 @@ export default function ControlPanel({
           .ht-control-stats, .ht-control-logs { padding: 0; margin-top: 16px; }
         }
       `}</style>
-      <section className="ht-control-filters">
+      <section className="ht-control-filters" aria-label="圖鑑搜尋與篩選">
         <div className="ht-desktop-search" style={{ position: "relative", marginBottom: "12px" }}>
-          <input aria-label="搜尋圖鑑" type="search" placeholder={cookingOnly ? "料理／食材" : gardeningOnly ? "園藝／備註" : "名稱／地點"} value={keyword} onChange={e => setKeyword(e.target.value)} style={{ ...inputStyle, width: "100%", height: "38px", paddingRight: keyword ? "38px" : "12px" }} />
-          {keyword && <button type="button" aria-label="清除搜尋" onClick={() => setKeyword("")} style={{ position: "absolute", right: "4px", top: "3px", width: "32px", height: "32px", border: 0, background: "#fff", color: "#555", fontSize: "20px", cursor: "pointer" }}>×</button>}
+          <input aria-label="搜尋圖鑑" type="search" placeholder={cookingOnly ? "料理／食材" : gardeningOnly ? "花色／收成時間" : "名稱／地點"} value={keyword} onChange={e => setKeyword(e.target.value)} style={{ ...inputStyle, width: "100%", height: "44px", paddingRight: keyword ? "48px" : "12px" }} />
+          {keyword && <button type="button" aria-label="清除搜尋" onClick={() => setKeyword("")} style={{ position: "absolute", right: 0, top: 0, width: "44px", height: "44px", borderRadius: "10px", border: 0, background: "#fff", color: "#555", fontSize: "20px", cursor: "pointer" }}>×</button>}
         </div>
-        <div className="ht-mobile-toolbar" style={{ padding: "6px 0" }}>
+        <div className="ht-mobile-toolbar" style={{ padding: "3px 0" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap", minWidth: 0 }}>
             <div style={{ position: "relative", flex: "1 1 100px", minWidth: 0 }}>
-              <input aria-label="搜尋圖鑑" type="search" placeholder={cookingOnly ? "料理／食材" : gardeningOnly ? "園藝／備註" : "名稱／地點"} value={keyword} onChange={e => setKeyword(e.target.value)} style={{ ...inputStyle, fontSize: "16px", height: "38px", paddingRight: keyword ? "38px" : "12px" }} />
-              {keyword && <button type="button" aria-label="清除搜尋" onClick={() => setKeyword("")} style={{ position: "absolute", right: "4px", top: "3px", width: "32px", height: "32px", border: 0, background: "#fff", color: "#555", fontSize: "20px", cursor: "pointer" }}>×</button>}
+              <input aria-label="搜尋圖鑑" type="search" placeholder={cookingOnly ? "料理／食材" : gardeningOnly ? "花色／收成時間" : "名稱／地點"} value={keyword} onChange={e => setKeyword(e.target.value)} style={{ ...inputStyle, fontSize: "16px", height: "44px", paddingRight: keyword ? "48px" : "12px" }} />
+              {keyword && <button type="button" aria-label="清除搜尋" onClick={() => setKeyword("")} style={{ position: "absolute", right: 0, top: 0, width: "44px", height: "44px", borderRadius: "10px", border: 0, background: "#fff", color: "#555", fontSize: "20px", cursor: "pointer" }}>×</button>}
             </div>
-            <button type="button" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen(v => !v)} style={{ ...miniChipStyle, height: "38px", flexShrink: 0, background: mobileFiltersOpen ? "#111" : "#fff", color: mobileFiltersOpen ? "#fff" : "#333" }}>篩選 {activeFilters.length ? "("+activeFilters.length+")" : ""} {mobileFiltersOpen ? "−" : "+"}</button>
-            <a href="#collection-progress" style={{ ...miniChipStyle, height: "38px", display: "inline-flex", alignItems: "center", flexShrink: 0, textDecoration: "none", boxSizing: "border-box", padding: "0 10px" }}>進度</a>
-            <a href="#report-feature" style={{ ...miniChipStyle, height: "38px", display: "inline-flex", alignItems: "center", flexShrink: 0, textDecoration: "none", boxSizing: "border-box", padding: "0 8px" }}>回報</a>
+            <button type="button" aria-controls="catalog-filter-body" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen(v => !v)} style={{ ...miniChipStyle, height: "44px", flexShrink: 0, background: mobileFiltersOpen ? "#111" : "#fff", color: mobileFiltersOpen ? "#fff" : "#333" }}>篩選 {activeFilters.length ? "("+activeFilters.length+")" : ""} {mobileFiltersOpen ? "−" : "+"}</button>
+            <a href="#collection-progress" style={{ ...miniChipStyle, height: "44px", display: "inline-flex", alignItems: "center", flexShrink: 0, textDecoration: "none", boxSizing: "border-box", padding: "0 10px" }}>進度</a>
+            <a href="#report-feature" style={{ ...miniChipStyle, height: "44px", display: "inline-flex", alignItems: "center", flexShrink: 0, textDecoration: "none", boxSizing: "border-box", padding: "0 8px" }}>回報</a>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "5px", fontSize: "12px", color: "#555" }}>
             <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:4,flex:"1 1 0",minWidth:0}}><span aria-live="polite">{loading ? "載入中…" : dataError ? "讀取失敗" : filteredCount + " 筆"} · </span>{activeFilters.length ? filterChips : <span>無額外篩選</span>}</div>
@@ -466,16 +466,16 @@ export default function ControlPanel({
           </div>
 
         </div>
-        <div className={`ht-filter-body ${mobileFiltersOpen ? "ht-open" : ""}`} aria-label="篩選條件">
+        <div id="catalog-filter-body" className={`ht-filter-body ${mobileFiltersOpen ? "ht-open" : ""}`} aria-label="篩選條件">
           {filterControls}
           <button className="ht-mobile-done" type="button" onClick={() => setMobileFiltersOpen(false)} style={{ ...miniChipStyle, width: "100%", marginTop: "10px" }}>完成</button>
         </div>
       </section>
-      <div className="ht-control-results" id="catalog-results">{children}</div>
-      <section className="ht-control-stats" id="collection-progress" style={{ scrollMarginTop: "140px" }}>
+      <div className="ht-control-results" role="region" aria-label="圖鑑搜尋結果" id="catalog-results">{children}</div>
+      <section className="ht-control-stats" aria-label="圖鑑筆數與進度" id="collection-progress" style={{ scrollMarginTop: "140px" }}>
         {statsAndProgress}
       </section>
-      <section className="ht-control-logs">{updateLogs}</section>
+      <section className="ht-control-logs" aria-label="更新日誌">{updateLogs}</section>
     </div>
   );
 }

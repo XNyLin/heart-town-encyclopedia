@@ -29,7 +29,7 @@ import {
 
 import { chipStyle } from "@/styles/bioStyles";
 import snapshot from "@/public/catalog-snapshot.json";
-import { validateCatalogPayload } from "@/lib/catalog-validation";
+import { validateCatalogPayload } from "@/lib/catalog-validation.mjs";
 
 const CATALOG_CACHE_KEY = "heartTownCatalogCacheV1";
 

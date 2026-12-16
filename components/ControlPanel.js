@@ -5,6 +5,7 @@ import ToggleSwitch from "@/components/ui/ToggleSwitch";
 import InfoPill from "@/components/ui/InfoPill";
 import ShareButton from "@/components/ShareButton";
 import ProgressShare from "@/components/ProgressShare";
+import ProgressBackup from "@/components/ProgressBackup";
 import { CHANGELOG } from "@/lib/changelog";
 import {
   panelStyle,
@@ -55,6 +56,10 @@ export default function ControlPanel({
   birdTotalStars,
   shellTotalStars,
   progressReady = false,
+  backupReady = false,
+  backupStarRecords = {},
+  backupMasteryRecords = {},
+  onImportBackup,
   permanentCounts = {},
   ownedStars,
   totalStars,
@@ -395,6 +400,7 @@ export default function ControlPanel({
               </>}
             </div>
             <ProgressShare ready={progressReady} percent={collectionProgress} owned={ownedStars} total={totalStars} rows={progressShareRows} />
+            <ProgressBackup ready={backupReady} starRecords={backupStarRecords} masteryRecords={backupMasteryRecords} onImport={onImportBackup} />
           </div>
         </div>
 

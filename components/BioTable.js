@@ -239,6 +239,7 @@ export default function BioTable({
                     <span style={{ fontSize: "18px", flexShrink: 0 }}>{getTypeEmoji(type)}</span>
                     {(!cookingOnly || level !== "") && <span style={{ flexShrink: 0, fontSize: "13px", fontWeight: 700, color: "#444" }}>Lv.{level}</span>}
                     <span style={{ fontSize: "16px", fontWeight: 800, color: "#111", minWidth: 0, maxWidth: "100%", overflowWrap: "anywhere" }}>{name}</span>
+                    {cookingOnly && !isMasteryEligible(row) && <NoMastery />}
                     <span style={{ flexShrink: 0, marginLeft: "auto" }}>
                       <StarSelector name={name} value={starValue} onChange={setStarRecord} maxStars={getMaxStars(name)} mobile />
                     </span>

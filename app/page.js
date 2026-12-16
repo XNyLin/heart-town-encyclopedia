@@ -475,7 +475,7 @@ export default function Home() {
       const matchTab =
         tab === "全部" ? ["魚", "蟲", "鳥", "貝"].includes(rowType) : tab === "貓" || tab === "狗" ? false : rowType === tab;
       const matchWeather = nonGeographic || matchesWeather(rowWeather, weatherFilter);
-      const matchSeason = seasonFilter === "全部" ? true : rowSeason === seasonFilter;
+      const matchSeason = nonGeographic || seasonFilter === "全部" || rowSeason === seasonFilter;
       const matchArea = nonGeographic || matchesArea(rowArea, areaFilter);
       const matchPeriod = nonGeographic || matchesPeriod(rowPeriod, effectivePeriod);
       const placeFilterTargets = getPlaceFilterTargets(placeFilter);
@@ -574,7 +574,7 @@ export default function Home() {
       areaFilter !== "全部" ? "地區：" + areaFilter : "",
       placeFilter ? "地點：" + placeFilter : "",
     ] : []),
-    seasonFilter !== "全部" ? "季節：" + seasonFilter : "",
+    geographicTab && seasonFilter !== "全部" ? "季節：" + seasonFilter : "",
     keyword.trim() ? "搜尋：" + keyword.trim() : "",
     ...[
       ["魚", "釣魚", fishLevel], ["蟲", "捕蟲", bugLevel],

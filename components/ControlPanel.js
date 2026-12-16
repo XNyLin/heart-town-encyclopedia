@@ -24,6 +24,7 @@ export default function ControlPanel({
   currentTimeInfo,
   children,
   loading = false,
+  dataError = false,
   activeFilters = [],
   resetFilters,
   effectivePeriodName,
@@ -368,7 +369,9 @@ export default function ControlPanel({
           </div>
         </div>
   );
-  const statsAndProgress = loading ? (
+  const statsAndProgress = dataError ? (
+    <div role="alert" style={rightColumnCardStyle}>圖鑑資料讀取失敗，暫不顯示完成度。</div>
+  ) : loading ? (
     <div role="status" aria-busy="true" style={{ display: "grid", gap: "12px" }}>
       <div style={rightColumnCardStyle}><strong style={{ fontSize: "13px" }}>圖鑑筆數</strong><p style={{ margin: "8px 0 0", fontSize: "13px", color: "#666" }}>資料載入中…</p></div>
       <div style={rightColumnCardStyle}><strong style={{ fontSize: "13px" }}>常駐圖鑑進度</strong><p style={{ margin: "8px 0 0", fontSize: "13px", color: "#666" }}>讀取圖鑑及本機紀錄中…</p></div>
@@ -469,9 +472,10 @@ export default function ControlPanel({
             </div>
             <button type="button" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen(v => !v)} style={{ ...miniChipStyle, height: "38px", flexShrink: 0, background: mobileFiltersOpen ? "#111" : "#fff", color: mobileFiltersOpen ? "#fff" : "#333" }}>篩選 {activeFilters.length ? "("+activeFilters.length+")" : ""} {mobileFiltersOpen ? "−" : "+"}</button>
             <a href="#collection-progress" style={{ ...miniChipStyle, height: "38px", display: "inline-flex", alignItems: "center", flexShrink: 0, textDecoration: "none", boxSizing: "border-box", padding: "0 10px" }}>進度</a>
+            <a href="#report-feature" style={{ ...miniChipStyle, height: "38px", display: "inline-flex", alignItems: "center", flexShrink: 0, textDecoration: "none", boxSizing: "border-box", padding: "0 8px" }}>回報</a>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "5px", fontSize: "12px", color: "#555" }}>
-            <span style={{ overflowX: "auto", whiteSpace: "nowrap", flex: 1, minWidth: 0 }} aria-live="polite">{loading ? "載入中…" : filteredCount + " 筆"} · {activeFilters.length ? activeFilters.join("／") : "未啟用額外篩選"}</span>
+            <span style={{ overflowX: "auto", whiteSpace: "nowrap", flex: 1, minWidth: 0 }} aria-live="polite">{loading ? "載入中…" : dataError ? "讀取失敗" : filteredCount + " 筆"} · {activeFilters.length ? activeFilters.join("／") : "未啟用額外篩選"}</span>
             {activeFilters.length > 0 && <button type="button" onClick={resetFilters} style={{ border: 0, background: "transparent", color: "#444", fontSize: "12px", padding: "4px 0", flexShrink: 0, cursor: "pointer" }}>清除全部</button>}
           </div>
 

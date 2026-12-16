@@ -127,6 +127,18 @@ export default function Home() {
   const [autoPeriod, setAutoPeriod] = useState(true);
   const [manualPeriod, setManualPeriod] = useState("全部");
   const [isMobile, setIsMobile] = useState(false);
+  const tabStripRef = useRef(null);
+
+  useEffect(() => {
+    if (!isMobile || !tabStripRef.current) return;
+    const strip = tabStripRef.current;
+    const selected = strip.querySelector('[aria-pressed="true"]');
+    if (!selected) return;
+    const a = selected.getBoundingClientRect();
+    const b = strip.getBoundingClientRect();
+    if (a.left < b.left) strip.scrollLeft -= b.left - a.left + 8;
+    else if (a.right > b.right) strip.scrollLeft += a.right - b.right + 8;
+  }, [tab, isMobile]);
 
   useEffect(() => {
     try {
@@ -601,17 +613,17 @@ export default function Home() {
       style={{
         minHeight: "100vh",
         background: "#f7f7f7",
-        padding: "28px 16px 92px",
+        padding: isMobile ? "16px 12px 92px" : "28px 16px 92px",
         fontFamily:
           '-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif',
       }}
     >
       <div style={{ maxWidth: "1000px", width: "100%", margin: "0 auto" }}>
-        <header style={{ marginBottom: "20px" }}>
+        <header style={{ marginBottom: isMobile ? "10px" : "20px" }}>
           <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px 12px", marginBottom: "10px" }}>
           <h1
             style={{
-              fontSize: isMobile ? "30px" : "34px",
+              fontSize: isMobile ? "24px" : "34px",
               lineHeight: 1.1,
               fontWeight: 800,
               margin: 0,
@@ -637,9 +649,9 @@ export default function Home() {
           <p
             style={{
               margin: 0,
-              fontSize: isMobile ? "14px" : "15px",
+              fontSize: isMobile ? "12px" : "15px",
               color: "#666",
-              lineHeight: 1.6,
+              lineHeight: isMobile ? 1.45 : 1.6,
             }}
           >
             心動小鎮（Heartopia）玩家圖鑑，查詢魚、蟲、鳥、貝、烹飪與園藝，依時段、天氣、地區、季節及愛好等級篩選，記錄星級、精通與圖鑑完成度。
@@ -655,11 +667,13 @@ export default function Home() {
           </details>
         </header>
 
-        <div style={{ marginBottom: "16px", display: "grid", gap: "8px" }}>
+        <div style={{ marginBottom: isMobile ? "6px" : "16px", display: "grid", gap: "8px", minWidth: 0 }}>
           {TOP_TAB_ROWS.map((types, rowIndex) => (
             <div
               key={rowIndex}
-              style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px" }}
+              ref={rowIndex === 0 ? tabStripRef : undefined}
+              aria-label="圖鑑分類"
+              style={{ display: "flex", flexWrap: isMobile ? "nowrap" : "wrap", alignItems: "center", gap: "8px", minWidth: 0, overflowX: isMobile ? "auto" : "visible", paddingBottom: isMobile ? "5px" : 0, WebkitOverflowScrolling: "touch" }}
             >
               {types.map((type) => {
                 const active = tab === type;
@@ -667,11 +681,13 @@ export default function Home() {
                 return (
                   <div
                     key={type}
-                    style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}
+                    style={{ display: "inline-flex", alignItems: "center", gap: "8px", flexShrink: 0 }}
                   >
                     <button
                       onClick={() => setTab(type)}
+                      aria-pressed={active}
                       style={{
+                        whiteSpace: "nowrap",
                         ...chipStyle,
                         background: active ? "#111" : "#f1f1f1",
                         color: active ? "#fff" : "#333",
@@ -698,6 +714,7 @@ export default function Home() {
           <>
             <ControlPanel
               currentTimeInfo={currentTimeInfo}
+              loading={loading}
               activeFilters={activeFilters}
               resetFilters={resetFilters}
               effectivePeriodName={effectivePeriodName}
@@ -768,7 +785,7 @@ export default function Home() {
               setHideFullStars={setHideFullStars}
               hideMastered={hideMastered}
               setHideMastered={setHideMastered}
-            />
+            >
 
             {geographicTab && (
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", margin: "12px 0", fontSize: "13px", color: "#555" }}>
@@ -855,6 +872,7 @@ export default function Home() {
             )}
 
             {!["魚", "蟲", "鳥"].includes(tab) ? null : <SourceBlock tab={tab} />}
+            </ControlPanel>
           </>
         )}
 

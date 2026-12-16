@@ -35,6 +35,7 @@ export default function ControlPanel({
   weatherFilter,
   setWeatherFilter,
   seasonFilter,
+  seasonOptions = ["常駐"],
   setSeasonFilter,
   areaFilter,
   setAreaFilter,
@@ -317,13 +318,9 @@ export default function ControlPanel({
 
             <div style={filterItemStyle}>
               <span style={filterLabelStyle}>季節</span>
-              <select value={seasonFilter} onChange={(e) => setSeasonFilter(e.target.value)} style={compactSelectStyle}>
+              <select aria-label="季節" value={seasonFilter} onChange={(e) => setSeasonFilter(e.target.value)} style={compactSelectStyle}>
                 <option value="全部">全部</option>
-                <option value="常駐">常駐</option>
-                <option value="尋鯨季">尋鯨季</option>
-                <option value="冰雪季">冰雪季</option>
-                <option value="夢光影">夢光影</option>
-                <option value="拼合街市">拼合街市</option>
+                {seasonOptions.map(season => <option key={season} value={season}>{season}</option>)}
               </select>
             </div>
           </div>}

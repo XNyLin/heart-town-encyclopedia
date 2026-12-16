@@ -32,7 +32,8 @@ import {
 import { chipStyle } from "@/styles/bioStyles";
 import snapshot from "@/public/catalog-snapshot.json";
 import seasonSnapshot from "@/public/season-snapshot.json";
-import { validateSeasonRows, sortSeasonNames } from "@/lib/season-order.mjs";
+import { validateSeasonRows, sortSeasonNames, getSeasonOptions } from "@/lib/season-order.mjs";
+import { matchesMasteryFilter } from "@/lib/mastery-filter.mjs";
 import { validateCatalogPayload, normalizeCatalogType } from "@/lib/catalog-validation.mjs";
 
 const CATALOG_CACHE_KEY = "heartTownCatalogCacheV2";
@@ -551,8 +552,7 @@ export default function Home() {
         ? !(Number(starRecords[rowName] ?? 0) >= maxStars)
         : true;
       const masteryKey = getMasteryKey(row);
-      const matchMastery = !hideMastered ||
-        (isMasteryEligible(row) && masteryRecords[masteryKey] !== true);
+      const matchMastery = matchesMasteryFilter(hideMastered, isMasteryEligible(row), masteryRecords[masteryKey]);
 
       let matchLevel = true;
       if (rowType === "魚") {
@@ -650,6 +650,8 @@ export default function Home() {
     hideFullStars ? "隱藏滿星" : "",
     hideMastered ? "隱藏精通" : "",
   ].filter(Boolean);
+
+  const seasonOptions = useMemo(() => getSeasonOptions(seasonDates, rows.filter(row => ["魚", "蟲", "鳥", "貝"].includes(row._type)).map(row => row._season), seasonFilter), [seasonDates, rows, seasonFilter]);
 
   const seasonGroups = useMemo(() => {
     const groupedRows = filteredRows.filter((row) => !["烹飪", "園藝"].includes(row._type)).reduce((groups, row) => {
@@ -792,6 +794,7 @@ export default function Home() {
               weatherFilter={weatherFilter}
               setWeatherFilter={setWeatherFilter}
               seasonFilter={seasonFilter}
+              seasonOptions={seasonOptions}
               setSeasonFilter={setSeasonFilter}
               areaFilter={areaFilter}
               setAreaFilter={setAreaFilter}

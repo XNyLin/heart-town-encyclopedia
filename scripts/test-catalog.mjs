@@ -68,3 +68,17 @@ assert.throws(()=>validateSeasonRows([...seasonRows,seasonRows.slice(1).find(row
 assert.throws(()=>validateSeasonRows([seasonRows[0],["錯誤","慶典","2026/12/20 6:00","2026/12/19 6:00"]]));
 
 console.log("Season order: 8 checks passed.");
+
+import { matchesMasteryFilter } from "../lib/mastery-filter.mjs";
+import { getSeasonOptions } from "../lib/season-order.mjs";
+assert.equal(matchesMasteryFilter(false,true,true),true);
+assert.equal(matchesMasteryFilter(true,true,true),false);
+assert.equal(matchesMasteryFilter(true,true,undefined),true);
+assert.equal(matchesMasteryFilter(true,true,false),true);
+assert.equal(matchesMasteryFilter(true,false,undefined),true);
+assert.equal(matchesMasteryFilter(true,false,true),true);
+assert.deepEqual(getSeasonOptions(seasonDates),expectedSeasonOrder);
+assert.deepEqual(getSeasonOptions(seasonDates,["常駐","近幽集","未登記活動"],"全部"),[...expectedSeasonOrder,"未登記活動"]);
+assert.equal(getSeasonOptions(seasonDates,[],"新活動").includes("新活動"),true);
+
+console.log("Mastery and season options: 9 checks passed.");

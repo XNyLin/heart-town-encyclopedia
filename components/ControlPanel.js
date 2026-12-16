@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import ToggleSwitch from "@/components/ui/ToggleSwitch";
 import InfoPill from "@/components/ui/InfoPill";
 import ShareButton from "@/components/ShareButton";
+import ProgressShare from "@/components/ProgressShare";
 import { CHANGELOG } from "@/lib/changelog";
 import {
   panelStyle,
@@ -53,6 +54,7 @@ export default function ControlPanel({
   bugTotalStars,
   birdTotalStars,
   shellTotalStars,
+  progressReady = false,
   permanentCounts = {},
   ownedStars,
   totalStars,
@@ -114,6 +116,15 @@ export default function ControlPanel({
   const shellProgress = getCompletionPercent(safeShellOwnedStars, shellTotalStars);
   const cookingProgress = getCompletionPercent(cookingOwnedStars, cookingTotalStars);
   const gardeningProgress = getCompletionPercent(gardeningOwnedStars, gardeningTotalStars);
+
+  const progressShareRows = [
+    ["魚類",safeFishOwnedStars,fishTotalStars,fishProgress],
+    ["蟲類",safeBugOwnedStars,bugTotalStars,bugProgress],
+    ["鳥類",safeBirdOwnedStars,birdTotalStars,birdProgress],
+    ["貝類",safeShellOwnedStars,shellTotalStars,shellProgress],
+    ["烹飪",cookingOwnedStars,cookingTotalStars,cookingProgress],
+    ["園藝",gardeningOwnedStars,gardeningTotalStars,gardeningProgress],
+  ].map(([label,owned,total,percent])=>({label,owned:Number(owned)||0,total:Number(total)||0,percent}));
 
   const filterItemStyle = {
     display: "flex",
@@ -383,6 +394,7 @@ export default function ControlPanel({
               </div>
               </>}
             </div>
+            <ProgressShare ready={progressReady} percent={collectionProgress} owned={ownedStars} total={totalStars} rows={progressShareRows} />
           </div>
         </div>
 

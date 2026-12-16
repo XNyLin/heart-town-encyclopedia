@@ -528,6 +528,48 @@ export default function Home() {
     hideMastered,
   ]);
 
+  function showAllPeriods() {
+    setAutoPeriod(false);
+    setManualPeriod("全部");
+  }
+
+  function resetFilters() {
+    showAllPeriods();
+    setKeyword("");
+    setDebouncedKeyword("");
+    setWeatherFilter("全部");
+    setSeasonFilter("全部");
+    setAreaFilter("全部");
+    setPlaceFilter("");
+    setFishLevel("全部");
+    setBugLevel("全部");
+    setBirdLevel("全部");
+    setShellLevel("全部");
+    setCookingLevel("全部");
+    setGardeningLevel("全部");
+    setHideFullStars(false);
+    setHideMastered(false);
+  }
+
+  const geographicTab = !["烹飪", "園藝", "貓", "狗"].includes(tab);
+  const activeFilters = [
+    ...(geographicTab ? [
+      effectivePeriod !== "全部" ? "時段：" + effectivePeriodName + (autoPeriod ? "（自動）" : "") : "",
+      weatherFilter !== "全部" ? "天氣：" + weatherFilter : "",
+      areaFilter !== "全部" ? "地區：" + areaFilter : "",
+      placeFilter ? "地點：" + placeFilter : "",
+    ] : []),
+    seasonFilter !== "全部" ? "季節：" + seasonFilter : "",
+    keyword.trim() ? "搜尋：" + keyword.trim() : "",
+    ...[
+      ["魚", "釣魚", fishLevel], ["蟲", "捕蟲", bugLevel],
+      ["鳥", "觀鳥", birdLevel], ["貝", "海洋清潔", shellLevel],
+      ["烹飪", "烹飪", cookingLevel], ["園藝", "園藝", gardeningLevel],
+    ].filter(([type, , level]) => level !== "全部" && (tab === type || (tab === "全部" && ["魚","蟲","鳥","貝"].includes(type)))).map(([, name, level]) => name + " Lv." + level),
+    hideFullStars ? "隱藏滿星" : "",
+    hideMastered ? "隱藏精通" : "",
+  ].filter(Boolean);
+
   const seasonGroups = useMemo(() => {
     const groupedRows = filteredRows.filter((row) => !["烹飪", "園藝"].includes(row._type)).reduce((groups, row) => {
       const season = row._season || "其他季節";
@@ -656,6 +698,8 @@ export default function Home() {
           <>
             <ControlPanel
               currentTimeInfo={currentTimeInfo}
+              activeFilters={activeFilters}
+              resetFilters={resetFilters}
               effectivePeriodName={effectivePeriodName}
               autoPeriod={autoPeriod}
               setAutoPeriod={setAutoPeriod}
@@ -726,6 +770,20 @@ export default function Home() {
               setHideMastered={setHideMastered}
             />
 
+            {geographicTab && (
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", margin: "12px 0", fontSize: "13px", color: "#555" }}>
+                <span>目前顯示：{effectivePeriod === "全部" ? "全部時段" : effectivePeriodName + "可遇見" + (autoPeriod ? "（自動時段）" : "")} · {loading ? "載入中" : filteredRows.length + " 筆"}</span>
+                {effectivePeriod !== "全部" && <button type="button" onClick={showAllPeriods} style={{ ...chipStyle, fontSize: "12px" }}>顯示全部時段</button>}
+              </div>
+            )}
+            {!loading && filteredRows.length === 0 && (
+              <section role="status" style={{ padding: "24px 16px", textAlign: "center", background: "#fff", border: "1px solid #e5e5e5", borderRadius: "12px", margin: "16px 0" }}>
+                <h2 style={{ fontSize: "17px", margin: "0 0 8px", color: "#333" }}>查無符合條件的圖鑑</h2>
+                <p style={{ fontSize: "13px", color: "#666", margin: "0 0 12px" }}>請調整搜尋或篩選條件，或清除全部篩選後重新查詢。</p>
+                <button type="button" onClick={resetFilters} style={chipStyle}>清除全部篩選</button>
+              </section>
+            )}
+
             {seasonGroups.map(({ season, rows: seasonRows }) => {
               const isPermanent = season === "常駐";
               const Group = isPermanent ? "div" : "details";
@@ -775,7 +833,7 @@ export default function Home() {
               );
             })}
 
-            {["烹飪", "園藝"].includes(tab) && (
+            {["烹飪", "園藝"].includes(tab) && (loading || filteredRows.length > 0) && (
               <div>
                 <h2 style={{ margin: "20px 0 10px", fontSize: "20px", color: "#111" }}>{tab}圖鑑</h2>
                 <BioTable

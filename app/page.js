@@ -28,9 +28,10 @@ import {
 } from "@/lib/bio-utils";
 
 import { chipStyle } from "@/styles/bioStyles";
+import snapshot from "@/public/catalog-snapshot.json";
+import { validateCatalogPayload } from "@/lib/catalog-validation.mjs";
 
-const SHEET_CSV_URL =
-  "https://docs.google.com/spreadsheets/d/1dCQmBErMhSXriigbgKQma1dQ2q7qNAo2AUTWiFv_AsQ/export?format=csv&gid=1514414564";
+const CATALOG_CACHE_KEY = "heartTownCatalogCacheV1";
 
 const TOP_TAB_ROWS = [["全部", "魚", "蟲", "鳥", "貝", "烹飪", "園藝", "貓", "狗"]];
 
@@ -94,12 +95,49 @@ function getPlaceFilterTargets(placeFilter) {
     : [basePlace, normalizedPlaceFilter];
 }
 
+function parseCatalogRows(csvText) {
+  return parseCSV(csvText)
+    .filter((row) => {
+      const name = getField(row, ["名稱"]);
+      return name !== "" && name !== "???";
+    })
+    .map((row) => {
+      const name = getField(row, ["名稱"]);
+      const type = getField(row, ["類型"]);
+      const level = Number(getField(row, ["Level", "等級"])) || 0;
+      const weather = getField(row, ["天氣"]);
+      const period = getField(row, ["時段", "時間"]);
+      const area = getField(row, ["地區"]);
+      const place = getField(row, ["地點"]);
+      const note = getField(row, ["Note", "備註"]);
+      const season = getField(row, ["季節"]);
+
+      return {
+        ...row,
+        _name: name,
+        _nameLower: String(name).toLowerCase(),
+        _type: type,
+        _level: level,
+        _weather: weather,
+        _period: period,
+        _area: area,
+        _place: place,
+        _normalizedPlace: normalizePlaceName(place),
+        _note: note,
+        _season: season,
+      };
+    });
+}
+
 export default function Home() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dataError, setDataError] = useState(false);
   const [slowLoading, setSlowLoading] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
+  const catalogRef = useRef(null);
+  const [catalogUpdatedAt, setCatalogUpdatedAt] = useState("");
+  const [catalogStatus, setCatalogStatus] = useState("checking");
   const [starRecords, setStarRecords] = useState({});
   const [starRecordsReady, setStarRecordsReady] = useState(false);
   const [masteryRecords, setMasteryRecords] = useState({});
@@ -311,56 +349,49 @@ export default function Home() {
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
-    setLoading(true);
     setDataError(false);
     setSlowLoading(false);
+    setCatalogStatus("checking");
+
+    function applyCatalog(input, persist = false) {
+      const previous = catalogRef.current;
+      const candidate = validateCatalogPayload(input, previous?.counts);
+      if (previous && Date.parse(candidate.updatedAt) <= Date.parse(previous.updatedAt)) return false;
+      const parsedRows = parseCatalogRows(candidate.csv);
+      if (!parsedRows.length) throw new Error("圖鑑資料為空");
+      if (!active) return false;
+      catalogRef.current = candidate;
+      setRows(parsedRows);
+      setCatalogUpdatedAt(candidate.updatedAt);
+      setLoading(false);
+      if (persist) {
+        try { window.localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify(candidate)); } catch {}
+      }
+      return true;
+    }
+
+    // Bundled public data is available even for a cold first visit.
+    try { applyCatalog(snapshot); } catch (error) { console.error("Catalog snapshot invalid:", error); }
+    try {
+      const saved = window.localStorage.getItem(CATALOG_CACHE_KEY);
+      if (saved) applyCatalog(JSON.parse(saved));
+    } catch (error) { console.warn("Local catalog cache ignored:", error); }
+
     const slowTimer = setTimeout(() => { if (active) setSlowLoading(true); }, 8000);
     const timeout = setTimeout(() => controller.abort(), 20000);
     async function loadData() {
       try {
-        const res = await fetch(SHEET_CSV_URL, { cache: "no-store", signal: controller.signal });
-        if (!res.ok) throw new Error("無法讀取 Google Sheet 資料");
-
-        const csvText = await res.text();
-        const parsedRows = parseCSV(csvText)
-          .filter((row) => {
-            const name = getField(row, ["名稱"]);
-            return name !== "" && name !== "???";
-          })
-          .map((row) => {
-            const name = getField(row, ["名稱"]);
-            const type = getField(row, ["類型"]);
-            const level = Number(getField(row, ["Level", "等級"])) || 0;
-            const weather = getField(row, ["天氣"]);
-            const period = getField(row, ["時段", "時間"]);
-            const area = getField(row, ["地區"]);
-            const place = getField(row, ["地點"]);
-            const note = getField(row, ["Note", "備註"]);
-            const season = getField(row, ["季節"]);
-
-            return {
-              ...row,
-              _name: name,
-              _nameLower: String(name).toLowerCase(),
-              _type: type,
-              _level: level,
-              _weather: weather,
-              _period: period,
-              _area: area,
-              _place: place,
-              _normalizedPlace: normalizePlaceName(place),
-              _note: note,
-              _season: season,
-            };
-          });
-
-        if (!parsedRows.length) throw new Error("圖鑑資料為空");
-        if (active) setRows(parsedRows);
+        const res = await fetch("/api/catalog", { cache: "no-store", signal: controller.signal });
+        if (!res.ok) throw new Error("圖鑑資料暫時無法更新");
+        const data = await res.json();
+        if (!active) return;
+        applyCatalog(data, data.source !== "snapshot");
+        setCatalogStatus(data.source === "snapshot" ? "fallback" : "current");
       } catch (error) {
-        if (active) {
-          console.error(error);
-          setDataError(true);
-        }
+        if (!active) return;
+        console.error(error);
+        setCatalogStatus("fallback");
+        if (!catalogRef.current) setDataError(true);
       } finally {
         clearTimeout(slowTimer);
         clearTimeout(timeout);
@@ -370,6 +401,7 @@ export default function Home() {
 
     loadData();
     return () => { active = false; clearTimeout(slowTimer); clearTimeout(timeout); controller.abort(); };
+
   }, [loadAttempt]);
 
   useEffect(() => {
@@ -910,6 +942,11 @@ export default function Home() {
             color: "#888",
           }}
         >
+          {catalogUpdatedAt && <div style={{ marginBottom: "12px", fontSize: "12px", lineHeight: 1.6 }}>
+            資料更新於 {new Date(catalogUpdatedAt).toLocaleString("zh-TW", { timeZone: "Asia/Taipei", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
+            {catalogStatus === "checking" && <span> · {slowLoading ? "更新較慢，仍可正常查詢" : "背景確認更新中"}</span>}
+            {catalogStatus === "fallback" && <span> · 目前顯示有效備援資料 <button type="button" onClick={() => setLoadAttempt(n => n + 1)} style={{ background: "none", border: 0, padding: "4px", color: "#555", textDecoration: "underline", cursor: "pointer" }}>重試更新</button></span>}
+          </div>}
           Powered By{" "}
           <a
             href="https://XNy.tw"

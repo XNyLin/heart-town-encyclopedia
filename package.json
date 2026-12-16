@@ -4,7 +4,9 @@
   "scripts": {
     "build": "next build",
     "start": "next start",
-    "dev": "next dev"
+    "dev": "next dev",
+    "test:catalog": "node scripts/test-catalog.mjs",
+    "prebuild": "npm run test:catalog"
   },
   "dependencies": {
     "google-auth-library": "^11.0.0",

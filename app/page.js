@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import CatGallery from "@/components/CatGallery";
 import DogGallery from "@/components/DogGallery";
 import ControlPanel from "@/components/ControlPanel";
+import ShareButton from "@/components/ShareButton";
 import BioTable from "@/components/BioTable";
 import SourceBlock from "@/components/SourceBlock";
 import ReportFeature from "@/components/ReportFeature";
@@ -531,12 +532,13 @@ export default function Home() {
     >
       <div style={{ maxWidth: "1000px", width: "100%", margin: "0 auto" }}>
         <header style={{ marginBottom: "20px" }}>
+          <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px 12px", marginBottom: "10px" }}>
           <h1
             style={{
               fontSize: isMobile ? "30px" : "34px",
               lineHeight: 1.1,
               fontWeight: 800,
-              margin: "0 0 10px 0",
+              margin: 0,
               color: "#111",
               letterSpacing: "-0.02em",
             }}
@@ -554,6 +556,8 @@ export default function Home() {
               · {latestVersion}
             </span>
           </h1>
+          <ShareButton />
+          </div>
           <p
             style={{
               margin: 0,

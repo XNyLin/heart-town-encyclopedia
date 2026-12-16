@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import CatGallery from "@/components/CatGallery";
 import DogGallery from "@/components/DogGallery";
@@ -10,6 +10,7 @@ import BioTable from "@/components/BioTable";
 import SourceBlock from "@/components/SourceBlock";
 import ReportFeature from "@/components/ReportFeature";
 import { CHANGELOG } from "@/lib/changelog";
+import { readPublicFilters, publicFilterQuery } from "@/lib/share-filters";
 
 import {
   parseCSV,
@@ -101,6 +102,7 @@ export default function Home() {
   const [masteryRecords, setMasteryRecords] = useState({});
   const [masteryRecordsReady, setMasteryRecordsReady] = useState(false);
   const [filterSettingsReady, setFilterSettingsReady] = useState(false);
+  const sharedSession = useRef(false);
   const [hideFullStars, setHideFullStars] = useState(false);
   const [hideMastered, setHideMastered] = useState(false);
 
@@ -173,6 +175,28 @@ export default function Home() {
 
   useEffect(() => {
     try {
+      const shared = readPublicFilters(window.location.search);
+      if (shared) {
+        sharedSession.current = true;
+        setTab(shared.tab);
+        setWeatherFilter(shared.weatherFilter);
+        setSeasonFilter(shared.seasonFilter);
+        setAreaFilter(shared.areaFilter);
+        setPlaceFilter(shared.placeFilter);
+        setKeyword(shared.keyword);
+        setDebouncedKeyword(shared.keyword);
+        setAutoPeriod(shared.autoPeriod);
+        setManualPeriod(shared.manualPeriod);
+        setFishLevel(shared.fishLevel);
+        setBugLevel(shared.bugLevel);
+        setBirdLevel(shared.birdLevel);
+        setShellLevel(shared.shellLevel);
+        setCookingLevel(shared.cookingLevel);
+        setGardeningLevel(shared.gardeningLevel);
+        setShowAdvanced([shared.fishLevel, shared.bugLevel, shared.birdLevel, shared.shellLevel].some(value => value !== "全部"));
+        // A shared list is public: do not inherit or overwrite local hide-progress preferences.
+        return;
+      }
       const saved = window.localStorage.getItem(FILTER_SETTINGS_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
@@ -225,7 +249,7 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (!filterSettingsReady) return;
+    if (!filterSettingsReady || sharedSession.current) return;
     try {
       window.localStorage.setItem(
         FILTER_SETTINGS_STORAGE_KEY,
@@ -258,6 +282,16 @@ export default function Home() {
     hideMastered,
     filterSettingsReady,
   ]);
+
+  useEffect(() => {
+    if (!filterSettingsReady) return;
+    const query = publicFilterQuery({ tab, weatherFilter, seasonFilter, areaFilter, placeFilter, keyword, autoPeriod, manualPeriod, fishLevel, bugLevel, birdLevel, shellLevel, cookingLevel, gardeningLevel });
+    const url = new URL(window.location.href);
+    url.search = query.toString();
+    if (url.href !== window.location.href) {
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    }
+  }, [filterSettingsReady, tab, weatherFilter, seasonFilter, areaFilter, placeFilter, keyword, autoPeriod, manualPeriod, fishLevel, bugLevel, birdLevel, shellLevel, cookingLevel, gardeningLevel]);
 
   useEffect(() => {
     async function loadData() {

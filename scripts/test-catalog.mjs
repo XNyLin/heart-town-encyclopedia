@@ -36,3 +36,20 @@ assert.equal(matchesHobbyLevel(2, "1"), false);
 assert.equal(matchesHobbyLevel(1, "2"), true);
 for (const max of Object.values(HOBBY_MAX_LEVELS)) assert.equal(normalizeHobbyLevel(null, max), String(max));
 console.log("Hobby level: 16 checks passed.");
+
+import { readHidePreferences, writeHidePreferences, HIDE_PREFERENCES_KEY, LEGACY_FILTER_KEY } from "../lib/hide-preferences.mjs";
+const storageMap = new Map();
+const mockStorage = { getItem: key => storageMap.get(key) ?? null, setItem: (key, value) => storageMap.set(key, value) };
+assert.deepEqual(readHidePreferences(mockStorage), {hideFullStars:false,hideMastered:false});
+mockStorage.setItem(LEGACY_FILTER_KEY, JSON.stringify({hideFullStars:true,hideMastered:false,fishLevel:"5"}));
+assert.deepEqual(readHidePreferences(mockStorage), {hideFullStars:true,hideMastered:false});
+for (const full of [false,true]) for (const mastered of [false,true]) {
+  writeHidePreferences(mockStorage,full,mastered);
+  assert.deepEqual(readHidePreferences(mockStorage), {hideFullStars:full,hideMastered:mastered});
+}
+assert.equal(JSON.parse(mockStorage.getItem(LEGACY_FILTER_KEY)).fishLevel,"5");
+mockStorage.setItem(HIDE_PREFERENCES_KEY,"invalid");
+assert.deepEqual(readHidePreferences(mockStorage), {hideFullStars:true,hideMastered:false});
+mockStorage.setItem(LEGACY_FILTER_KEY,"invalid");
+assert.deepEqual(readHidePreferences(mockStorage), {hideFullStars:false,hideMastered:false});
+console.log("Hide preferences: 9 checks passed.");

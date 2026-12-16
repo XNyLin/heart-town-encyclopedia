@@ -12,6 +12,7 @@ import ReportFeature from "@/components/ReportFeature";
 import { CHANGELOG } from "@/lib/changelog";
 import { readPublicFilters, publicFilterQuery } from "@/lib/share-filters";
 import { normalizeHobbyLevel, matchesHobbyLevel } from "@/lib/hobby-level.mjs";
+import { readHidePreferences, writeHidePreferences } from "@/lib/hide-preferences.mjs";
 
 import {
   parseCSV,
@@ -232,6 +233,9 @@ export default function Home() {
 
   useEffect(() => {
     try {
+      const preferences = readHidePreferences(window.localStorage);
+      setHideFullStars(preferences.hideFullStars);
+      setHideMastered(preferences.hideMastered);
       const shared = readPublicFilters(window.location.search);
       if (shared) {
         sharedSession.current = true;
@@ -251,7 +255,7 @@ export default function Home() {
         setCookingLevel(shared.cookingLevel);
         setGardeningLevel(shared.gardeningLevel);
         setShowAdvanced([shared.fishLevel, shared.bugLevel, shared.birdLevel, shared.shellLevel].some((value, index) => value !== ["14", "14", "14", "10"][index]));
-        // A shared list is public: do not inherit or overwrite local hide-progress preferences.
+        // Shared URLs restore public filters; private display preferences stay local.
         return;
       }
       const saved = window.localStorage.getItem(FILTER_SETTINGS_STORAGE_KEY);
@@ -283,16 +287,7 @@ export default function Home() {
         setGardeningLevel(
           normalizeHobbyLevel(parsed.gardeningLevel, 13)
         );
-        setHideFullStars(
-          typeof parsed.hideFullStars === "boolean"
-            ? parsed.hideFullStars
-            : DEFAULT_FILTER_SETTINGS.hideFullStars
-        );
-        setHideMastered(
-          typeof parsed.hideMastered === "boolean"
-            ? parsed.hideMastered
-            : DEFAULT_FILTER_SETTINGS.hideMastered
-        );
+
       }
     } catch (error) {
       console.error("讀取篩選設定失敗:", error);
@@ -300,6 +295,15 @@ export default function Home() {
       setFilterSettingsReady(true);
     }
   }, []);
+
+  useEffect(() => {
+    if (!filterSettingsReady) return;
+    try {
+      writeHidePreferences(window.localStorage, hideFullStars, hideMastered);
+    } catch (error) {
+      console.error("儲存顯示偏好失敗:", error);
+    }
+  }, [hideFullStars, hideMastered, filterSettingsReady]);
 
   useEffect(() => {
     if (!filterSettingsReady || sharedSession.current) return;

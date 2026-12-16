@@ -34,6 +34,8 @@ import snapshot from "@/public/catalog-snapshot.json";
 import seasonSnapshot from "@/public/season-snapshot.json";
 import { validateSeasonRows, sortSeasonNames, getSeasonOptions } from "@/lib/season-order.mjs";
 import { matchesMasteryFilter } from "@/lib/mastery-filter.mjs";
+import { matchesCatalogKeyword } from "@/lib/catalog-search.mjs";
+import ProgressBackup from "@/components/ProgressBackup";
 import { validateCatalogPayload, normalizeCatalogType } from "@/lib/catalog-validation.mjs";
 
 const CATALOG_CACHE_KEY = "heartTownCatalogCacheV2";
@@ -157,6 +159,8 @@ export default function Home() {
   const [hideMastered, setHideMastered] = useState(false);
 
   const [keyword, setKeyword] = useState("");
+  const pendingSearchScroll = useRef(false);
+  const [showBackTop, setShowBackTop] = useState(false);
   const [debouncedKeyword, setDebouncedKeyword] = useState("");
   const [weatherFilter, setWeatherFilter] = useState("全部");
   const [seasonFilter, setSeasonFilter] = useState("全部");
@@ -536,9 +540,8 @@ export default function Home() {
       const rowNote = row._note;
       const rowSeason = row._season;
 
-      const matchKeyword = debouncedKeyword.trim()
-        ? row._nameLower.includes(debouncedKeyword.trim().toLowerCase())
-        : true;
+      const placeAliases = Object.entries(PLACE_GROUPS).filter(([group, places]) => rowNormalizedPlace === group || places.includes(rowNormalizedPlace)).map(([group]) => group);
+      const matchKeyword = matchesCatalogKeyword(row, debouncedKeyword, placeAliases);
       const matchTab =
         tab === "全部" ? ["魚", "蟲", "鳥", "貝"].includes(rowType) : tab === "貓" || tab === "狗" ? false : rowType === tab;
       const matchWeather = nonGeographic || matchesWeather(rowWeather, weatherFilter);
@@ -609,6 +612,36 @@ export default function Home() {
     hideMastered,
   ]);
 
+  function changeKeyword(value) {
+    pendingSearchScroll.current = true;
+    setKeyword(value);
+  }
+
+  function selectPlace(value) {
+    pendingSearchScroll.current = true;
+    setKeyword("");
+    setDebouncedKeyword("");
+    setPlaceFilter(value);
+  }
+
+  useEffect(() => {
+    if (keyword !== debouncedKeyword || !pendingSearchScroll.current) return;
+    pendingSearchScroll.current = false;
+    const results = document.getElementById("catalog-results");
+    if (!results) return;
+    const toolbar = document.querySelector(".ht-control-filters");
+    const offset = isMobile && toolbar ? toolbar.getBoundingClientRect().height + 12 : 12;
+    const top = results.getBoundingClientRect().top + window.scrollY - offset;
+    if (window.scrollY > Math.max(0, top) + 24) window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
+  }, [keyword, debouncedKeyword, placeFilter, isMobile]);
+
+  useEffect(() => {
+    const update = () => setShowBackTop(window.scrollY > 500);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+
   function showAllPeriods() {
     setAutoPeriod(false);
     setManualPeriod("全部");
@@ -635,20 +668,20 @@ export default function Home() {
   const geographicTab = !["烹飪", "園藝", "貓", "狗"].includes(tab);
   const activeFilters = [
     ...(geographicTab ? [
-      !autoPeriod && effectivePeriod !== "全部" ? "時段：" + effectivePeriodName : "",
-      weatherFilter !== "全部" ? "天氣：" + weatherFilter : "",
-      areaFilter !== "全部" ? "地區：" + areaFilter : "",
-      placeFilter ? "地點：" + placeFilter : "",
+      !autoPeriod && effectivePeriod !== "全部" && { key:"time", label:"時段：" + effectivePeriodName, clear:showAllPeriods },
+      weatherFilter !== "全部" && { key:"weather", label:"天氣：" + weatherFilter, clear:() => setWeatherFilter("全部") },
+      areaFilter !== "全部" && { key:"area", label:"地區：" + areaFilter, clear:() => setAreaFilter("全部") },
+      placeFilter && { key:"place", label:"地點：" + placeFilter, clear:() => setPlaceFilter("") },
+      seasonFilter !== "全部" && { key:"season", label:"季節：" + seasonFilter, clear:() => setSeasonFilter("全部") },
     ] : []),
-    geographicTab && seasonFilter !== "全部" ? "季節：" + seasonFilter : "",
-    keyword.trim() ? "搜尋：" + keyword.trim() : "",
+    keyword.trim() && { key:"keyword", label:"搜尋：" + keyword.trim(), clear:() => changeKeyword("") },
     ...[
-      ["魚", "釣魚", fishLevel], ["蟲", "捕蟲", bugLevel],
-      ["鳥", "觀鳥", birdLevel], ["貝", "海洋清潔", shellLevel],
-      ["烹飪", "烹飪", cookingLevel], ["園藝", "園藝", gardeningLevel],
-    ].filter(([type, , level]) => level !== ({ 魚:"14", 蟲:"14", 鳥:"14", 貝:"10", 烹飪:"13", 園藝:"13" })[type] && (tab === type || (tab === "全部" && ["魚","蟲","鳥","貝"].includes(type)))).map(([, name, level]) => name + " Lv." + level),
-    hideFullStars ? "隱藏滿星" : "",
-    hideMastered ? "隱藏精通" : "",
+      ["魚","釣魚",fishLevel,"14",setFishLevel], ["蟲","捕蟲",bugLevel,"14",setBugLevel],
+      ["鳥","觀鳥",birdLevel,"14",setBirdLevel], ["貝","海洋清潔",shellLevel,"10",setShellLevel],
+      ["烹飪","烹飪",cookingLevel,"13",setCookingLevel], ["園藝","園藝",gardeningLevel,"13",setGardeningLevel],
+    ].filter(([type,,level,max]) => level !== max && (tab === type || (tab === "全部" && ["魚","蟲","鳥","貝"].includes(type)))).map(([type,name,level,max,setter]) => ({key:type,label:name+" Lv."+level,clear:()=>setter(max)})),
+    hideFullStars && { key:"stars",label:"隱藏滿星",clear:()=>setHideFullStars(false) },
+    hideMastered && { key:"mastery",label:"隱藏精通",clear:()=>setHideMastered(false) },
   ].filter(Boolean);
 
   const seasonOptions = useMemo(() => getSeasonOptions(seasonDates, rows.filter(row => ["魚", "蟲", "鳥", "貝"].includes(row._type)).map(row => row._season), seasonFilter), [seasonDates, rows, seasonFilter]);
@@ -724,14 +757,8 @@ export default function Home() {
             Heartopia 圖鑑查詢｜星級與精通紀錄。
           </p>
 
-          <details style={{ marginTop: 8, fontSize: "13px", color: "#666", lineHeight: 1.6 }}>
-            <summary style={{ cursor: "pointer" }}>舊站進度移轉</summary>
-            <p style={{ margin: "6px 0" }}>使用原瀏覽器匯出舊站 JSON，再於本站匯入；不會自動移轉。</p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 16px" }}>
-              <a href="https://xny-heartopia.vercel.app/migration">xny-heartopia 舊站備份</a>
-              <a href="https://heart-town-encyclopedia.vercel.app/migration">heart-town-encyclopedia 舊站備份</a>
-            </div>
-          </details>
+          {!["貓","狗"].includes(tab) && <ProgressBackup ready={starRecordsReady && masteryRecordsReady} starRecords={starRecords} masteryRecords={masteryRecords} onImport={(backup) => { setStarRecords(backup.starRecords); setMasteryRecords(backup.masteryRecords); }} compact />}
+
         </header>
 
         <div className="ht-tab-wrap" style={{ marginBottom: "16px", display: "grid", gap: "8px", minWidth: 0 }}>
@@ -799,7 +826,7 @@ export default function Home() {
               areaFilter={areaFilter}
               setAreaFilter={setAreaFilter}
               keyword={keyword}
-              setKeyword={setKeyword}
+              setKeyword={changeKeyword}
               fishCount={fishCount}
               bugCount={bugCount}
               birdCount={birdCount}
@@ -912,7 +939,7 @@ export default function Home() {
                     levelSort={levelSort}
                     setLevelSort={setLevelSort}
                     placeFilter={placeFilter}
-                    setPlaceFilter={setPlaceFilter}
+                    setPlaceFilter={selectPlace}
                     starRecords={starRecords}
                     setStarRecord={setStarRecord}
                     showMastery={masteryEligibility.seasons.has(season)}
@@ -937,7 +964,7 @@ export default function Home() {
                   levelSort={levelSort}
                   setLevelSort={setLevelSort}
                   placeFilter={placeFilter}
-                  setPlaceFilter={setPlaceFilter}
+                  setPlaceFilter={selectPlace}
                   starRecords={starRecords}
                   setStarRecord={setStarRecord}
                   showMastery={tab === "園藝" ? gardeningHasMastery : cookingHasMastery}
@@ -978,6 +1005,7 @@ export default function Home() {
           <ReportFeature />
         </footer>
       </div>
+      {showBackTop && !["貓","狗"].includes(tab) && <button type="button" aria-label="返回頂部" onClick={() => window.scrollTo({top:0,behavior:"smooth"})} style={{position:"fixed",right:16,bottom:"calc(16px + env(safe-area-inset-bottom, 0px))",zIndex:19,border:"1px solid #ddd",borderRadius:24,background:"#fff",color:"#333",width:44,height:44,fontSize:22,boxShadow:"0 2px 8px #0002",cursor:"pointer"}}>↑</button>}
     </main>
   );
 }

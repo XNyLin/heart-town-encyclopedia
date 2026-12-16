@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import ToggleSwitch from "@/components/ui/ToggleSwitch";
 import InfoPill from "@/components/ui/InfoPill";
 import ProgressShare from "@/components/ProgressShare";
-import ProgressBackup from "@/components/ProgressBackup";
 import { CHANGELOG } from "@/lib/changelog";
 import {
   panelStyle,
@@ -233,6 +232,8 @@ export default function ControlPanel({
     </div>
   );
 
+  const filterChips = activeFilters.map(({key,label,clear}) => <button key={key} type="button" onClick={clear} aria-label={"清除"+label} style={{border:0,fontSize:12,background:"#f1f1f1",color:"#444",borderRadius:6,padding:"4px 7px",maxWidth:"100%",overflowWrap:"anywhere",whiteSpace:"normal",cursor:"pointer",textAlign:"left"}}>{label} ×</button>);
+
   const filterControls = (
     <div style={{ display: "grid", gap: "12px", minWidth: 0 }}>
           <div className="ht-desktop-summary" style={{ display: "grid", gap: "6px", minWidth: 0 }}>
@@ -241,7 +242,7 @@ export default function ControlPanel({
               <button type="button" onClick={resetFilters} style={{ ...miniChipStyle, fontSize: "12px" }}>重置篩選</button>
             </div>
             <div aria-live="polite" style={{ display: "flex", flexWrap: "wrap", gap: "5px" }}>
-              {activeFilters.length ? activeFilters.map(label => <span key={label} style={{ fontSize: "12px", background: "#f1f1f1", color: "#444", borderRadius: "6px", padding: "3px 7px", maxWidth: "100%", overflowWrap: "anywhere" }}>{label}</span>) : <span style={{ fontSize: "12px", color: "#666" }}>無額外篩選</span>}
+              {activeFilters.length ? filterChips : <span style={{ fontSize: "12px", color: "#666" }}>無額外篩選</span>}
             </div>
           </div>
           {!nonGeographic && (
@@ -363,6 +364,7 @@ export default function ControlPanel({
               {cookingOnly && <div>🍽️ 烹飪 {cookingCount} 筆</div>}
               {gardeningOnly && <div>🪏 園藝 {gardeningCount} 筆</div>}
               <div>{categoryLabel}：<strong>{filteredCount} / {categoryCount} 筆</strong></div>
+              {tab === "全部" && <div>🍽️ 烹飪 {cookingCount} 筆｜🪏 園藝 {gardeningCount} 筆</div>}
               <div style={{ fontSize: "12px", color: "#666" }}>篩選／總筆數（含限定）</div>
             </div>
           </div>
@@ -390,7 +392,7 @@ export default function ControlPanel({
             </div>
             <p style={{ fontSize: "12px", color: "#666", margin: "8px 0 0" }}>僅常駐｜已收集／總星數，不受篩選影響。</p>
             <ProgressShare ready={progressReady} percent={collectionProgress} owned={ownedStars} total={totalStars} rows={progressShareRows} />
-            <ProgressBackup ready={backupReady} starRecords={backupStarRecords} masteryRecords={backupMasteryRecords} onImport={onImportBackup} />
+            <a href="#progress-backup" style={{fontSize:12,color:"#444",display:"inline-block",marginTop:8}}>備份／移轉</a>
           </div>
         </div>
   );
@@ -445,13 +447,13 @@ export default function ControlPanel({
       `}</style>
       <section className="ht-control-filters">
         <div className="ht-desktop-search" style={{ position: "relative", marginBottom: "12px" }}>
-          <input aria-label="搜尋圖鑑" type="search" placeholder={cookingOnly ? "搜尋料理" : gardeningOnly ? "搜尋園藝" : "搜尋圖鑑"} value={keyword} onChange={e => setKeyword(e.target.value)} style={{ ...inputStyle, width: "100%", height: "38px", paddingRight: keyword ? "38px" : "12px" }} />
+          <input aria-label="搜尋圖鑑" type="search" placeholder={cookingOnly ? "料理／食材" : gardeningOnly ? "園藝／備註" : "名稱／地點"} value={keyword} onChange={e => setKeyword(e.target.value)} style={{ ...inputStyle, width: "100%", height: "38px", paddingRight: keyword ? "38px" : "12px" }} />
           {keyword && <button type="button" aria-label="清除搜尋" onClick={() => setKeyword("")} style={{ position: "absolute", right: "4px", top: "3px", width: "32px", height: "32px", border: 0, background: "#fff", color: "#555", fontSize: "20px", cursor: "pointer" }}>×</button>}
         </div>
         <div className="ht-mobile-toolbar" style={{ padding: "6px 0" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap", minWidth: 0 }}>
             <div style={{ position: "relative", flex: "1 1 100px", minWidth: 0 }}>
-              <input aria-label="搜尋圖鑑" type="search" placeholder={cookingOnly ? "搜尋料理" : gardeningOnly ? "搜尋園藝" : "搜尋圖鑑"} value={keyword} onChange={e => setKeyword(e.target.value)} style={{ ...inputStyle, fontSize: "16px", height: "38px", paddingRight: keyword ? "38px" : "12px" }} />
+              <input aria-label="搜尋圖鑑" type="search" placeholder={cookingOnly ? "料理／食材" : gardeningOnly ? "園藝／備註" : "名稱／地點"} value={keyword} onChange={e => setKeyword(e.target.value)} style={{ ...inputStyle, fontSize: "16px", height: "38px", paddingRight: keyword ? "38px" : "12px" }} />
               {keyword && <button type="button" aria-label="清除搜尋" onClick={() => setKeyword("")} style={{ position: "absolute", right: "4px", top: "3px", width: "32px", height: "32px", border: 0, background: "#fff", color: "#555", fontSize: "20px", cursor: "pointer" }}>×</button>}
             </div>
             <button type="button" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen(v => !v)} style={{ ...miniChipStyle, height: "38px", flexShrink: 0, background: mobileFiltersOpen ? "#111" : "#fff", color: mobileFiltersOpen ? "#fff" : "#333" }}>篩選 {activeFilters.length ? "("+activeFilters.length+")" : ""} {mobileFiltersOpen ? "−" : "+"}</button>
@@ -459,7 +461,7 @@ export default function ControlPanel({
             <a href="#report-feature" style={{ ...miniChipStyle, height: "38px", display: "inline-flex", alignItems: "center", flexShrink: 0, textDecoration: "none", boxSizing: "border-box", padding: "0 8px" }}>回報</a>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "5px", fontSize: "12px", color: "#555" }}>
-            <span style={{ whiteSpace: "normal", overflowWrap: "anywhere", flex: "1 1 0", minWidth: 0, lineHeight: 1.5 }} aria-live="polite">{loading ? "載入中…" : dataError ? "讀取失敗" : filteredCount + " 筆"} · {activeFilters.length ? activeFilters.join("／") : "無額外篩選"}</span>
+            <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:4,flex:"1 1 0",minWidth:0}}><span aria-live="polite">{loading ? "載入中…" : dataError ? "讀取失敗" : filteredCount + " 筆"} · </span>{activeFilters.length ? filterChips : <span>無額外篩選</span>}</div>
             {activeFilters.length > 0 && <button type="button" onClick={resetFilters} style={{ border: 0, background: "transparent", color: "#444", fontSize: "12px", padding: "6px 8px", flexShrink: 0, whiteSpace: "nowrap", cursor: "pointer" }}>重置</button>}
           </div>
 
@@ -469,7 +471,7 @@ export default function ControlPanel({
           <button className="ht-mobile-done" type="button" onClick={() => setMobileFiltersOpen(false)} style={{ ...miniChipStyle, width: "100%", marginTop: "10px" }}>完成</button>
         </div>
       </section>
-      <div className="ht-control-results">{children}</div>
+      <div className="ht-control-results" id="catalog-results">{children}</div>
       <section className="ht-control-stats" id="collection-progress" style={{ scrollMarginTop: "140px" }}>
         {statsAndProgress}
       </section>

@@ -214,7 +214,7 @@ export default function BioTable({
         ) : filteredRows.length === 0 ? (
           <div style={{ padding: "16px 4px", color: "#777", fontSize: "13px", textAlign: "center" }}>查無結果</div>
         ) : (
-          <div style={{ display: "grid", gap: "10px" }}>
+          <div style={{ display: "grid", gap: cookingOnly ? "6px" : "10px" }}>
             {filteredRows.map((row, index) => {
               const type = getField(row, ["類型"]);
               const name = getField(row, ["名稱"]);
@@ -234,8 +234,8 @@ export default function BioTable({
               );
 
               return (
-                <div key={`${name}-${index}`} style={{ border: "1px solid #ececec", borderRadius: "14px", padding: "12px", background: "#fff" }}>
-                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 6px", marginBottom: "8px", minWidth: 0 }}>
+                <div key={`${name}-${index}`} style={{ border: "1px solid #ececec", borderRadius: "14px", padding: cookingOnly ? "6px 10px" : "12px", background: "#fff" }}>
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 6px", marginBottom: cookingOnly ? 0 : "8px", minWidth: 0 }}>
                     <span style={{ fontSize: "18px", flexShrink: 0 }}>{getTypeEmoji(type)}</span>
                     {(!cookingOnly || level !== "") && <span style={{ flexShrink: 0, fontSize: "13px", fontWeight: 700, color: "#444" }}>Lv.{level}</span>}
                     <span style={{ fontSize: "16px", fontWeight: 800, color: "#111", minWidth: 0, maxWidth: "100%", overflowWrap: "anywhere" }}>{name}</span>
@@ -244,7 +244,7 @@ export default function BioTable({
                     </span>
                   </div>
 
-                  <div style={{ display: "grid", gridTemplateColumns: cookingOnly ? "minmax(0, 1fr)" : "minmax(0, 1fr) minmax(0, 1fr)", gap: "12px", fontSize: "13px", color: "#444", lineHeight: 1.45 }}>
+                  {(!cookingOnly || String(note ?? "").trim() || (showMastery && isMasteryEligible(row))) && <div style={{ display: "grid", gridTemplateColumns: cookingOnly ? "minmax(0, 1fr)" : "minmax(0, 1fr) minmax(0, 1fr)", gap: "12px", fontSize: "13px", color: "#444", lineHeight: 1.45 }}>
                     {!cookingOnly && <div style={{ display: "grid", gap: "6px", minWidth: 0 }}>
                       {infoRow("天氣", formatWeatherDisplay(weather))}
                       {infoRow("時段", formatPeriodDisplay(period))}
@@ -271,19 +271,19 @@ export default function BioTable({
                       </div>
                     </div>}
                     <div style={{ minWidth: 0 }}>
-                      {(showMastery || !isMasteryEligible(row)) && (
-                        <div style={{ marginBottom: "8px" }}>
+                      {(cookingOnly ? isMasteryEligible(row) && showMastery : showMastery || !isMasteryEligible(row)) && (
+                        <div style={{ marginBottom: cookingOnly ? "2px" : "8px" }}>
                           {isMasteryEligible(row)
                             ? <MasteryCheckbox row={row} records={masteryRecords} ready={masteryRecordsReady} onChange={setMasteryRecord} showLabel />
                             : <NoMastery />}
                         </div>
                       )}
                       {String(note ?? "").trim() && <>
-                        <div style={{ color: "#888", marginBottom: "6px" }}>{noteLabel ?? (type === "園藝" ? "收成時間" : type === "烹飪" ? "食材" : "Note.")}</div>
+                        <div style={{ color: "#888", marginBottom: cookingOnly ? "2px" : "6px" }}>{noteLabel ?? (type === "園藝" ? "收成時間" : type === "烹飪" ? "食材" : "Note.")}</div>
                         <div style={{ whiteSpace: "pre-line", lineHeight: 1.5, overflowWrap: "break-word" }}>{formatNoteDisplay(type, note)}</div>
                       </>}
                     </div>
-                  </div>
+                  </div>}
                 </div>
               );
             })}

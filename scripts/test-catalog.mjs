@@ -82,3 +82,13 @@ assert.deepEqual(getSeasonOptions(seasonDates,["常駐","近幽集","未登記�
 assert.equal(getSeasonOptions(seasonDates,[],"新活動").includes("新活動"),true);
 
 console.log("Mastery and season options: 9 checks passed.");
+
+import { matchesCatalogKeyword } from "../lib/catalog-search.mjs";
+assert.equal(matchesCatalogKeyword({_type:"魚",_name:"鯉魚",_place:"巨木河",_area:"北部"},"河流",["河流"]),true);
+assert.equal(matchesCatalogKeyword({_type:"魚",_name:"鯉魚",_place:"巨木河",_area:"北部"},"北部"),true);
+assert.equal(matchesCatalogKeyword({_type:"烹飪",_name:"蛋糕",_note:"牛奶、雞蛋"},"牛奶"),true);
+assert.equal(matchesCatalogKeyword({_type:"園藝",_name:"番茄",_note:"15分鐘"},"15分鐘"),true);
+assert.equal(matchesCatalogKeyword({_type:"園藝",_name:"玫瑰",_note:"紅色"},"紅色"),true);
+assert.equal(matchesCatalogKeyword({_type:"魚",_name:"鯉魚",_note:"紅色"},"紅色"),false);
+assert.equal(matchesCatalogKeyword({_type:"魚",_name:"鯉魚"},""),true);
+console.log("Catalog search: 7 checks passed.");

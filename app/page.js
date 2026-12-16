@@ -97,6 +97,7 @@ function getPlaceFilterTargets(placeFilter) {
 export default function Home() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [dataError, setDataError] = useState(false);
   const [starRecords, setStarRecords] = useState({});
   const [starRecordsReady, setStarRecordsReady] = useState(false);
   const [masteryRecords, setMasteryRecords] = useState({});
@@ -347,6 +348,7 @@ export default function Home() {
         setRows(parsedRows);
       } catch (error) {
         console.error(error);
+        setDataError(true);
       } finally {
         setLoading(false);
       }
@@ -374,6 +376,7 @@ export default function Home() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
+  const viewLoading = loading || !filterSettingsReady || !starRecordsReady || !masteryRecordsReady;
   const latestVersion = CHANGELOG?.[0]?.version ?? "v0.0.0";
   const currentTimeInfo = useMemo(() => getCurrentTimeInfo(now), [now]);
   const effectivePeriod = autoPeriod ? currentTimeInfo.period : manualPeriod;
@@ -609,21 +612,22 @@ export default function Home() {
   const gardeningHasMastery = useMemo(() => rows.some((row) => row._type === "園藝" && isMasteryEligible(row)), [rows]);
 
   return (
-    <main
+    <main className="ht-page"
       style={{
         minHeight: "100vh",
         background: "#f7f7f7",
-        padding: isMobile ? "16px 12px 92px" : "28px 16px 92px",
+        padding: "28px 16px 32px",
         fontFamily:
           '-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif',
       }}
     >
+      <style>{`@media (max-width: 768px) { .ht-page { padding: 16px 12px 24px !important; } .ht-header { margin-bottom: 10px !important; } .ht-heading { font-size: 24px !important; } .ht-intro { font-size: 12px !important; line-height: 1.45 !important; } .ht-tab-wrap { margin-bottom: 6px !important; } .ht-tab-strip { flex-wrap: nowrap !important; overflow-x: auto !important; padding-bottom: 5px !important; } }`}</style>
       <div style={{ maxWidth: "1000px", width: "100%", margin: "0 auto" }}>
-        <header style={{ marginBottom: isMobile ? "10px" : "20px" }}>
+        <header className="ht-header" style={{ marginBottom: "20px" }}>
           <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px 12px", marginBottom: "10px" }}>
-          <h1
+          <h1 className="ht-heading"
             style={{
-              fontSize: isMobile ? "24px" : "34px",
+              fontSize: "34px",
               lineHeight: 1.1,
               fontWeight: 800,
               margin: 0,
@@ -646,17 +650,17 @@ export default function Home() {
           </h1>
           <ShareButton />
           </div>
-          <p
+          <p className="ht-intro"
             style={{
               margin: 0,
-              fontSize: isMobile ? "12px" : "15px",
+              fontSize: "15px",
               color: "#666",
-              lineHeight: isMobile ? 1.45 : 1.6,
+              lineHeight: 1.6,
             }}
           >
             心動小鎮（Heartopia）玩家圖鑑，查詢魚、蟲、鳥、貝、烹飪與園藝，依時段、天氣、地區、季節及愛好等級篩選，記錄星級、精通與圖鑑完成度。
           </p>
-          {loading && <p role="status" style={{ margin: "4px 0 0", fontSize: "13px", color: "#666" }}>資料載入中...</p>}
+
           <details style={{ marginTop: 8, fontSize: "13px", color: "#666", lineHeight: 1.6 }}>
             <summary style={{ cursor: "pointer" }}>舊網址的圖鑑進度如何移轉？</summary>
             <p style={{ margin: "6px 0" }}>請在原本記錄進度的瀏覽器開啟對應舊網址的備份入口，匯出 JSON 後回到本站匯入。舊網址的本機紀錄不會自動轉移。</p>
@@ -667,13 +671,13 @@ export default function Home() {
           </details>
         </header>
 
-        <div style={{ marginBottom: isMobile ? "6px" : "16px", display: "grid", gap: "8px", minWidth: 0 }}>
+        <div className="ht-tab-wrap" style={{ marginBottom: "16px", display: "grid", gap: "8px", minWidth: 0 }}>
           {TOP_TAB_ROWS.map((types, rowIndex) => (
             <div
               key={rowIndex}
               ref={rowIndex === 0 ? tabStripRef : undefined}
-              aria-label="圖鑑分類"
-              style={{ display: "flex", flexWrap: isMobile ? "nowrap" : "wrap", alignItems: "center", gap: "8px", minWidth: 0, overflowX: isMobile ? "auto" : "visible", paddingBottom: isMobile ? "5px" : 0, WebkitOverflowScrolling: "touch" }}
+              aria-label="圖鑑分類" className="ht-tab-strip"
+              style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", minWidth: 0, overflowX: "visible", paddingBottom: 0, WebkitOverflowScrolling: "touch" }}
             >
               {types.map((type) => {
                 const active = tab === type;
@@ -714,7 +718,8 @@ export default function Home() {
           <>
             <ControlPanel
               currentTimeInfo={currentTimeInfo}
-              loading={loading}
+              loading={viewLoading}
+              dataError={dataError}
               activeFilters={activeFilters}
               resetFilters={resetFilters}
               effectivePeriodName={effectivePeriodName}
@@ -789,11 +794,17 @@ export default function Home() {
 
             {geographicTab && (
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", margin: "12px 0", fontSize: "13px", color: "#555" }}>
-                <span>目前顯示：{effectivePeriod === "全部" ? "全部時段" : effectivePeriodName + "可遇見" + (autoPeriod ? "（自動時段）" : "")} · {loading ? "載入中" : filteredRows.length + " 筆"}</span>
+                <span>目前顯示：{effectivePeriod === "全部" ? "全部時段" : effectivePeriodName + "可遇見" + (autoPeriod ? "（自動時段）" : "")} · {viewLoading ? "載入中" : dataError ? "資料讀取失敗" : filteredRows.length + " 筆"}</span>
                 {effectivePeriod !== "全部" && <button type="button" onClick={showAllPeriods} style={{ ...chipStyle, fontSize: "12px" }}>顯示全部時段</button>}
               </div>
             )}
-            {!loading && filteredRows.length === 0 && (
+            {viewLoading ? (
+              <section role="status" aria-busy="true" style={{ display: "grid", gap: "10px", marginTop: "12px" }}>
+                <span style={{ color: "#666", fontSize: "13px" }}>圖鑑與本機進度載入中…</span>
+                {[0, 1, 2].map(i => <div key={i} style={{ background: "#fff", borderRadius: "12px", padding: "16px", height: "106px", display: "grid", gap: "12px" }}><span style={{ height: "12px", width: "60%", background: "#eee", borderRadius: "4px" }}/><span style={{ height: "10px", width: "90%", background: "#eee", borderRadius: "4px" }}/><span style={{ height: "10px", width: "45%", background: "#eee", borderRadius: "4px" }}/></div>)}
+              </section>
+            ) : dataError ? <p role="alert" style={{ color: "#666", padding: "16px" }}>圖鑑資料讀取失敗，請重新整理頁面。</p> : null}
+            {!viewLoading && !dataError && filteredRows.length === 0 && (
               <section role="status" style={{ padding: "24px 16px", textAlign: "center", background: "#fff", border: "1px solid #e5e5e5", borderRadius: "12px", margin: "16px 0" }}>
                 <h2 style={{ fontSize: "17px", margin: "0 0 8px", color: "#333" }}>查無符合條件的圖鑑</h2>
                 <p style={{ fontSize: "13px", color: "#666", margin: "0 0 12px" }}>請調整搜尋或篩選條件，或清除全部篩選後重新查詢。</p>
@@ -801,7 +812,7 @@ export default function Home() {
               </section>
             )}
 
-            {seasonGroups.map(({ season, rows: seasonRows }) => {
+            {!viewLoading && !dataError && seasonGroups.map(({ season, rows: seasonRows }) => {
               const isPermanent = season === "常駐";
               const Group = isPermanent ? "div" : "details";
 
@@ -850,7 +861,7 @@ export default function Home() {
               );
             })}
 
-            {["烹飪", "園藝"].includes(tab) && (loading || filteredRows.length > 0) && (
+            {!viewLoading && !dataError && ["烹飪", "園藝"].includes(tab) && filteredRows.length > 0 && (
               <div>
                 <h2 style={{ margin: "20px 0 10px", fontSize: "20px", color: "#111" }}>{tab}圖鑑</h2>
                 <BioTable
@@ -893,9 +904,9 @@ export default function Home() {
           >
             X.Ny
           </a>
+          <ReportFeature />
         </footer>
       </div>
-      <ReportFeature />
     </main>
   );
 }

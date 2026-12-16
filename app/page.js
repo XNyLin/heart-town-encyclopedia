@@ -98,6 +98,8 @@ export default function Home() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dataError, setDataError] = useState(false);
+  const [slowLoading, setSlowLoading] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [starRecords, setStarRecords] = useState({});
   const [starRecordsReady, setStarRecordsReady] = useState(false);
   const [masteryRecords, setMasteryRecords] = useState({});
@@ -307,9 +309,16 @@ export default function Home() {
   }, [filterSettingsReady, tab, weatherFilter, seasonFilter, areaFilter, placeFilter, keyword, autoPeriod, manualPeriod, fishLevel, bugLevel, birdLevel, shellLevel, cookingLevel, gardeningLevel]);
 
   useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+    setLoading(true);
+    setDataError(false);
+    setSlowLoading(false);
+    const slowTimer = setTimeout(() => { if (active) setSlowLoading(true); }, 8000);
+    const timeout = setTimeout(() => controller.abort(), 20000);
     async function loadData() {
       try {
-        const res = await fetch(SHEET_CSV_URL, { cache: "no-store" });
+        const res = await fetch(SHEET_CSV_URL, { cache: "no-store", signal: controller.signal });
         if (!res.ok) throw new Error("無法讀取 Google Sheet 資料");
 
         const csvText = await res.text();
@@ -345,17 +354,23 @@ export default function Home() {
             };
           });
 
-        setRows(parsedRows);
+        if (!parsedRows.length) throw new Error("圖鑑資料為空");
+        if (active) setRows(parsedRows);
       } catch (error) {
-        console.error(error);
-        setDataError(true);
+        if (active) {
+          console.error(error);
+          setDataError(true);
+        }
       } finally {
-        setLoading(false);
+        clearTimeout(slowTimer);
+        clearTimeout(timeout);
+        if (active) { setLoading(false); setSlowLoading(false); }
       }
     }
 
     loadData();
-  }, []);
+    return () => { active = false; clearTimeout(slowTimer); clearTimeout(timeout); controller.abort(); };
+  }, [loadAttempt]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 60 * 1000);
@@ -800,10 +815,10 @@ export default function Home() {
             )}
             {viewLoading ? (
               <section role="status" aria-busy="true" style={{ display: "grid", gap: "10px", marginTop: "12px" }}>
-                <span style={{ color: "#666", fontSize: "13px" }}>圖鑑與本機進度載入中…</span>
+                <span style={{ color: "#666", fontSize: "13px" }}>{slowLoading ? "資料載入時間較長，正在等待回應…" : "圖鑑與本機進度載入中…"}</span>
                 {[0, 1, 2].map(i => <div key={i} style={{ background: "#fff", borderRadius: "12px", padding: "16px", height: "106px", display: "grid", gap: "12px" }}><span style={{ height: "12px", width: "60%", background: "#eee", borderRadius: "4px" }}/><span style={{ height: "10px", width: "90%", background: "#eee", borderRadius: "4px" }}/><span style={{ height: "10px", width: "45%", background: "#eee", borderRadius: "4px" }}/></div>)}
               </section>
-            ) : dataError ? <p role="alert" style={{ color: "#666", padding: "16px" }}>圖鑑資料讀取失敗，請重新整理頁面。</p> : null}
+            ) : dataError ? <section role="alert" style={{ background: "#fff", borderRadius: "12px", padding: "20px 16px", textAlign: "center", color: "#555" }}><strong>圖鑑資料暫時無法載入</strong><p style={{ fontSize: "13px" }}>連線失敗或等待逾時。本機星級及精通紀錄不受影響。</p><button type="button" onClick={() => { setDataError(false); setLoading(true); setSlowLoading(false); setLoadAttempt(n => n + 1); }} style={{ ...chipStyle, border: "1px solid #ddd", background: "#fff", color: "#333" }}>重新載入資料</button></section> : null}
             {!viewLoading && !dataError && filteredRows.length === 0 && (
               <section role="status" style={{ padding: "24px 16px", textAlign: "center", background: "#fff", border: "1px solid #e5e5e5", borderRadius: "12px", margin: "16px 0" }}>
                 <h2 style={{ fontSize: "17px", margin: "0 0 8px", color: "#333" }}>查無符合條件的圖鑑</h2>

@@ -31,6 +31,8 @@ import {
 
 import { chipStyle } from "@/styles/bioStyles";
 import snapshot from "@/public/catalog-snapshot.json";
+import seasonSnapshot from "@/public/season-snapshot.json";
+import { validateSeasonRows, sortSeasonNames } from "@/lib/season-order.mjs";
 import { validateCatalogPayload, normalizeCatalogType } from "@/lib/catalog-validation.mjs";
 
 const CATALOG_CACHE_KEY = "heartTownCatalogCacheV2";
@@ -136,6 +138,7 @@ function parseCatalogRows(csvText) {
 
 export default function Home() {
   const [rows, setRows] = useState([]);
+  const [seasonDates, setSeasonDates] = useState(() => validateSeasonRows(seasonSnapshot.rows));
   const [loading, setLoading] = useState(true);
   const [dataError, setDataError] = useState(false);
   const [slowLoading, setSlowLoading] = useState(false);
@@ -409,6 +412,18 @@ export default function Home() {
   }, [loadAttempt]);
 
   useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+    const timer = setTimeout(() => controller.abort(), 12000);
+    fetch("/api/seasons", { cache: "no-store", signal: controller.signal })
+      .then(res => { if (!res.ok) throw new Error("Season request failed"); return res.json(); })
+      .then(data => { if (active) setSeasonDates(validateSeasonRows(data.rows)); })
+      .catch(() => {})
+      .finally(() => clearTimeout(timer));
+    return () => { active = false; clearTimeout(timer); controller.abort(); };
+  }, []);
+
+  useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 60 * 1000);
     return () => clearInterval(timer);
   }, []);
@@ -644,18 +659,12 @@ export default function Home() {
       return groups;
     }, {});
 
-    const orderedSeasons = [
-      "常駐",
-      "尋鯨季",
-      ...Object.keys(groupedRows).filter(
-        (season) => season !== "常駐" && season !== "尋鯨季"
-      ),
-    ];
+    const orderedSeasons = sortSeasonNames(Object.keys(groupedRows), seasonDates);
 
     return orderedSeasons
       .filter((season) => groupedRows[season]?.length)
       .map((season) => ({ season, rows: groupedRows[season] }));
-  }, [filteredRows]);
+  }, [filteredRows, seasonDates]);
 
   const cookingRows = useMemo(() => filteredRows.filter((row) => row._type === "烹飪"), [filteredRows]);
   const cookingHasMastery = useMemo(() => rows.some((row) => row._type === "烹飪" && isMasteryEligible(row)), [rows]);

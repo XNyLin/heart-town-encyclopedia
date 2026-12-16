@@ -53,3 +53,18 @@ assert.deepEqual(readHidePreferences(mockStorage), {hideFullStars:true,hideMaste
 mockStorage.setItem(LEGACY_FILTER_KEY,"invalid");
 assert.deepEqual(readHidePreferences(mockStorage), {hideFullStars:false,hideMastered:false});
 console.log("Hide preferences: 9 checks passed.");
+
+import { parseSeasonDate, validateSeasonRows, sortSeasonNames } from "../lib/season-order.mjs";
+const seasonRows = JSON.parse(readFileSync(new URL("../public/season-snapshot.json", import.meta.url), "utf8")).rows;
+const seasonDates = validateSeasonRows(seasonRows);
+const expectedSeasonOrder = ["常駐","妙喜經營季","近幽集","遠古召喚","尋鯨季","拼合街市","夢光影","冰雪季"];
+assert.deepEqual(sortSeasonNames(["夢光影","常駐","冰雪季","尋鯨季","遠古召喚","近幽集","拼合街市","妙喜經營季"],seasonDates),expectedSeasonOrder);
+assert.deepEqual(sortSeasonNames(["冰雪季","尋鯨季","常駐"],seasonDates),["常駐","尋鯨季","冰雪季"]);
+assert.deepEqual(sortSeasonNames(["未知活動","冰雪季"],seasonDates),["冰雪季","未知活動"]);
+assert.equal(parseSeasonDate("2026/02/30 6:00"),null);
+assert.equal(parseSeasonDate("2026/12/19 6:00"),Date.parse("2026-12-19T06:00:00+08:00"));
+assert.throws(()=>validateSeasonRows([["wrong"]]));
+assert.throws(()=>validateSeasonRows([...seasonRows,seasonRows.slice(1).find(row=>row[0]!=="常駐"&&row[2])]));
+assert.throws(()=>validateSeasonRows([seasonRows[0],["錯誤","慶典","2026/12/20 6:00","2026/12/19 6:00"]]));
+
+console.log("Season order: 8 checks passed.");

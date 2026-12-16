@@ -82,13 +82,13 @@ function getTypeEmoji(type) {
   return { 魚: "🐟", 蟲: "🐞", 鳥: "🕊", 貝: "🐚", 烹飪: "🍳", 園藝: "🪏" }[type] || "";
 }
 
-function StarSelector({ name, value, onChange, maxStars = 5 }) {
+function StarSelector({ name, value, onChange, maxStars = 5, mobile = false }) {
   const safeMaxStars = Math.max(1, Number(maxStars) || 5);
   const currentValue = Math.min(Number(value ?? 0), safeMaxStars);
 
   return (
     <div
-      style={{ display: "inline-flex", alignItems: "center", gap: "1px", whiteSpace: "nowrap" }}
+      style={{ display: "inline-flex", alignItems: "center", gap: "0", whiteSpace: "nowrap" }}
       aria-label={`${name} 星數 ${currentValue}`}
     >
       {Array.from({ length: safeMaxStars }, (_, index) => index + 1).map((star) => {
@@ -108,7 +108,13 @@ function StarSelector({ name, value, onChange, maxStars = 5 }) {
               border: "none",
               background: "transparent",
               color: active ? "#111" : "#c7c7c7",
-              padding: "0 1px",
+              padding: 0,
+              width: mobile ? "32px" : "28px",
+              height: mobile ? "36px" : "32px",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              touchAction: "manipulation",
               fontSize: "16px",
               lineHeight: 1,
               cursor: "pointer",
@@ -117,6 +123,7 @@ function StarSelector({ name, value, onChange, maxStars = 5 }) {
             }}
             title={`${star} 星`}
             aria-label={`${star} 星`}
+            aria-pressed={active}
           >
             ★
           </button>
@@ -131,7 +138,7 @@ function MasteryCheckbox({ row, records, ready, onChange, showLabel = false }) {
   const key = getMasteryKey(row);
 
   return (
-    <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", cursor: ready ? "pointer" : "default", whiteSpace: "nowrap" }}>
+    <label style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "6px", minWidth: "36px", minHeight: "36px", boxSizing: "border-box", padding: "6px", touchAction: "manipulation", cursor: ready ? "pointer" : "default", whiteSpace: "nowrap" }}>
       <input
         type="checkbox"
         checked={records[key] === true}
@@ -227,12 +234,12 @@ export default function BioTable({
 
               return (
                 <div key={`${name}-${index}`} style={{ border: "1px solid #ececec", borderRadius: "14px", padding: "12px", background: "#fff" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "10px", minWidth: 0 }}>
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 6px", marginBottom: "8px", minWidth: 0 }}>
                     <span style={{ fontSize: "18px", flexShrink: 0 }}>{getTypeEmoji(type)}</span>
                     {(!cookingOnly || level !== "") && <span style={{ flexShrink: 0, fontSize: "13px", fontWeight: 700, color: "#444" }}>Lv.{level}</span>}
-                    <span style={{ fontSize: "16px", fontWeight: 800, color: "#111", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</span>
-                    <span style={{ flexShrink: 0 }}>
-                      <StarSelector name={name} value={starValue} onChange={setStarRecord} maxStars={getMaxStars(name)} />
+                    <span style={{ fontSize: "16px", fontWeight: 800, color: "#111", minWidth: 0, maxWidth: "100%", overflowWrap: "anywhere" }}>{name}</span>
+                    <span style={{ flexShrink: 0, marginLeft: "auto" }}>
+                      <StarSelector name={name} value={starValue} onChange={setStarRecord} maxStars={getMaxStars(name)} mobile />
                     </span>
                   </div>
 
@@ -290,7 +297,7 @@ export default function BioTable({
       {loading ? (
         <div style={{ padding: "20px", color: "#666" }}>資料載入中...</div>
       ) : (
-        <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed" }}>
+        <table style={{ width: "100%", minWidth: cookingOnly ? "580px" : "850px", borderCollapse: "collapse", tableLayout: "fixed" }}>
           <thead>
             <tr>
               <th style={{ ...mobileThStyle, width: "34px", textAlign: "center" }}>類型</th>
@@ -308,7 +315,7 @@ export default function BioTable({
                 <th style={{ ...mobileThStyle, width: "108px" }}>時段</th>
                 <th style={{ ...mobileThStyle, width: "106px" }}>地點</th>
               </>}
-              <th style={{ ...mobileThStyle, width: "118px" }}>星數</th>
+              <th style={{ ...mobileThStyle, width: "152px" }}>星數</th>
               {showMastery && (
                 <th style={{ ...mobileThStyle, width: "54px", textAlign: "center" }}>精通</th>
               )}

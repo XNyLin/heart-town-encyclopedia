@@ -79,9 +79,9 @@ export default function ControlPanel({
   setBirdLevel,
   shellLevel,
   setShellLevel,
-  cookingLevel = "1",
+  cookingLevel = "13",
   setCookingLevel,
-  gardeningLevel = "1",
+  gardeningLevel = "13",
   setGardeningLevel,
   fishLevels,
   bugLevels,
@@ -338,15 +338,15 @@ export default function ControlPanel({
               levelSelect("烹飪等級", cookingLevel, setCookingLevel, Array.from({ length: 13 }, (_, index) => index + 1))
             ) : gardeningOnly ? (
               levelSelect("園藝等級", gardeningLevel, setGardeningLevel, Array.from({ length: 13 }, (_, index) => index + 1))
-            ) : tab === "魚" ? levelSelect("釣魚", fishLevel, setFishLevel, fishLevels) : tab === "蟲" ? levelSelect("捕蟲", bugLevel, setBugLevel, bugLevels) : tab === "鳥" ? levelSelect("觀鳥", birdLevel, setBirdLevel, birdLevels) : tab === "貝" ? levelSelect("海洋清潔", shellLevel, setShellLevel, Array.from({ length: 10 }, (_, index) => index + 1)) : <>
+            ) : tab === "魚" ? levelSelect("釣魚", fishLevel, setFishLevel, Array.from({ length: 14 }, (_, index) => index + 1)) : tab === "蟲" ? levelSelect("捕蟲", bugLevel, setBugLevel, Array.from({ length: 14 }, (_, index) => index + 1)) : tab === "鳥" ? levelSelect("觀鳥", birdLevel, setBirdLevel, Array.from({ length: 14 }, (_, index) => index + 1)) : tab === "貝" ? levelSelect("海洋清潔", shellLevel, setShellLevel, Array.from({ length: 10 }, (_, index) => index + 1)) : <>
             <button onClick={() => setShowAdvanced(!showAdvanced)} style={{ ...miniChipStyle, height: "36px" }}>
               愛好等級 {showAdvanced ? "-" : "+"}
             </button>
             {showAdvanced && (
               <div style={{ ...levelGridStyle, marginTop: "8px" }}>
-                {levelSelect("釣魚", fishLevel, setFishLevel, fishLevels)}
-                {levelSelect("捕蟲", bugLevel, setBugLevel, bugLevels)}
-                {levelSelect("觀鳥", birdLevel, setBirdLevel, birdLevels)}
+                {levelSelect("釣魚", fishLevel, setFishLevel, Array.from({ length: 14 }, (_, index) => index + 1))}
+                {levelSelect("捕蟲", bugLevel, setBugLevel, Array.from({ length: 14 }, (_, index) => index + 1))}
+                {levelSelect("觀鳥", birdLevel, setBirdLevel, Array.from({ length: 14 }, (_, index) => index + 1))}
                 {levelSelect("海洋清潔", shellLevel, setShellLevel, Array.from({ length: 10 }, (_, index) => index + 1))}
               </div>
             )}

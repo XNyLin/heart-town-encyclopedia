@@ -59,12 +59,12 @@ const FILTER_SETTINGS_STORAGE_KEY = "heartTownFilterSettings";
 const DEFAULT_FILTER_SETTINGS = {
   weatherFilter: "全部",
   seasonFilter: "全部",
-  fishLevel: "1",
-  bugLevel: "1",
-  birdLevel: "1",
-  shellLevel: "1",
-  cookingLevel: "1",
-  gardeningLevel: "1",
+  fishLevel: "14",
+  bugLevel: "14",
+  birdLevel: "14",
+  shellLevel: "10",
+  cookingLevel: "13",
+  gardeningLevel: "13",
   hideFullStars: false,
   hideMastered: false,
 };
@@ -158,12 +158,12 @@ export default function Home() {
   const [areaFilter, setAreaFilter] = useState("全部");
   const [placeFilter, setPlaceFilter] = useState("");
 
-  const [fishLevel, setFishLevel] = useState("1");
-  const [bugLevel, setBugLevel] = useState("1");
-  const [birdLevel, setBirdLevel] = useState("1");
-  const [shellLevel, setShellLevel] = useState("1");
-  const [cookingLevel, setCookingLevel] = useState("1");
-  const [gardeningLevel, setGardeningLevel] = useState("1");
+  const [fishLevel, setFishLevel] = useState("14");
+  const [bugLevel, setBugLevel] = useState("14");
+  const [birdLevel, setBirdLevel] = useState("14");
+  const [shellLevel, setShellLevel] = useState("10");
+  const [cookingLevel, setCookingLevel] = useState("13");
+  const [gardeningLevel, setGardeningLevel] = useState("13");
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const [tab, setTab] = useState("全部");
@@ -250,7 +250,7 @@ export default function Home() {
         setShellLevel(shared.shellLevel);
         setCookingLevel(shared.cookingLevel);
         setGardeningLevel(shared.gardeningLevel);
-        setShowAdvanced([shared.fishLevel, shared.bugLevel, shared.birdLevel, shared.shellLevel].some(value => value !== "1"));
+        setShowAdvanced([shared.fishLevel, shared.bugLevel, shared.birdLevel, shared.shellLevel].some((value, index) => value !== ["14", "14", "14", "10"][index]));
         // A shared list is public: do not inherit or overwrite local hide-progress preferences.
         return;
       }
@@ -266,13 +266,13 @@ export default function Home() {
           getValidStoredValue(parsed.seasonFilter, DEFAULT_FILTER_SETTINGS.seasonFilter)
         );
         setFishLevel(
-          normalizeHobbyLevel(parsed.fishLevel, 13)
+          normalizeHobbyLevel(parsed.fishLevel, 14)
         );
         setBugLevel(
-          normalizeHobbyLevel(parsed.bugLevel, 13)
+          normalizeHobbyLevel(parsed.bugLevel, 14)
         );
         setBirdLevel(
-          normalizeHobbyLevel(parsed.birdLevel, 13)
+          normalizeHobbyLevel(parsed.birdLevel, 14)
         );
         setShellLevel(
           normalizeHobbyLevel(parsed.shellLevel, 10)
@@ -603,12 +603,12 @@ export default function Home() {
     setSeasonFilter("全部");
     setAreaFilter("全部");
     setPlaceFilter("");
-    setFishLevel("1");
-    setBugLevel("1");
-    setBirdLevel("1");
-    setShellLevel("1");
-    setCookingLevel("1");
-    setGardeningLevel("1");
+    setFishLevel("14");
+    setBugLevel("14");
+    setBirdLevel("14");
+    setShellLevel("10");
+    setCookingLevel("13");
+    setGardeningLevel("13");
     setHideFullStars(false);
     setHideMastered(false);
   }

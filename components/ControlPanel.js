@@ -379,12 +379,12 @@ export default function ControlPanel({
               ) : <>
               <div>⭐️ 常駐總星數 {ownedStars} / {totalStars} 星｜<strong style={{ color: getProgressColor(collectionProgress) }}>完成度 {collectionProgress}%</strong></div>
               <div style={{ display: "grid", gap: "3px" }}>
-                <div>🍽️（{permanentCounts.烹飪?.count ?? 0}種） {cookingOwnedStars} / {cookingTotalStars} 星｜<span style={{ ...progressPercentStyle, color: getProgressColor(cookingProgress) }}>完成度 {cookingProgress}%</span></div>
-                <div>🪏（{permanentCounts.園藝?.count ?? 0}種） {gardeningOwnedStars} / {gardeningTotalStars} 星｜<span style={{ ...progressPercentStyle, color: getProgressColor(gardeningProgress) }}>完成度 {gardeningProgress}%</span></div>
                 <div>🐟（{permanentCounts.魚?.count ?? 0}種） {safeFishOwnedStars} / {fishTotalStars} 星｜<span style={{ ...progressPercentStyle, color: getProgressColor(fishProgress) }}>完成度 {fishProgress}%</span></div>
                 <div>🐞（{permanentCounts.蟲?.count ?? 0}種） {safeBugOwnedStars} / {bugTotalStars} 星｜<span style={{ ...progressPercentStyle, color: getProgressColor(bugProgress) }}>完成度 {bugProgress}%</span></div>
                 <div>🕊（{permanentCounts.鳥?.count ?? 0}種） {safeBirdOwnedStars} / {birdTotalStars} 星｜<span style={{ ...progressPercentStyle, color: getProgressColor(birdProgress) }}>完成度 {birdProgress}%</span></div>
                 <div>🐚（{permanentCounts.貝?.count ?? 0}種） {safeShellOwnedStars} / {shellTotalStars} 星｜<span style={{ ...progressPercentStyle, color: getProgressColor(shellProgress) }}>完成度 {shellProgress}%</span></div>
+                <div>🍽️（{permanentCounts.烹飪?.count ?? 0}種） {cookingOwnedStars} / {cookingTotalStars} 星｜<span style={{ ...progressPercentStyle, color: getProgressColor(cookingProgress) }}>完成度 {cookingProgress}%</span></div>
+                <div>🪏（{permanentCounts.園藝?.count ?? 0}種） {gardeningOwnedStars} / {gardeningTotalStars} 星｜<span style={{ ...progressPercentStyle, color: getProgressColor(gardeningProgress) }}>完成度 {gardeningProgress}%</span></div>
               </div>
               </>}
             </div>

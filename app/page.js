@@ -721,7 +721,7 @@ export default function Home() {
               lineHeight: 1.6,
             }}
           >
-            Heartopia 生物、烹飪、園藝查詢｜星級與精通紀錄。
+            Heartopia 圖鑑查詢｜星級與精通紀錄。
           </p>
 
           <details style={{ marginTop: 8, fontSize: "13px", color: "#666", lineHeight: 1.6 }}>

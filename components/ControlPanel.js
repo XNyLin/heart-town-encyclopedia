@@ -89,6 +89,10 @@ export default function ControlPanel({
   const [showOlderLogs, setShowOlderLogs] = useState(false);
 
   useEffect(() => {
+    if (keyword) setShowSearch(true);
+  }, [keyword]);
+
+  useEffect(() => {
     function handleResize() {
       setIsMobile(window.innerWidth <= 768);
     }

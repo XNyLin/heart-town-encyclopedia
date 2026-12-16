@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { getPublicShareUrl } from "@/lib/share-filters";
 
 const title = "心動小鎮｜生物圖鑑";
 const description = "查現在時段和天氣能抓什麼，還能記錄圖鑑完成度";
@@ -15,8 +16,8 @@ export default function ShareButton() {
     setBusy(true);
     setStatus("");
     setManualUrl("");
-    // Phase 1 shares the public site only, never personal progress or arbitrary query parameters.
-    const url = new URL(window.location.pathname, window.location.origin).href;
+    // Share only validated public filters, excluding personal records and unrelated parameters.
+    const url = getPublicShareUrl(window.location.href);
     const data = { title, text: description, url };
 
     try {

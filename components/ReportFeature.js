@@ -83,19 +83,7 @@ export default function ReportFeature() {
 
   return (
     <>
-      <div
-        style={{
-          position: "fixed",
-          left: 0,
-          right: 0,
-          bottom: 0,
-          zIndex: 40,
-          padding: "10px 16px calc(10px + env(safe-area-inset-bottom))",
-          background: "rgba(247,247,247,0.94)",
-          borderTop: "1px solid #e2e2e2",
-          backdropFilter: "blur(10px)",
-        }}
-      >
+      <div id="report-feature" style={{ margin: "16px auto 0", paddingBottom: "env(safe-area-inset-bottom, 0px)", maxWidth: "360px", scrollMarginTop: "140px" }}>
         <button
           type="button"
           onClick={() => {

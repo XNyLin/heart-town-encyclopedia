@@ -22,6 +22,8 @@ function getCompletionPercent(owned, total) {
 
 export default function ControlPanel({
   currentTimeInfo,
+  activeFilters = [],
+  resetFilters,
   effectivePeriodName,
   autoPeriod,
   setAutoPeriod,
@@ -243,6 +245,15 @@ export default function ControlPanel({
         }}
       >
         <div style={{ display: "grid", gap: "12px", minWidth: 0 }}>
+          <div style={{ display: "grid", gap: "6px" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+              <strong style={{ fontSize: "13px", color: "#333" }}>目前篩選</strong>
+              <button type="button" onClick={resetFilters} style={{ ...miniChipStyle, fontSize: "12px" }}>清除全部篩選</button>
+            </div>
+            <div aria-live="polite" style={{ display: "flex", flexWrap: "wrap", gap: "5px" }}>
+              {activeFilters.length ? activeFilters.map(label => <span key={label} style={{ fontSize: "12px", background: "#f1f1f1", color: "#444", borderRadius: "6px", padding: "3px 7px" }}>{label}</span>) : <span style={{ fontSize: "12px", color: "#666" }}>未啟用額外篩選</span>}
+            </div>
+          </div>
           {!nonGeographic && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
             <InfoPill label="時段" value={autoPeriod ? effectivePeriodName : ""}>

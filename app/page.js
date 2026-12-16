@@ -36,6 +36,7 @@ import { validateSeasonRows, sortSeasonNames, getSeasonOptions } from "@/lib/sea
 import { matchesMasteryFilter } from "@/lib/mastery-filter.mjs";
 import { matchesCatalogKeyword } from "@/lib/catalog-search.mjs";
 import ProgressBackup from "@/components/ProgressBackup";
+import { normalizeStarRecordAliases } from "@/lib/progress-records.mjs";
 import { validateCatalogPayload, normalizeCatalogType } from "@/lib/catalog-validation.mjs";
 
 const CATALOG_CACHE_KEY = "heartTownCatalogCacheV2";
@@ -198,7 +199,7 @@ export default function Home() {
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem("heartTownStarRecords");
-      if (saved) setStarRecords(JSON.parse(saved));
+      if (saved) setStarRecords(normalizeStarRecordAliases(JSON.parse(saved)));
     } catch (error) {
       console.error("讀取星數紀錄失敗:", error);
     } finally {

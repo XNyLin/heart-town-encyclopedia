@@ -99,3 +99,35 @@ assert.equal(matchesCatalogKeyword({_type:"園藝",_gardenCategory:"花卉",_nam
 assert.equal(matchesCatalogKeyword({_type:"園藝",_gardenCategory:"作物",_name:"番茄",_note:"15分鐘"},"粉色"),false);
 assert.equal(matchesCatalogKeyword({_type:"烹飪",_name:"粉色蛋糕",_note:"牛奶"},"粉色"),true);
 console.log('Flower color aliases: 5 checks passed.');
+
+import { normalizeStarRecordAliases } from "../lib/progress-records.mjs";
+import { BACKUP_KEY, makeBackup, validateBackup, mergeBackup, storeImportedBackup } from "../lib/progress-backup.js";
+assert.deepEqual(normalizeStarRecordAliases({"枕贏豆沙粽":3}),{"枕形豆沙粽":3});
+assert.deepEqual(normalizeStarRecordAliases({"枕贏豆沙粽":"4","枕形豆沙粽":2,"其他":5}),{"枕形豆沙粽":4,"其他":5});
+assert.deepEqual(normalizeStarRecordAliases({"枕贏豆沙粽":2,"枕形豆沙粽":5}),{"枕形豆沙粽":5});
+assert.deepEqual(normalizeStarRecordAliases({"枕形豆沙粽":1}),{"枕形豆沙粽":1});
+const mk = JSON.stringify(["常駐","魚","鯉魚"]);
+const legacyBackup = validateBackup(makeBackup({"枕贏豆沙粽":"3","鯉魚":2},{[mk]:true}));
+const incomingBackup = validateBackup(makeBackup({"枕形豆沙粽":4,"鯉魚":1},{[mk]:true}));
+assert.deepEqual(legacyBackup.starRecords,{"枕形豆沙粽":3,"鯉魚":2});
+assert.deepEqual(mergeBackup(legacyBackup,incomingBackup).starRecords,{"枕形豆沙粽":4,"鯉魚":2});
+const backupMap=new Map();
+const backupStorage={getItem:key=>backupMap.get(key)??null,setItem:(key,value)=>backupMap.set(key,value),removeItem:key=>backupMap.delete(key)};
+storeImportedBackup(backupStorage,legacyBackup,incomingBackup);
+assert.deepEqual(JSON.parse(backupMap.get("heartTownStarRecords")),incomingBackup.starRecords);
+assert.deepEqual(JSON.parse(backupMap.get("heartTownMasteryRecords")),incomingBackup.masteryRecords);
+assert.deepEqual(JSON.parse(backupMap.get(BACKUP_KEY)).starRecords,legacyBackup.starRecords);
+const mergedBackup=validateBackup(mergeBackup(legacyBackup,incomingBackup));
+storeImportedBackup(backupStorage,incomingBackup,mergedBackup);
+assert.deepEqual(JSON.parse(backupMap.get("heartTownStarRecords")),mergedBackup.starRecords);
+assert.throws(()=>validateBackup(makeBackup({"鯉魚":6},{})));
+let failOnce=true;
+const failingStorage={...backupStorage,setItem:(key,value)=>{if(key==="heartTownMasteryRecords"&&failOnce){failOnce=false;throw Error("simulated quota");}backupStorage.setItem(key,value);}};
+assert.throws(()=>storeImportedBackup(failingStorage,mergedBackup,legacyBackup));
+assert.deepEqual(JSON.parse(backupMap.get("heartTownStarRecords")),mergedBackup.starRecords);
+assert.deepEqual(JSON.parse(backupMap.get("heartTownMasteryRecords")),mergedBackup.masteryRecords);
+
+const completeSnapshotRows=Papa.parse(snapshot.csv,{skipEmptyLines:true}).data;
+assert.equal(completeSnapshotRows.filter(row=>["烹飪","作物","花卉"].includes(row[0])&&!String(row[8]??"").trim()).length,0);
+assert.equal(completeSnapshotRows.filter(row=>row[0]==="花卉"&&new Set(row[8].split("/").map(v=>v.trim())).size!==row[8].split("/").length).length,0);
+console.log("Backup compatibility and data audit: 16 checks passed.");

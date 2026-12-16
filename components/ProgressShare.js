@@ -43,6 +43,9 @@ function drawCard(snapshot) {
   ctx.fillStyle="#dbe4da";ctx.fillRect(108,1160,864,2);
   text("心動小鎮｜生物圖鑑",108,1209,30,"#263d34",700);
   text(new URL(snapshot.url).hostname,108,1250,23,"#60796a");
+  ctx.textAlign="right";
+  text("© X.Ny",972,1250,23,"#60796a",600);
+  ctx.textAlign="left";
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("PNG generation failed")),"image/png"));
 }
 

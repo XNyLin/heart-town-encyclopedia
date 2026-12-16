@@ -278,7 +278,7 @@ export default function BioTable({
                         </div>
                       )}
                       {String(note ?? "").trim() && <>
-                        <div style={{ color: "#888", marginBottom: "6px" }}>Note.</div>
+                        <div style={{ color: "#888", marginBottom: "6px" }}>{type === "園藝" ? "收成時間" : type === "烹飪" ? "食材" : "Note."}</div>
                         <div style={{ whiteSpace: "pre-line", lineHeight: 1.5, overflowWrap: "break-word" }}>{formatNoteDisplay(type, note)}</div>
                       </>}
                     </div>
@@ -319,7 +319,7 @@ export default function BioTable({
               {showMastery && (
                 <th style={{ ...mobileThStyle, width: "54px", textAlign: "center" }}>精通</th>
               )}
-              <th style={{ ...mobileThStyle }}>Note</th>
+              <th style={{ ...mobileThStyle }}>{cookingOnly ? (filteredRows[0]?._type === "園藝" ? "收成時間" : "食材") : "Note"}</th>
             </tr>
           </thead>
           <tbody>

@@ -22,6 +22,8 @@ function getCompletionPercent(owned, total) {
 
 export default function ControlPanel({
   currentTimeInfo,
+  children,
+  loading = false,
   activeFilters = [],
   resetFilters,
   effectivePeriodName,
@@ -94,6 +96,7 @@ export default function ControlPanel({
   const nonGeographic = cookingOnly || gardeningOnly;
   const [isMobile, setIsMobile] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [showOlderLogs, setShowOlderLogs] = useState(false);
 
   useEffect(() => {
@@ -232,19 +235,8 @@ export default function ControlPanel({
     </div>
   );
 
-  return (
-    <section style={{ ...panelStyle, marginBottom: "16px", padding: "16px" }}>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: isMobile
-            ? "1fr"
-            : "minmax(320px, 0.82fr) minmax(280px, 0.75fr) minmax(260px, 0.72fr)",
-          gap: "16px",
-          alignItems: "start",
-        }}
-      >
-        <div style={{ display: "grid", gap: "12px", minWidth: 0 }}>
+  const filterControls = (
+    <div style={{ display: "grid", gap: "12px", minWidth: 0 }}>
           <div style={{ display: "grid", gap: "6px" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
               <strong style={{ fontSize: "13px", color: "#333" }}>目前篩選</strong>
@@ -362,6 +354,7 @@ export default function ControlPanel({
             )}
 
             </>}
+            {!isMobile && (
             <div style={{ marginTop: "12px" }}>
               <button type="button" onClick={() => setShowSearch((value) => !value)} style={{ ...miniChipStyle, height: "36px" }}>
                 搜尋 {showSearch ? "-" : "+"}
@@ -373,10 +366,12 @@ export default function ControlPanel({
                 </div>
               )}
             </div>
+            )}
           </div>
         </div>
-
-        <div style={{ minWidth: 0, width: "100%", display: "grid", gap: "12px" }}>
+  );
+  const statsAndProgress = (
+    <div style={{ minWidth: 0, width: "100%", display: "grid", gap: "12px" }}>
           <div style={rightColumnCardStyle}>
             <div style={{ fontSize: "13px", fontWeight: 700, color: "#111", marginBottom: "6px" }}>圖鑑筆數</div>
             <div style={{ display: "grid", gap: "4px", fontSize: "13px", color: "#555", lineHeight: 1.5 }}>
@@ -412,8 +407,9 @@ export default function ControlPanel({
             <ProgressBackup ready={backupReady} starRecords={backupStarRecords} masteryRecords={backupMasteryRecords} onImport={onImportBackup} />
           </div>
         </div>
-
-        <div style={{ minWidth: 0, width: "100%" }}>
+  );
+  const updateLogs = (
+    <div style={{ minWidth: 0, width: "100%" }}>
           <div style={rightColumnCardStyle}>
             <div style={{ fontSize: "13px", fontWeight: 700, color: "#111", marginBottom: "6px" }}>更新日誌</div>
             {latestLog ? (
@@ -435,7 +431,50 @@ export default function ControlPanel({
             )}
           </div>
         </div>
-      </div>
-    </section>
+  );
+
+  if (isMobile) {
+    return (
+      <>
+        <div style={{ position: "sticky", top: "env(safe-area-inset-top, 0px)", zIndex: 20, background: "#f7f7f7", padding: "6px 0", marginBottom: "8px", boxShadow: "0 4px 8px rgba(0,0,0,0.035)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+            <div style={{ position: "relative", flex: 1, minWidth: 0 }}>
+              <input aria-label="搜尋圖鑑" type="search" placeholder={cookingOnly ? "搜尋料理" : gardeningOnly ? "搜尋園藝" : "搜尋圖鑑名稱"} value={keyword} onChange={e => setKeyword(e.target.value)} style={{ ...inputStyle, fontSize: "16px", height: "38px", paddingRight: keyword ? "38px" : "12px" }} />
+              {keyword && <button type="button" aria-label="清除搜尋" onClick={() => setKeyword("")} style={{ position: "absolute", right: "4px", top: "3px", width: "32px", height: "32px", border: 0, background: "#fff", color: "#555", fontSize: "20px", cursor: "pointer" }}>×</button>}
+            </div>
+            <button type="button" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen(v => !v)} style={{ ...miniChipStyle, height: "38px", flexShrink: 0, background: mobileFiltersOpen ? "#111" : "#fff", color: mobileFiltersOpen ? "#fff" : "#333" }}>篩選 {activeFilters.length ? "("+activeFilters.length+")" : ""} {mobileFiltersOpen ? "−" : "+"}</button>
+            <a href="#collection-progress" style={{ ...miniChipStyle, height: "38px", display: "inline-flex", alignItems: "center", flexShrink: 0, textDecoration: "none", boxSizing: "border-box", padding: "0 10px" }}>進度</a>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "5px", fontSize: "12px", color: "#555" }}>
+            <span style={{ overflowX: "auto", whiteSpace: "nowrap", flex: 1, minWidth: 0 }} aria-live="polite">{loading ? "載入中…" : filteredCount + " 筆"} · {activeFilters.length ? activeFilters.join("／") : "未啟用額外篩選"}</span>
+            {activeFilters.length > 0 && <button type="button" onClick={resetFilters} style={{ border: 0, background: "transparent", color: "#444", fontSize: "12px", padding: "4px 0", flexShrink: 0, cursor: "pointer" }}>清除全部</button>}
+          </div>
+          {mobileFiltersOpen && (
+            <section aria-label="篩選條件" style={{ ...panelStyle, padding: "12px", marginTop: "8px", maxHeight: "40vh", overflowY: "auto" }}>
+              {filterControls}
+              <button type="button" onClick={() => setMobileFiltersOpen(false)} style={{ ...miniChipStyle, width: "100%", marginTop: "10px" }}>完成篩選</button>
+            </section>
+          )}
+        </div>
+        {children}
+        <section id="collection-progress" style={{ ...panelStyle, padding: "12px", marginTop: "20px", display: "grid", gap: "12px", scrollMarginTop: "140px" }}>
+          {statsAndProgress}
+          {updateLogs}
+        </section>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <section style={{ ...panelStyle, marginBottom: "16px", padding: "16px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(320px, 0.82fr) minmax(280px, 0.75fr) minmax(260px, 0.72fr)", gap: "16px", alignItems: "start" }}>
+          {filterControls}
+          {statsAndProgress}
+          {updateLogs}
+        </div>
+      </section>
+      {children}
+    </>
   );
 }

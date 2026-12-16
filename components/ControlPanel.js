@@ -95,6 +95,8 @@ export default function ControlPanel({
   const cookingOnly = tab === "烹飪";
   const gardeningOnly = tab === "園藝";
   const nonGeographic = cookingOnly || gardeningOnly;
+  const categoryCount = ({ 魚: fishCount, 蟲: bugCount, 鳥: birdCount, 貝: shellCount, 烹飪: cookingCount, 園藝: gardeningCount })[tab] ?? fishCount + bugCount + birdCount + shellCount;
+  const categoryLabel = tab === "全部" ? "全部生物" : ({ 魚: "魚類", 蟲: "蟲類", 鳥: "鳥類", 貝: "貝類" })[tab] ?? tab;
   const [isMobile, setIsMobile] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -307,7 +309,7 @@ export default function ControlPanel({
             </div>
           </div>
 
-          <div style={filterGridStyle}>
+          {!nonGeographic && <div style={filterGridStyle}>
             {!nonGeographic && (
             <div style={filterItemStyle}>
               <span style={filterLabelStyle}>地區</span>
@@ -330,14 +332,14 @@ export default function ControlPanel({
                 <option value="拼合街市">拼合街市</option>
               </select>
             </div>
-          </div>
+          </div>}
 
           <div style={{ minWidth: 0 }}>
             {cookingOnly ? (
               levelSelect("烹飪等級", cookingLevel, setCookingLevel, Array.from({ length: 13 }, (_, index) => index + 1))
             ) : gardeningOnly ? (
               levelSelect("園藝等級", gardeningLevel, setGardeningLevel, Array.from({ length: 13 }, (_, index) => index + 1))
-            ) : <>
+            ) : tab === "魚" ? levelSelect("釣魚", fishLevel, setFishLevel, fishLevels) : tab === "蟲" ? levelSelect("捕蟲", bugLevel, setBugLevel, bugLevels) : tab === "鳥" ? levelSelect("觀鳥", birdLevel, setBirdLevel, birdLevels) : tab === "貝" ? levelSelect("海洋清潔", shellLevel, setShellLevel, Array.from({ length: 10 }, (_, index) => index + 1)) : <>
             <button onClick={() => setShowAdvanced(!showAdvanced)} style={{ ...miniChipStyle, height: "36px" }}>
               愛好等級 {showAdvanced ? "-" : "+"}
             </button>
@@ -346,11 +348,7 @@ export default function ControlPanel({
                 {levelSelect("釣魚", fishLevel, setFishLevel, fishLevels)}
                 {levelSelect("捕蟲", bugLevel, setBugLevel, bugLevels)}
                 {levelSelect("觀鳥", birdLevel, setBirdLevel, birdLevels)}
-                <div style={{ gridColumn: "1 / -1", display: isMobile ? "grid" : "flex", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", flexWrap: "wrap", gap: "12px", alignItems: "center" }}>
-                  {levelSelect("海洋清潔", shellLevel, setShellLevel, Array.from({ length: 10 }, (_, index) => index + 1))}
-                  {levelSelect("烹飪", cookingLevel, setCookingLevel, Array.from({ length: 13 }, (_, index) => index + 1))}
-                  {levelSelect("園藝", gardeningLevel, setGardeningLevel, Array.from({ length: 13 }, (_, index) => index + 1))}
-                </div>
+                {levelSelect("海洋清潔", shellLevel, setShellLevel, Array.from({ length: 10 }, (_, index) => index + 1))}
               </div>
             )}
 
@@ -381,10 +379,11 @@ export default function ControlPanel({
           <div style={rightColumnCardStyle}>
             <div style={{ fontSize: "13px", fontWeight: 700, color: "#111", marginBottom: "6px" }}>圖鑑筆數</div>
             <div style={{ display: "grid", gap: "4px", fontSize: "13px", color: "#555", lineHeight: 1.5 }}>
-              {!nonGeographic && <div>🐟 {fishCount} 筆｜🐞 {bugCount} 筆｜🕊 {birdCount} 筆｜🐚 {shellCount} 筆</div>}
+              {tab === "全部" && <div>🐟 {fishCount} 筆｜🐞 {bugCount} 筆｜🕊 {birdCount} 筆｜🐚 {shellCount} 筆</div>}
               {cookingOnly && <div>🍽️ 烹飪 {cookingCount} 筆</div>}
               {gardeningOnly && <div>🪏 園藝 {gardeningCount} 筆</div>}
-              <div>{cookingOnly ? "烹飪圖鑑" : gardeningOnly ? "園藝圖鑑" : "總圖鑑"} {cookingOnly ? cookingCount : gardeningOnly ? gardeningCount : fishCount + bugCount + birdCount + shellCount} 筆｜<strong>篩選後 {filteredCount} 筆</strong></div>
+              <div>{categoryLabel}：<strong>{filteredCount} / {categoryCount} 筆</strong></div>
+              <div style={{ fontSize: "12px", color: "#666" }}>目前篩選結果／此分類全部資料（含常駐、潮流季及慶典）</div>
             </div>
           </div>
 
@@ -394,21 +393,22 @@ export default function ControlPanel({
             </div>
             <div style={{ display: "grid", gap: "4px", fontSize: "13px", color: "#555", lineHeight: 1.5 }}>
               {cookingOnly ? (
-                <div>🍽️（{permanentCounts.烹飪?.count ?? 0}種） {cookingOwnedStars} / {cookingTotalStars}｜<strong style={{ color: getProgressColor(cookingProgress) }}>完成度 {cookingProgress}%</strong></div>
+                <div>🍽️（{permanentCounts.烹飪?.count ?? 0}種） {cookingOwnedStars} / {cookingTotalStars} 星｜<strong style={{ color: getProgressColor(cookingProgress) }}>完成度 {cookingProgress}%</strong></div>
               ) : gardeningOnly ? (
-                <div>🪏（{permanentCounts.園藝?.count ?? 0}種） {gardeningOwnedStars} / {gardeningTotalStars}｜<strong style={{ color: getProgressColor(gardeningProgress) }}>完成度 {gardeningProgress}%</strong></div>
+                <div>🪏（{permanentCounts.園藝?.count ?? 0}種） {gardeningOwnedStars} / {gardeningTotalStars} 星｜<strong style={{ color: getProgressColor(gardeningProgress) }}>完成度 {gardeningProgress}%</strong></div>
               ) : <>
-              <div>⭐️ 總數 {ownedStars} / {totalStars}｜<strong style={{ color: getProgressColor(collectionProgress) }}>完成度 {collectionProgress}%</strong></div>
+              <div>⭐️ 六類常駐總星數 {ownedStars} / {totalStars} 星｜<strong style={{ color: getProgressColor(collectionProgress) }}>完成度 {collectionProgress}%</strong></div>
               <div style={{ display: "grid", gap: "3px" }}>
-                <div>🍽️（{permanentCounts.烹飪?.count ?? 0}種） {cookingOwnedStars} / {cookingTotalStars}｜<span style={{ ...progressPercentStyle, color: getProgressColor(cookingProgress) }}>完成度 {cookingProgress}%</span></div>
-                <div>🪏（{permanentCounts.園藝?.count ?? 0}種） {gardeningOwnedStars} / {gardeningTotalStars}｜<span style={{ ...progressPercentStyle, color: getProgressColor(gardeningProgress) }}>完成度 {gardeningProgress}%</span></div>
-                <div>🐟（{permanentCounts.魚?.count ?? 0}種） {safeFishOwnedStars} / {fishTotalStars}｜<span style={{ ...progressPercentStyle, color: getProgressColor(fishProgress) }}>完成度 {fishProgress}%</span></div>
-                <div>🐞（{permanentCounts.蟲?.count ?? 0}種） {safeBugOwnedStars} / {bugTotalStars}｜<span style={{ ...progressPercentStyle, color: getProgressColor(bugProgress) }}>完成度 {bugProgress}%</span></div>
-                <div>🕊（{permanentCounts.鳥?.count ?? 0}種） {safeBirdOwnedStars} / {birdTotalStars}｜<span style={{ ...progressPercentStyle, color: getProgressColor(birdProgress) }}>完成度 {birdProgress}%</span></div>
-                <div>🐚（{permanentCounts.貝?.count ?? 0}種） {safeShellOwnedStars} / {shellTotalStars}｜<span style={{ ...progressPercentStyle, color: getProgressColor(shellProgress) }}>完成度 {shellProgress}%</span></div>
+                <div>🍽️（{permanentCounts.烹飪?.count ?? 0}種） {cookingOwnedStars} / {cookingTotalStars} 星｜<span style={{ ...progressPercentStyle, color: getProgressColor(cookingProgress) }}>完成度 {cookingProgress}%</span></div>
+                <div>🪏（{permanentCounts.園藝?.count ?? 0}種） {gardeningOwnedStars} / {gardeningTotalStars} 星｜<span style={{ ...progressPercentStyle, color: getProgressColor(gardeningProgress) }}>完成度 {gardeningProgress}%</span></div>
+                <div>🐟（{permanentCounts.魚?.count ?? 0}種） {safeFishOwnedStars} / {fishTotalStars} 星｜<span style={{ ...progressPercentStyle, color: getProgressColor(fishProgress) }}>完成度 {fishProgress}%</span></div>
+                <div>🐞（{permanentCounts.蟲?.count ?? 0}種） {safeBugOwnedStars} / {bugTotalStars} 星｜<span style={{ ...progressPercentStyle, color: getProgressColor(bugProgress) }}>完成度 {bugProgress}%</span></div>
+                <div>🕊（{permanentCounts.鳥?.count ?? 0}種） {safeBirdOwnedStars} / {birdTotalStars} 星｜<span style={{ ...progressPercentStyle, color: getProgressColor(birdProgress) }}>完成度 {birdProgress}%</span></div>
+                <div>🐚（{permanentCounts.貝?.count ?? 0}種） {safeShellOwnedStars} / {shellTotalStars} 星｜<span style={{ ...progressPercentStyle, color: getProgressColor(shellProgress) }}>完成度 {shellProgress}%</span></div>
               </div>
               </>}
             </div>
+            <p style={{ fontSize: "12px", color: "#666", margin: "8px 0 0" }}>僅統計常駐圖鑑；「種」為常駐條目數，「星」為已收集／可收集星數，不受目前篩選影響。</p>
             <ProgressShare ready={progressReady} percent={collectionProgress} owned={ownedStars} total={totalStars} rows={progressShareRows} />
             <ProgressBackup ready={backupReady} starRecords={backupStarRecords} masteryRecords={backupMasteryRecords} onImport={onImportBackup} />
           </div>

@@ -11,6 +11,7 @@ import {
 } from "@/styles/bioStyles";
 import {
   formatPeriodDisplay,
+  formatBirdNoteDisplay,
   formatWeatherDisplay,
   getLevelSortIcon,
   getNextLevelSort,
@@ -29,6 +30,14 @@ function formatFishShadowDisplay(value) {
     return <span style={{ color: "#2563eb", fontWeight: 700 }}>{text}</span>;
   }
   return text;
+}
+
+function formatNoteDisplay(type, value) {
+  return type === "鳥" ? formatBirdNoteDisplay(value) : formatFishShadowDisplay(value);
+}
+
+function NoMastery() {
+  return <span style={{ color: "#888", fontSize: "11px", whiteSpace: "nowrap" }} aria-label="此條目無精通">無精通</span>;
 }
 
 function formatPlaceDisplay(value) {
@@ -254,13 +263,15 @@ export default function BioTable({
                       </div>
                     </div>}
                     <div style={{ minWidth: 0 }}>
-                      {showMastery && isMasteryEligible(row) && (
+                      {(showMastery || !isMasteryEligible(row)) && (
                         <div style={{ marginBottom: "8px" }}>
-                          <MasteryCheckbox row={row} records={masteryRecords} ready={masteryRecordsReady} onChange={setMasteryRecord} showLabel />
+                          {isMasteryEligible(row)
+                            ? <MasteryCheckbox row={row} records={masteryRecords} ready={masteryRecordsReady} onChange={setMasteryRecord} showLabel />
+                            : <NoMastery />}
                         </div>
                       )}
                       <div style={{ color: "#888", marginBottom: "6px" }}>Note.</div>
-                      <div style={{ whiteSpace: "pre-line", lineHeight: 1.5, overflowWrap: "break-word" }}>{formatFishShadowDisplay(note)}</div>
+                      <div style={{ whiteSpace: "pre-line", lineHeight: 1.5, overflowWrap: "break-word" }}>{formatNoteDisplay(type, note)}</div>
                     </div>
                   </div>
                 </div>
@@ -297,7 +308,7 @@ export default function BioTable({
               </>}
               <th style={{ ...mobileThStyle, width: "118px" }}>星數</th>
               {showMastery && (
-                <th style={{ ...mobileThStyle, width: "44px", textAlign: "center" }}>精通</th>
+                <th style={{ ...mobileThStyle, width: "54px", textAlign: "center" }}>精通</th>
               )}
               <th style={{ ...mobileThStyle }}>Note</th>
             </tr>
@@ -342,10 +353,10 @@ export default function BioTable({
                     {showMastery && cell(
                       isMasteryEligible(row)
                         ? <MasteryCheckbox row={row} records={masteryRecords} ready={masteryRecordsReady} onChange={setMasteryRecord} />
-                        : <span aria-label="不適用精通" style={{ color: "#aaa" }}>—</span>,
+                        : <NoMastery />,
                       { textAlign: "center" }
                     )}
-                    {cell(formatFishShadowDisplay(getField(row, ["Note", "備註"])), {
+                    {cell(<>{!showMastery && !isMasteryEligible(row) && <div><NoMastery /></div>}{formatNoteDisplay(getField(row, ["類型"]), getField(row, ["Note", "備註"]))}</>, {
                       whiteSpace: "pre-line",
                       wordBreak: "normal",
                       overflowWrap: "break-word",

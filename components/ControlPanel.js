@@ -382,7 +382,7 @@ export default function ControlPanel({
               {cookingOnly && <div>🍽️ 烹飪 {cookingCount} 筆</div>}
               {gardeningOnly && <div>🪏 園藝 {gardeningCount} 筆</div>}
               <div>{categoryLabel}：<strong>{filteredCount} / {categoryCount} 筆</strong></div>
-              <div style={{ fontSize: "12px", color: "#666" }}>篩選結果／此分類全部資料（含常駐、潮流季及慶典）</div>
+              <div style={{ fontSize: "12px", color: "#666" }}>篩選／總筆數（含限定）</div>
             </div>
           </div>
 
@@ -407,7 +407,7 @@ export default function ControlPanel({
               </div>
               </>}
             </div>
-            <p style={{ fontSize: "12px", color: "#666", margin: "8px 0 0" }}>僅統計常駐圖鑑；「種」為常駐條目數，「星」為已收集／可收集星數，不受篩選影響。</p>
+            <p style={{ fontSize: "12px", color: "#666", margin: "8px 0 0" }}>僅常駐｜已收集／總星數，不受篩選影響。</p>
             <ProgressShare ready={progressReady} percent={collectionProgress} owned={ownedStars} total={totalStars} rows={progressShareRows} />
             <ProgressBackup ready={backupReady} starRecords={backupStarRecords} masteryRecords={backupMasteryRecords} onImport={onImportBackup} />
           </div>

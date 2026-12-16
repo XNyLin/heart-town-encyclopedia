@@ -234,13 +234,13 @@ export default function ControlPanel({
 
   const filterControls = (
     <div style={{ display: "grid", gap: "12px", minWidth: 0 }}>
-          <div style={{ display: "grid", gap: "6px" }}>
+          <div className="ht-desktop-summary" style={{ display: "grid", gap: "6px", minWidth: 0 }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
               <strong style={{ fontSize: "13px", color: "#333" }}>篩選</strong>
               <button type="button" onClick={resetFilters} style={{ ...miniChipStyle, fontSize: "12px" }}>重置篩選</button>
             </div>
             <div aria-live="polite" style={{ display: "flex", flexWrap: "wrap", gap: "5px" }}>
-              {activeFilters.length ? activeFilters.map(label => <span key={label} style={{ fontSize: "12px", background: "#f1f1f1", color: "#444", borderRadius: "6px", padding: "3px 7px" }}>{label}</span>) : <span style={{ fontSize: "12px", color: "#666" }}>無額外篩選</span>}
+              {activeFilters.length ? activeFilters.map(label => <span key={label} style={{ fontSize: "12px", background: "#f1f1f1", color: "#444", borderRadius: "6px", padding: "3px 7px", maxWidth: "100%", overflowWrap: "anywhere" }}>{label}</span>) : <span style={{ fontSize: "12px", color: "#666" }}>無額外篩選</span>}
             </div>
           </div>
           {!nonGeographic && (
@@ -438,7 +438,7 @@ export default function ControlPanel({
           .ht-control-layout { display: block; }
           .ht-control-layout::before { display: none; }
           .ht-control-filters { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: #f7f7f7; padding: 0; margin-bottom: 8px; box-shadow: 0 4px 8px rgba(0,0,0,.035); }
-          .ht-mobile-toolbar { display: block; }
+          .ht-mobile-toolbar { display: block; min-width: 0; max-width: 100%; } .ht-desktop-summary { display: none !important; }
           .ht-filter-body { display: none; }
           .ht-filter-body.ht-open { display: block; background: #fff; border-radius: 16px; padding: 12px; margin-top: 6px; max-height: 40vh; overflow-y: auto; }
           .ht-mobile-done { display: block; }
@@ -452,8 +452,8 @@ export default function ControlPanel({
           {keyword && <button type="button" aria-label="清除搜尋" onClick={() => setKeyword("")} style={{ position: "absolute", right: "4px", top: "3px", width: "32px", height: "32px", border: 0, background: "#fff", color: "#555", fontSize: "20px", cursor: "pointer" }}>×</button>}
         </div>
         <div className="ht-mobile-toolbar" style={{ padding: "6px 0" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-            <div style={{ position: "relative", flex: 1, minWidth: 0 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap", minWidth: 0 }}>
+            <div style={{ position: "relative", flex: "1 1 100px", minWidth: 0 }}>
               <input aria-label="搜尋圖鑑" type="search" placeholder={cookingOnly ? "搜尋料理" : gardeningOnly ? "搜尋園藝" : "搜尋圖鑑"} value={keyword} onChange={e => setKeyword(e.target.value)} style={{ ...inputStyle, fontSize: "16px", height: "38px", paddingRight: keyword ? "38px" : "12px" }} />
               {keyword && <button type="button" aria-label="清除搜尋" onClick={() => setKeyword("")} style={{ position: "absolute", right: "4px", top: "3px", width: "32px", height: "32px", border: 0, background: "#fff", color: "#555", fontSize: "20px", cursor: "pointer" }}>×</button>}
             </div>
@@ -462,8 +462,8 @@ export default function ControlPanel({
             <a href="#report-feature" style={{ ...miniChipStyle, height: "38px", display: "inline-flex", alignItems: "center", flexShrink: 0, textDecoration: "none", boxSizing: "border-box", padding: "0 8px" }}>回報</a>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "5px", fontSize: "12px", color: "#555" }}>
-            <span style={{ overflowX: "auto", whiteSpace: "nowrap", flex: 1, minWidth: 0 }} aria-live="polite">{loading ? "載入中…" : dataError ? "讀取失敗" : filteredCount + " 筆"} · {activeFilters.length ? activeFilters.join("／") : "無額外篩選"}</span>
-            {activeFilters.length > 0 && <button type="button" onClick={resetFilters} style={{ border: 0, background: "transparent", color: "#444", fontSize: "12px", padding: "4px 0", flexShrink: 0, cursor: "pointer" }}>重置</button>}
+            <span style={{ whiteSpace: "normal", overflowWrap: "anywhere", flex: "1 1 0", minWidth: 0, lineHeight: 1.5 }} aria-live="polite">{loading ? "載入中…" : dataError ? "讀取失敗" : filteredCount + " 筆"} · {activeFilters.length ? activeFilters.join("／") : "無額外篩選"}</span>
+            {activeFilters.length > 0 && <button type="button" onClick={resetFilters} style={{ border: 0, background: "transparent", color: "#444", fontSize: "12px", padding: "6px 8px", flexShrink: 0, whiteSpace: "nowrap", cursor: "pointer" }}>重置</button>}
           </div>
 
         </div>

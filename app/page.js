@@ -620,7 +620,7 @@ export default function Home() {
   const geographicTab = !["烹飪", "園藝", "貓", "狗"].includes(tab);
   const activeFilters = [
     ...(geographicTab ? [
-      effectivePeriod !== "全部" ? "時段：" + effectivePeriodName + (autoPeriod ? "（自動）" : "") : "",
+      !autoPeriod && effectivePeriod !== "全部" ? "時段：" + effectivePeriodName : "",
       weatherFilter !== "全部" ? "天氣：" + weatherFilter : "",
       areaFilter !== "全部" ? "地區：" + areaFilter : "",
       placeFilter ? "地點：" + placeFilter : "",
@@ -631,7 +631,7 @@ export default function Home() {
       ["魚", "釣魚", fishLevel], ["蟲", "捕蟲", bugLevel],
       ["鳥", "觀鳥", birdLevel], ["貝", "海洋清潔", shellLevel],
       ["烹飪", "烹飪", cookingLevel], ["園藝", "園藝", gardeningLevel],
-    ].filter(([type, , level]) => (tab === type || (tab === "全部" && ["魚","蟲","鳥","貝"].includes(type)))).map(([, name, level]) => name + " Lv." + level),
+    ].filter(([type, , level]) => level !== ({ 魚:"14", 蟲:"14", 鳥:"14", 貝:"10", 烹飪:"13", 園藝:"13" })[type] && (tab === type || (tab === "全部" && ["魚","蟲","鳥","貝"].includes(type)))).map(([, name, level]) => name + " Lv." + level),
     hideFullStars ? "隱藏滿星" : "",
     hideMastered ? "隱藏精通" : "",
   ].filter(Boolean);
@@ -673,7 +673,7 @@ export default function Home() {
           '-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif',
       }}
     >
-      <style>{`@media (max-width: 768px) { .ht-page { padding: 16px 12px 24px !important; } .ht-header { margin-bottom: 10px !important; } .ht-heading { font-size: 24px !important; } .ht-intro { font-size: 12px !important; line-height: 1.45 !important; } .ht-tab-wrap { margin-bottom: 6px !important; } .ht-tab-strip { flex-wrap: nowrap !important; overflow-x: auto !important; padding-bottom: 5px !important; } }`}</style>
+      <style>{`@media (max-width: 768px) { .ht-page { padding: 16px 12px 24px !important; } .ht-header { margin-bottom: 10px !important; } .ht-heading { font-size: 24px !important; } .ht-intro { font-size: 12px !important; line-height: 1.45 !important; } .ht-tab-wrap { margin-bottom: 6px !important; } .ht-tab-strip { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px !important; overflow: visible !important; padding-bottom: 0 !important; } .ht-tab-item { display: block !important; min-width: 0; } .ht-tab-item button { width: 100%; padding: 7px 2px !important; font-size: 12px !important; min-height: 36px; white-space: nowrap; } .ht-tab-divider { display: none; } }`}</style>
       <div style={{ maxWidth: "1000px", width: "100%", margin: "0 auto" }}>
         <header className="ht-header" style={{ marginBottom: "20px" }}>
           <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px 12px", marginBottom: "10px" }}>
@@ -737,6 +737,7 @@ export default function Home() {
                 return (
                   <div
                     key={type}
+                    className="ht-tab-item"
                     style={{ display: "inline-flex", alignItems: "center", gap: "8px", flexShrink: 0 }}
                   >
                     <button
@@ -753,7 +754,7 @@ export default function Home() {
                       {TAB_LABELS[type]}
                     </button>
                     {showDivider && (
-                      <span aria-hidden="true" style={{ color: "#bbb", fontSize: "18px", fontWeight: 600 }}>｜</span>
+                      <span className="ht-tab-divider" aria-hidden="true" style={{ color: "#bbb", fontSize: "18px", fontWeight: 600 }}>｜</span>
                     )}
                   </div>
                 );

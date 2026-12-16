@@ -44,9 +44,9 @@ export default function ProgressBackup({ ready, starRecords, masteryRecords, onI
     const id=++selection.current;
     setIncoming(null);setConfirm(false);setMode("merge");setStatus("");setBusy(true);
     try{
-      if(file.size>2*1024*1024)throw new Error("備份檔案不得超過 2 MB。");
+      if(file.size>2*1024*1024)throw new Error("備份上限 2 MB。");
       let parsed;
-      try{parsed=JSON.parse(await file.text());}catch{throw new Error("無法讀取 JSON 備份。");}
+      try{parsed=JSON.parse(await file.text());}catch{throw new Error("JSON 讀取失敗。");}
       const data=validateBackup(parsed);
       if(selection.current===id)setIncoming(data);
     }catch(error){if(selection.current===id)setStatus(error.message);}
@@ -69,29 +69,29 @@ export default function ProgressBackup({ ready, starRecords, masteryRecords, onI
 
   return <div style={{marginTop:10,borderTop:"1px solid #eee",paddingTop:10}}>
     <button type="button" style={{...button,width:"100%"}} disabled={!ready} onClick={toggle} aria-expanded={open}>圖鑑進度備份／移轉 {open?"−":"+"}</button>
-    <p style={{fontSize:12,color:"#666",margin:"7px 0 0",lineHeight:1.5}}>進度僅儲存在目前瀏覽器與網址；換手機、切換網域或清除網站資料前，請先匯出備份。</p>
+    <p style={{fontSize:12,color:"#666",margin:"7px 0 0",lineHeight:1.5}}>進度僅存於此瀏覽器與網址；換裝置、換網址或清除資料前請備份。</p>
     {open&&<div style={{display:"grid",gap:9,marginTop:10,fontSize:12}}>
       <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
-        <button type="button" style={button} disabled={busy} onClick={()=>{try{download(current());setStatus("已開始下載 JSON 備份，請妥善保存。");}catch(error){setStatus(error.message);}}}>匯出 JSON</button>
+        <button type="button" style={button} disabled={busy} onClick={()=>{try{download(current());setStatus("已開始下載備份。");}catch(error){setStatus(error.message);}}}>匯出 JSON</button>
         <button type="button" style={button} disabled={busy} onClick={()=>input.current?.click()}>匯入 JSON</button>
         <input type="file" ref={input} accept=".json,application/json" onChange={readFile} style={{display:"none"}}/>
-        {hasPrevious&&<button type="button" style={button} disabled={busy} onClick={()=>{try{download(validateBackup(JSON.parse(window.localStorage.getItem(BACKUP_KEY))),"heartopia-before-import");setStatus("已開始下載匯入前備份。");}catch(error){setStatus(error.message);}}}>下載匯入前備份</button>}
+        {hasPrevious&&<button type="button" style={button} disabled={busy} onClick={()=>{try{download(validateBackup(JSON.parse(window.localStorage.getItem(BACKUP_KEY))),"heartopia-before-import");setStatus("已開始下載。");}catch(error){setStatus(error.message);}}}>下載匯入前備份</button>}
       </div>
       {incoming&&<div style={{display:"grid",gap:8,padding:10,background:"#f7f7f7",borderRadius:8}}>
-        <strong>匯入預覽（尚未寫入）</strong>
+        <strong>匯入預覽</strong>
         <div>目前：星級 {Object.values(starRecords).filter(value=>value>0).length} 筆｜精通 {Object.keys(masteryRecords).length} 筆</div>
         <div>備份：星級 {count(incoming)} 筆｜精通 {masterCount(incoming)} 筆</div>
         {incoming.exportedAt&&<div>備份時間：{incoming.exportedAt}</div>}
-        <label><input type="radio" name="backupMode" checked={mode==="merge"} onChange={()=>{setMode("merge");setConfirm(false);}}/> 合併（保留較高星級及所有精通）</label>
-        <label><input type="radio" name="backupMode" checked={mode==="replace"} onChange={()=>{setMode("replace");setConfirm(false);}}/> 覆蓋（以備份取代現有紀錄）</label>
-        <label><input type="checkbox" checked={confirm} onChange={event=>setConfirm(event.target.checked)}/> {mode==="replace"?"我了解現有紀錄將被取代":"確認合併備份與目前進度"}</label>
+        <label><input type="radio" name="backupMode" checked={mode==="merge"} onChange={()=>{setMode("merge");setConfirm(false);}}/> 合併（較高星級、全部精通）</label>
+        <label><input type="radio" name="backupMode" checked={mode==="replace"} onChange={()=>{setMode("replace");setConfirm(false);}}/> 覆蓋（取代現有紀錄）</label>
+        <label><input type="checkbox" checked={confirm} onChange={event=>setConfirm(event.target.checked)}/> {mode==="replace"?"確認取代現有紀錄":"確認合併"}</label>
         <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
           <button type="button" disabled={!confirm||busy} style={{...button,opacity:confirm?1:.5}} onClick={apply}>確認匯入</button>
-          <button type="button" style={button} onClick={()=>{setIncoming(null);setConfirm(false);setStatus("已取消匯入，原進度未變更。");}}>取消</button>
+          <button type="button" style={button} onClick={()=>{setIncoming(null);setConfirm(false);setStatus("已取消，進度不變。");}}>取消</button>
         </div>
       </div>}
       <span role="status" aria-live="polite">{status}</span>
-      <div style={{color:"#777"}}>備份僅含星級及精通紀錄；不包含篩選設定，不會上傳檔案。</div>
+      <div style={{color:"#777"}}>僅備份星級與精通，不含篩選；不上傳。</div>
     </div>}
   </div>;
 }

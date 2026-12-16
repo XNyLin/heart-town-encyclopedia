@@ -210,9 +210,9 @@ export default function BioTable({
         </div>
 
         {loading ? (
-          <div style={{ padding: "16px 4px", color: "#666" }}>資料載入中...</div>
+          <div style={{ padding: "16px 4px", color: "#666" }}>載入中…</div>
         ) : filteredRows.length === 0 ? (
-          <div style={{ padding: "16px 4px", color: "#777", fontSize: "13px", textAlign: "center" }}>沒有符合條件的資料</div>
+          <div style={{ padding: "16px 4px", color: "#777", fontSize: "13px", textAlign: "center" }}>查無結果</div>
         ) : (
           <div style={{ display: "grid", gap: "10px" }}>
             {filteredRows.map((row, index) => {
@@ -264,7 +264,7 @@ export default function BioTable({
                             justifySelf: "start",
                             minWidth: 0,
                           }}
-                          title="點擊查看該地點所有生物"
+                          title="查看此地點"
                         >
                           {formatPlaceDisplay(place)}
                         </button>
@@ -296,7 +296,7 @@ export default function BioTable({
   return (
     <section style={{ ...panelStyle, padding: "10px 14px", overflowX: "auto" }}>
       {loading ? (
-        <div style={{ padding: "20px", color: "#666" }}>資料載入中...</div>
+        <div style={{ padding: "20px", color: "#666" }}>載入中…</div>
       ) : (
         <table style={{ width: "100%", minWidth: cookingOnly ? "580px" : "850px", borderCollapse: "collapse", tableLayout: "fixed" }}>
           <thead>
@@ -326,7 +326,7 @@ export default function BioTable({
           <tbody>
             {filteredRows.length === 0 ? (
               <tr>
-                <td colSpan={(cookingOnly ? 5 : 8) + (showMastery ? 1 : 0)} style={{ padding: "20px", textAlign: "center", color: "#777", fontSize: "13px" }}>沒有符合條件的資料</td>
+                <td colSpan={(cookingOnly ? 5 : 8) + (showMastery ? 1 : 0)} style={{ padding: "20px", textAlign: "center", color: "#777", fontSize: "13px" }}>查無結果</td>
               </tr>
             ) : (
               filteredRows.map((row, index) => {

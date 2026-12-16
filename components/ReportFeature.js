@@ -73,14 +73,14 @@ export default function ReportFeature() {
     try {
       const response = await fetch("/api/report", { method: "POST", body: payload });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok || !result.ok) throw new Error(result.message || "目前無法送出回報。");
+      if (!response.ok || !result.ok) throw new Error(result.message || "送出失敗。");
 
       setForm(initialForm);
       setScreenshot(null);
       if (fileRef.current) fileRef.current.value = "";
       setSubmitted(true);
     } catch (error) {
-      setMessage(error.message || "目前無法送出回報，請稍後再試。");
+      setMessage(error.message || "送出失敗，請重試。");
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
@@ -111,7 +111,7 @@ export default function ReportFeature() {
             cursor: "pointer",
           }}
         >
-          錯誤回報／資料補充
+          回報／補充
         </button>
       </div>
 
@@ -151,7 +151,7 @@ export default function ReportFeature() {
           >
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px" }}>
               <h2 id="report-title" style={{ margin: 0, fontSize: "21px", color: "#111" }}>
-                錯誤回報／資料補充
+                回報／補充
               </h2>
               <button
                 type="button"
@@ -167,8 +167,8 @@ export default function ReportFeature() {
             {submitted ? (
               <div role="status" style={{ textAlign: "center", padding: "24px 0 4px", display: "grid", gap: "12px" }}>
                 <div aria-hidden="true" style={{ fontSize: "32px", color: "#18794e" }}>✓</div>
-                <strong style={{ color: "#18794e", fontSize: "19px" }}>回報已成功送出</strong>
-                <p style={{ margin: 0, color: "#555", fontSize: "14px" }}>已收到回報，謝謝你的補充！請勿重複送出。</p>
+                <strong style={{ color: "#18794e", fontSize: "19px" }}>回報成功</strong>
+                <p style={{ margin: 0, color: "#555", fontSize: "14px" }}>已收到，請勿重複回報。</p>
                 <button type="button" onClick={() => setOpen(false)} style={{ height: "44px", border: 0, borderRadius: "11px", color: "#fff", background: "#111", fontSize: "15px", cursor: "pointer" }}>完成</button>
               </div>
             ) : (
@@ -211,7 +211,7 @@ export default function ReportFeature() {
               </label>}
 
               <label style={{ display: "grid", gap: "6px", color: "#333", fontSize: "14px", fontWeight: 700 }}>
-                {isWebsite ? "問題／功能名稱 *" : "名稱 *"}
+                {isWebsite ? "問題名稱 *" : "名稱 *"}
                 <input name="name" value={form.name} onChange={updateField} maxLength={80} required style={fieldStyle} />
               </label>
 
@@ -266,7 +266,7 @@ export default function ReportFeature() {
                   cursor: submitting ? "wait" : "pointer",
                 }}
               >
-                {submitting ? "送出中…" : "送出回報"}
+                {submitting ? "送出中…" : "送出"}
               </button>
             </form>)}
           </section>

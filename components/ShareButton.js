@@ -4,7 +4,7 @@ import { useState } from "react";
 import { getPublicShareUrl } from "@/lib/share-filters";
 
 const title = "心動小鎮｜生物圖鑑";
-const description = "查現在時段和天氣能抓什麼，還能記錄圖鑑完成度";
+const description = "查圖鑑、記進度";
 
 export default function ShareButton() {
   const [status, setStatus] = useState("");

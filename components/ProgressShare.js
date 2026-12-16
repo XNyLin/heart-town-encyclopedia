@@ -71,7 +71,7 @@ export default function ProgressShare({ ready, percent, owned, total, rows }) {
     const data={percent,owned,total,rows:rows.map(row=>({...row})),url:SITE_ORIGIN+"/"};
     const id=++generation.current;
     setSnapshot(data);setBlob(null);setStatus("");setManual(false);setBusy(false);
-    drawCard(data).then(value=>{if(generation.current===id)setBlob(value);}).catch(()=>{if(generation.current===id)setStatus("圖片產生失敗，仍可分享文字。");});
+    drawCard(data).then(value=>{if(generation.current===id)setBlob(value);}).catch(()=>{if(generation.current===id)setStatus("圖片失敗，可分享文字。");});
   }
   function close(){generation.current++;setSnapshot(null);setBlob(null);setStatus("");setManual(false);}
   const shareText=snapshot ? "我的心動小鎮常駐圖鑑完成度 "+snapshot.percent+"%（"+snapshot.owned+"/"+snapshot.total+" 星）\n"+snapshot.rows.map(row=>row.label+" "+row.percent+"%").join("｜")+"\n"+snapshot.url : "";
@@ -87,13 +87,13 @@ export default function ProgressShare({ ready, percent, owned, total, rows }) {
       if(navigator.clipboard?.writeText){
         try{await navigator.clipboard.writeText(shareText);setStatus("進度文字已複製");return;}catch{}
       }
-      setManual(true);setStatus("請手動複製下方文字");
+      setManual(true);setStatus("請手動複製");
     }finally{setBusy(false);}
   }
   function saveImage(){
     if(!imageUrl)return;
     const link=document.createElement("a");link.href=imageUrl;link.download="heartopia-collection.png";document.body.appendChild(link);link.click();link.remove();
-    setStatus("已開啟圖片儲存；若瀏覽器未下載，可長按預覽圖片儲存。");
+    setStatus("未下載可長按圖片儲存。");
   }
   async function shareImage(){
     if(!blob||busy)return;
@@ -107,11 +107,11 @@ export default function ProgressShare({ ready, percent, owned, total, rows }) {
   }
   return <div style={{marginTop:12,borderTop:"1px solid #eee",paddingTop:10}}>
     <button type="button" style={{...buttonStyle,width:"100%",opacity:ready?1:.55}} disabled={!ready} onClick={snapshot?close:open} aria-expanded={!!snapshot}>
-      {snapshot?"關閉進度分享":"分享我的進度"}
+      {snapshot?"關閉分享":"分享進度"}
     </button>
     {snapshot&&<div ref={previewRef} style={{display:"grid",gap:9,marginTop:10}}>
-      <div style={{fontSize:12,color:"#666"}}>預覽即將公開的總完成度與六類星級統計。不會上傳個別紀錄。</div>
-      {imageUrl?<img src={imageUrl} alt="我的心動小鎮圖鑑完成度圖片卡" style={{width:"100%",maxWidth:360,borderRadius:10,justifySelf:"center"}}/>:<div style={{fontSize:12,color:"#777"}}>圖片預覽準備中；也可直接分享文字。</div>}
+      <div style={{fontSize:12,color:"#666"}}>分享完成度與星數，不上傳個別紀錄。</div>
+      {imageUrl?<img src={imageUrl} alt="我的心動小鎮圖鑑完成度圖片卡" style={{width:"100%",maxWidth:360,borderRadius:10,justifySelf:"center"}}/>:<div style={{fontSize:12,color:"#777"}}>圖片準備中，可分享文字。</div>}
       <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
         <button type="button" disabled={busy} style={buttonStyle} onClick={()=>shareWords(false)}>分享文字</button>
         <button type="button" disabled={busy} style={buttonStyle} onClick={()=>shareWords(true)}>複製文字</button>

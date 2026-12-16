@@ -241,11 +241,11 @@ export default function ControlPanel({
     <div style={{ display: "grid", gap: "12px", minWidth: 0 }}>
           <div style={{ display: "grid", gap: "6px" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
-              <strong style={{ fontSize: "13px", color: "#333" }}>目前篩選</strong>
-              <button type="button" onClick={resetFilters} style={{ ...miniChipStyle, fontSize: "12px" }}>清除全部篩選</button>
+              <strong style={{ fontSize: "13px", color: "#333" }}>篩選</strong>
+              <button type="button" onClick={resetFilters} style={{ ...miniChipStyle, fontSize: "12px" }}>重置篩選</button>
             </div>
             <div aria-live="polite" style={{ display: "flex", flexWrap: "wrap", gap: "5px" }}>
-              {activeFilters.length ? activeFilters.map(label => <span key={label} style={{ fontSize: "12px", background: "#f1f1f1", color: "#444", borderRadius: "6px", padding: "3px 7px" }}>{label}</span>) : <span style={{ fontSize: "12px", color: "#666" }}>未啟用額外篩選</span>}
+              {activeFilters.length ? activeFilters.map(label => <span key={label} style={{ fontSize: "12px", background: "#f1f1f1", color: "#444", borderRadius: "6px", padding: "3px 7px" }}>{label}</span>) : <span style={{ fontSize: "12px", color: "#666" }}>無額外篩選</span>}
             </div>
           </div>
           {!nonGeographic && (
@@ -290,8 +290,8 @@ export default function ControlPanel({
             </div>
             {placeFilter && (
               <>
-                <InfoPill label="📍現在查看的位置" value={placeFilter} />
-                <button onClick={() => setPlaceFilter("")} style={miniChipStyle}>返回全部位置</button>
+                <InfoPill label="📍地點" value={placeFilter} />
+                <button onClick={() => setPlaceFilter("")} style={miniChipStyle}>全部位置</button>
               </>
             )}
           </div>
@@ -359,7 +359,7 @@ export default function ControlPanel({
               {showSearch && (
                 <div style={{ marginTop: "8px", maxWidth: "360px" }}>
                   <label style={labelStyle}>搜尋</label>
-                  <input type="text" placeholder={cookingOnly ? "輸入料理名稱" : gardeningOnly ? "輸入園藝名稱" : "輸入圖鑑名稱"} value={keyword} onChange={(e) => setKeyword(e.target.value)} style={inputStyle} />
+                  <input type="text" placeholder={cookingOnly ? "搜尋料理" : gardeningOnly ? "搜尋園藝" : "搜尋圖鑑"} value={keyword} onChange={(e) => setKeyword(e.target.value)} style={inputStyle} />
                 </div>
               )}
             </div>
@@ -367,11 +367,11 @@ export default function ControlPanel({
         </div>
   );
   const statsAndProgress = dataError ? (
-    <div role="alert" style={rightColumnCardStyle}>圖鑑資料讀取失敗，暫不顯示完成度。</div>
+    <div role="alert" style={rightColumnCardStyle}>載入失敗</div>
   ) : loading ? (
     <div role="status" aria-busy="true" style={{ display: "grid", gap: "12px" }}>
-      <div style={rightColumnCardStyle}><strong style={{ fontSize: "13px" }}>圖鑑筆數</strong><p style={{ margin: "8px 0 0", fontSize: "13px", color: "#666" }}>資料載入中…</p></div>
-      <div style={rightColumnCardStyle}><strong style={{ fontSize: "13px" }}>常駐圖鑑進度</strong><p style={{ margin: "8px 0 0", fontSize: "13px", color: "#666" }}>讀取圖鑑及本機紀錄中…</p></div>
+      <div style={rightColumnCardStyle}><strong style={{ fontSize: "13px" }}>圖鑑筆數</strong><p style={{ margin: "8px 0 0", fontSize: "13px", color: "#666" }}>載入中…</p></div>
+      <div style={rightColumnCardStyle}><strong style={{ fontSize: "13px" }}>常駐圖鑑進度</strong><p style={{ margin: "8px 0 0", fontSize: "13px", color: "#666" }}>載入中…</p></div>
     </div>
   ) : (
     <div style={{ minWidth: 0, width: "100%", display: "grid", gap: "12px" }}>
@@ -382,7 +382,7 @@ export default function ControlPanel({
               {cookingOnly && <div>🍽️ 烹飪 {cookingCount} 筆</div>}
               {gardeningOnly && <div>🪏 園藝 {gardeningCount} 筆</div>}
               <div>{categoryLabel}：<strong>{filteredCount} / {categoryCount} 筆</strong></div>
-              <div style={{ fontSize: "12px", color: "#666" }}>目前篩選結果／此分類全部資料（含常駐、潮流季及慶典）</div>
+              <div style={{ fontSize: "12px", color: "#666" }}>篩選結果／此分類全部資料（含常駐、潮流季及慶典）</div>
             </div>
           </div>
 
@@ -396,7 +396,7 @@ export default function ControlPanel({
               ) : gardeningOnly ? (
                 <div>🪏（{permanentCounts.園藝?.count ?? 0}種） {gardeningOwnedStars} / {gardeningTotalStars} 星｜<strong style={{ color: getProgressColor(gardeningProgress) }}>完成度 {gardeningProgress}%</strong></div>
               ) : <>
-              <div>⭐️ 六類常駐總星數 {ownedStars} / {totalStars} 星｜<strong style={{ color: getProgressColor(collectionProgress) }}>完成度 {collectionProgress}%</strong></div>
+              <div>⭐️ 常駐總星數 {ownedStars} / {totalStars} 星｜<strong style={{ color: getProgressColor(collectionProgress) }}>完成度 {collectionProgress}%</strong></div>
               <div style={{ display: "grid", gap: "3px" }}>
                 <div>🍽️（{permanentCounts.烹飪?.count ?? 0}種） {cookingOwnedStars} / {cookingTotalStars} 星｜<span style={{ ...progressPercentStyle, color: getProgressColor(cookingProgress) }}>完成度 {cookingProgress}%</span></div>
                 <div>🪏（{permanentCounts.園藝?.count ?? 0}種） {gardeningOwnedStars} / {gardeningTotalStars} 星｜<span style={{ ...progressPercentStyle, color: getProgressColor(gardeningProgress) }}>完成度 {gardeningProgress}%</span></div>
@@ -407,7 +407,7 @@ export default function ControlPanel({
               </div>
               </>}
             </div>
-            <p style={{ fontSize: "12px", color: "#666", margin: "8px 0 0" }}>僅統計常駐圖鑑；「種」為常駐條目數，「星」為已收集／可收集星數，不受目前篩選影響。</p>
+            <p style={{ fontSize: "12px", color: "#666", margin: "8px 0 0" }}>僅統計常駐圖鑑；「種」為常駐條目數，「星」為已收集／可收集星數，不受篩選影響。</p>
             <ProgressShare ready={progressReady} percent={collectionProgress} owned={ownedStars} total={totalStars} rows={progressShareRows} />
             <ProgressBackup ready={backupReady} starRecords={backupStarRecords} masteryRecords={backupMasteryRecords} onImport={onImportBackup} />
           </div>
@@ -432,7 +432,7 @@ export default function ControlPanel({
                 )}
               </>
             ) : (
-              <div style={{ fontSize: "13px", color: "#888" }}>尚無更新紀錄</div>
+              <div style={{ fontSize: "13px", color: "#888" }}>無更新</div>
             )}
           </div>
         </div>
@@ -466,7 +466,7 @@ export default function ControlPanel({
         <div className="ht-mobile-toolbar" style={{ padding: "6px 0" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
             <div style={{ position: "relative", flex: 1, minWidth: 0 }}>
-              <input aria-label="搜尋圖鑑" type="search" placeholder={cookingOnly ? "搜尋料理" : gardeningOnly ? "搜尋園藝" : "搜尋圖鑑名稱"} value={keyword} onChange={e => setKeyword(e.target.value)} style={{ ...inputStyle, fontSize: "16px", height: "38px", paddingRight: keyword ? "38px" : "12px" }} />
+              <input aria-label="搜尋圖鑑" type="search" placeholder={cookingOnly ? "搜尋料理" : gardeningOnly ? "搜尋園藝" : "搜尋圖鑑"} value={keyword} onChange={e => setKeyword(e.target.value)} style={{ ...inputStyle, fontSize: "16px", height: "38px", paddingRight: keyword ? "38px" : "12px" }} />
               {keyword && <button type="button" aria-label="清除搜尋" onClick={() => setKeyword("")} style={{ position: "absolute", right: "4px", top: "3px", width: "32px", height: "32px", border: 0, background: "#fff", color: "#555", fontSize: "20px", cursor: "pointer" }}>×</button>}
             </div>
             <button type="button" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen(v => !v)} style={{ ...miniChipStyle, height: "38px", flexShrink: 0, background: mobileFiltersOpen ? "#111" : "#fff", color: mobileFiltersOpen ? "#fff" : "#333" }}>篩選 {activeFilters.length ? "("+activeFilters.length+")" : ""} {mobileFiltersOpen ? "−" : "+"}</button>
@@ -474,14 +474,14 @@ export default function ControlPanel({
             <a href="#report-feature" style={{ ...miniChipStyle, height: "38px", display: "inline-flex", alignItems: "center", flexShrink: 0, textDecoration: "none", boxSizing: "border-box", padding: "0 8px" }}>回報</a>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "5px", fontSize: "12px", color: "#555" }}>
-            <span style={{ overflowX: "auto", whiteSpace: "nowrap", flex: 1, minWidth: 0 }} aria-live="polite">{loading ? "載入中…" : dataError ? "讀取失敗" : filteredCount + " 筆"} · {activeFilters.length ? activeFilters.join("／") : "未啟用額外篩選"}</span>
-            {activeFilters.length > 0 && <button type="button" onClick={resetFilters} style={{ border: 0, background: "transparent", color: "#444", fontSize: "12px", padding: "4px 0", flexShrink: 0, cursor: "pointer" }}>清除全部</button>}
+            <span style={{ overflowX: "auto", whiteSpace: "nowrap", flex: 1, minWidth: 0 }} aria-live="polite">{loading ? "載入中…" : dataError ? "讀取失敗" : filteredCount + " 筆"} · {activeFilters.length ? activeFilters.join("／") : "無額外篩選"}</span>
+            {activeFilters.length > 0 && <button type="button" onClick={resetFilters} style={{ border: 0, background: "transparent", color: "#444", fontSize: "12px", padding: "4px 0", flexShrink: 0, cursor: "pointer" }}>重置</button>}
           </div>
 
         </div>
         <div className={`ht-filter-body ${mobileFiltersOpen ? "ht-open" : ""}`} aria-label="篩選條件">
           {filterControls}
-          <button className="ht-mobile-done" type="button" onClick={() => setMobileFiltersOpen(false)} style={{ ...miniChipStyle, width: "100%", marginTop: "10px" }}>完成篩選</button>
+          <button className="ht-mobile-done" type="button" onClick={() => setMobileFiltersOpen(false)} style={{ ...miniChipStyle, width: "100%", marginTop: "10px" }}>完成</button>
         </div>
       </section>
       <div className="ht-control-results">{children}</div>

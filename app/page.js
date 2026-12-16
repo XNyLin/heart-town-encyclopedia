@@ -706,12 +706,12 @@ export default function Home() {
               lineHeight: 1.6,
             }}
           >
-            心動小鎮（Heartopia）玩家圖鑑，查詢魚、蟲、鳥、貝、烹飪與園藝，依時段、天氣、地區、季節及愛好等級篩選，記錄星級、精通與圖鑑完成度。
+            Heartopia 生物、烹飪、園藝查詢｜星級與精通紀錄。
           </p>
 
           <details style={{ marginTop: 8, fontSize: "13px", color: "#666", lineHeight: 1.6 }}>
-            <summary style={{ cursor: "pointer" }}>舊網址的圖鑑進度如何移轉？</summary>
-            <p style={{ margin: "6px 0" }}>請在原本記錄進度的瀏覽器開啟對應舊網址的備份入口，匯出 JSON 後回到本站匯入。舊網址的本機紀錄不會自動轉移。</p>
+            <summary style={{ cursor: "pointer" }}>舊站進度移轉</summary>
+            <p style={{ margin: "6px 0" }}>使用原瀏覽器匯出舊站 JSON，再於本站匯入；不會自動移轉。</p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 16px" }}>
               <a href="https://xny-heartopia.vercel.app/migration">xny-heartopia 舊站備份</a>
               <a href="https://heart-town-encyclopedia.vercel.app/migration">heart-town-encyclopedia 舊站備份</a>
@@ -842,21 +842,21 @@ export default function Home() {
 
             {geographicTab && (
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", margin: "12px 0", fontSize: "13px", color: "#555" }}>
-                <span>目前顯示：{effectivePeriod === "全部" ? "全部時段" : effectivePeriodName + "可遇見" + (autoPeriod ? "（自動時段）" : "")} · {viewLoading ? "載入中" : dataError ? "資料讀取失敗" : filteredRows.length + " 筆"}</span>
-                {effectivePeriod !== "全部" && <button type="button" onClick={showAllPeriods} style={{ ...chipStyle, fontSize: "12px" }}>顯示全部時段</button>}
+                <span>{effectivePeriod === "全部" ? "全部時段" : effectivePeriodName + "可遇見" + (autoPeriod ? "（自動）" : "")} · {viewLoading ? "載入中" : dataError ? "資料讀取失敗" : filteredRows.length + " 筆"}</span>
+                {effectivePeriod !== "全部" && <button type="button" onClick={showAllPeriods} style={{ ...chipStyle, fontSize: "12px" }}>全部時段</button>}
               </div>
             )}
             {viewLoading ? (
               <section role="status" aria-busy="true" style={{ display: "grid", gap: "10px", marginTop: "12px" }}>
-                <span style={{ color: "#666", fontSize: "13px" }}>{slowLoading ? "資料載入時間較長，正在等待回應…" : "圖鑑與本機進度載入中…"}</span>
+                <span style={{ color: "#666", fontSize: "13px" }}>{slowLoading ? "載入較慢…" : "載入中…"}</span>
                 {[0, 1, 2].map(i => <div key={i} style={{ background: "#fff", borderRadius: "12px", padding: "16px", height: "106px", display: "grid", gap: "12px" }}><span style={{ height: "12px", width: "60%", background: "#eee", borderRadius: "4px" }}/><span style={{ height: "10px", width: "90%", background: "#eee", borderRadius: "4px" }}/><span style={{ height: "10px", width: "45%", background: "#eee", borderRadius: "4px" }}/></div>)}
               </section>
-            ) : dataError ? <section role="alert" style={{ background: "#fff", borderRadius: "12px", padding: "20px 16px", textAlign: "center", color: "#555" }}><strong>圖鑑資料暫時無法載入</strong><p style={{ fontSize: "13px" }}>連線失敗或等待逾時。本機星級及精通紀錄不受影響。</p><button type="button" onClick={() => { setDataError(false); setLoading(true); setSlowLoading(false); setLoadAttempt(n => n + 1); }} style={{ ...chipStyle, border: "1px solid #ddd", background: "#fff", color: "#333" }}>重新載入資料</button></section> : null}
+            ) : dataError ? <section role="alert" style={{ background: "#fff", borderRadius: "12px", padding: "20px 16px", textAlign: "center", color: "#555" }}><strong>載入失敗</strong><p style={{ fontSize: "13px" }}>連線失敗或逾時，收藏紀錄不受影響。</p><button type="button" onClick={() => { setDataError(false); setLoading(true); setSlowLoading(false); setLoadAttempt(n => n + 1); }} style={{ ...chipStyle, border: "1px solid #ddd", background: "#fff", color: "#333" }}>重試</button></section> : null}
             {!viewLoading && !dataError && filteredRows.length === 0 && (
               <section role="status" style={{ padding: "24px 16px", textAlign: "center", background: "#fff", border: "1px solid #e5e5e5", borderRadius: "12px", margin: "16px 0" }}>
-                <h2 style={{ fontSize: "17px", margin: "0 0 8px", color: "#333" }}>查無符合條件的圖鑑</h2>
-                <p style={{ fontSize: "13px", color: "#666", margin: "0 0 12px" }}>請調整搜尋或篩選條件，或清除全部篩選後重新查詢。</p>
-                <button type="button" onClick={resetFilters} style={chipStyle}>清除全部篩選</button>
+                <h2 style={{ fontSize: "17px", margin: "0 0 8px", color: "#333" }}>查無結果</h2>
+                <p style={{ fontSize: "13px", color: "#666", margin: "0 0 12px" }}>調整或重置篩選。</p>
+                <button type="button" onClick={resetFilters} style={chipStyle}>重置篩選</button>
               </section>
             )}
 
@@ -945,9 +945,9 @@ export default function Home() {
           }}
         >
           {catalogUpdatedAt && <div style={{ marginBottom: "12px", fontSize: "12px", lineHeight: 1.6 }}>
-            資料更新於 {new Date(catalogUpdatedAt).toLocaleString("zh-TW", { timeZone: "Asia/Taipei", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
-            {catalogStatus === "checking" && <span> · {slowLoading ? "更新較慢，仍可正常查詢" : "背景確認更新中"}</span>}
-            {catalogStatus === "fallback" && <span> · 目前顯示有效備援資料 <button type="button" onClick={() => setLoadAttempt(n => n + 1)} style={{ background: "none", border: 0, padding: "4px", color: "#555", textDecoration: "underline", cursor: "pointer" }}>重試更新</button></span>}
+            更新：{new Date(catalogUpdatedAt).toLocaleString("zh-TW", { timeZone: "Asia/Taipei", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
+            {catalogStatus === "checking" && <span> · {slowLoading ? "更新較慢" : "更新中"}</span>}
+            {catalogStatus === "fallback" && <span> · 使用備援資料 <button type="button" onClick={() => setLoadAttempt(n => n + 1)} style={{ background: "none", border: 0, padding: "4px", color: "#555", textDecoration: "underline", cursor: "pointer" }}>重試更新</button></span>}
           </div>}
           Powered By{" "}
           <a

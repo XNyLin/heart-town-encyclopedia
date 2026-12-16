@@ -680,6 +680,13 @@ export default function Home() {
               birdTotalStars={permanentProgress.byType.鳥.total}
               shellTotalStars={permanentProgress.byType.貝.total}
               progressReady={!loading && starRecordsReady && permanentProgress.total > 0}
+              backupReady={starRecordsReady && masteryRecordsReady}
+              backupStarRecords={starRecords}
+              backupMasteryRecords={masteryRecords}
+              onImportBackup={(backup) => {
+                setStarRecords(backup.starRecords);
+                setMasteryRecords(backup.masteryRecords);
+              }}
               permanentCounts={permanentProgress.byType}
               ownedStars={permanentProgress.owned}
               totalStars={permanentProgress.total}

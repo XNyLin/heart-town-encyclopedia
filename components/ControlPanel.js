@@ -61,6 +61,7 @@ export default function ControlPanel({
   shellTotalStars,
   progressReady = false,
   backupReady = false,
+  onOpenBackup,
   backupStarRecords = {},
   backupMasteryRecords = {},
   onImportBackup,
@@ -392,7 +393,7 @@ export default function ControlPanel({
             </div>
             <p style={{ fontSize: "12px", color: "#666", margin: "8px 0 0" }}>僅常駐｜已收集／總星數，不受篩選影響。</p>
             <ProgressShare ready={progressReady} percent={collectionProgress} owned={ownedStars} total={totalStars} rows={progressShareRows} />
-            <a href="#progress-backup" style={{fontSize:12,color:"#444",display:"inline-block",marginTop:8}}>備份／移轉</a>
+            <a href="#progress-backup" onClick={event => { if (onOpenBackup && backupReady) { event.preventDefault(); onOpenBackup(); } }} style={{fontSize:12,color:"#444",display:"inline-block",marginTop:8}}>備份／移轉</a>
           </div>
         </div>
   );

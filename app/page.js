@@ -176,6 +176,7 @@ export default function Home() {
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const [tab, setTab] = useState("全部");
+  const [backupOpenRequest, setBackupOpenRequest] = useState(0);
   const [levelSort, setLevelSort] = useState("none");
   const [now, setNow] = useState(new Date());
   const [autoPeriod, setAutoPeriod] = useState(true);
@@ -612,6 +613,25 @@ export default function Home() {
     hideMastered,
   ]);
 
+  function changeTab(next) {
+    if (next === tab) return;
+    const domain = type => ["烹飪","園藝","貓","狗"].includes(type) ? type : "生物";
+    if (domain(next) !== domain(tab)) {
+      setKeyword("");
+      setDebouncedKeyword("");
+      pendingSearchScroll.current = false;
+    }
+    if (["烹飪","園藝","貓","狗"].includes(next)) {
+      setWeatherFilter("全部");
+      setSeasonFilter("全部");
+      setAreaFilter("全部");
+      setPlaceFilter("");
+      setAutoPeriod(true);
+      setManualPeriod("全部");
+    }
+    setTab(next);
+  }
+
   function changeKeyword(value) {
     pendingSearchScroll.current = true;
     setKeyword(value);
@@ -757,7 +777,7 @@ export default function Home() {
             Heartopia 圖鑑查詢｜星級與精通紀錄。
           </p>
 
-          {!["貓","狗"].includes(tab) && <ProgressBackup ready={starRecordsReady && masteryRecordsReady} starRecords={starRecords} masteryRecords={masteryRecords} onImport={(backup) => { setStarRecords(backup.starRecords); setMasteryRecords(backup.masteryRecords); }} compact />}
+          {!["貓","狗"].includes(tab) && <ProgressBackup openRequest={backupOpenRequest} ready={starRecordsReady && masteryRecordsReady} starRecords={starRecords} masteryRecords={masteryRecords} onImport={(backup) => { setStarRecords(backup.starRecords); setMasteryRecords(backup.masteryRecords); }} compact />}
 
         </header>
 
@@ -779,7 +799,7 @@ export default function Home() {
                     style={{ display: "inline-flex", alignItems: "center", gap: "8px", flexShrink: 0 }}
                   >
                     <button type="button"
-                      onClick={() => setTab(type)}
+                      onClick={() => changeTab(type)}
                       aria-pressed={active}
                       style={{
                         whiteSpace: "nowrap",
@@ -804,7 +824,7 @@ export default function Home() {
         {tab === "貓" ? (
           <CatGallery />
         ) : tab === "狗" ? (
-          <DogGallery setTab={setTab} />
+          <DogGallery setTab={changeTab} />
         ) : (
           <>
             <ControlPanel
@@ -846,6 +866,7 @@ export default function Home() {
               birdTotalStars={permanentProgress.byType.鳥.total}
               shellTotalStars={permanentProgress.byType.貝.total}
               progressReady={!loading && starRecordsReady && permanentProgress.total > 0}
+              onOpenBackup={() => setBackupOpenRequest(n => n + 1)}
               backupReady={starRecordsReady && masteryRecordsReady}
               backupStarRecords={starRecords}
               backupMasteryRecords={masteryRecords}

@@ -92,3 +92,10 @@ assert.equal(matchesCatalogKeyword({_type:"園藝",_name:"玫瑰",_note:"紅色"
 assert.equal(matchesCatalogKeyword({_type:"魚",_name:"鯉魚",_note:"紅色"},"紅色"),false);
 assert.equal(matchesCatalogKeyword({_type:"魚",_name:"鯉魚"},""),true);
 console.log("Catalog search: 7 checks passed.");
+
+assert.equal(matchesCatalogKeyword({_type:"園藝",_gardenCategory:"花卉",_name:"玫瑰",_note:"紅 / 粉 / 白"},"粉色"),true);
+assert.equal(matchesCatalogKeyword({_type:"園藝",_gardenCategory:"花卉",_name:"玫瑰",_note:"紅 / 粉 / 白"},"粉紅色"),true);
+assert.equal(matchesCatalogKeyword({_type:"園藝",_gardenCategory:"花卉",_name:"三色堇",_note:"紅 / 黃"},"粉色"),false);
+assert.equal(matchesCatalogKeyword({_type:"園藝",_gardenCategory:"作物",_name:"番茄",_note:"15分鐘"},"粉色"),false);
+assert.equal(matchesCatalogKeyword({_type:"烹飪",_name:"粉色蛋糕",_note:"牛奶"},"粉色"),true);
+console.log('Flower color aliases: 5 checks passed.');

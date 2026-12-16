@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BACKUP_KEY, makeBackup, validateBackup, mergeBackup, storeImportedBackup } from "@/lib/progress-backup";
 
 const button = { border:"1px solid #ddd", borderRadius:8, padding:"8px 11px", background:"#fff", color:"#333", fontSize:13, cursor:"pointer" };
@@ -19,7 +19,7 @@ function download(data, prefix="heartopia-progress") {
   setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 
-export default function ProgressBackup({ ready, starRecords, masteryRecords, onImport, compact = false }) {
+export default function ProgressBackup({ ready, starRecords, masteryRecords, onImport, compact = false, openRequest = 0 }) {
   const input = useRef(null);
   const selection = useRef(0);
   const [open,setOpen] = useState(false);
@@ -30,6 +30,19 @@ export default function ProgressBackup({ ready, starRecords, masteryRecords, onI
   const [busy,setBusy] = useState(false);
   const [hasPrevious,setHasPrevious] = useState(false);
   const current = () => validateBackup(makeBackup(starRecords,masteryRecords));
+
+  const handledRequest = useRef(0);
+  useEffect(() => {
+    if (!ready || !openRequest || handledRequest.current === openRequest) return;
+    handledRequest.current = openRequest;
+    if (!open) {
+      try { setHasPrevious(!!window.localStorage.getItem(BACKUP_KEY)); } catch { setHasPrevious(false); }
+      setStatus("");
+      setOpen(true);
+    }
+    const frame = requestAnimationFrame(() => document.getElementById("progress-backup")?.scrollIntoView({block:"start",behavior:"auto"}));
+    return () => cancelAnimationFrame(frame);
+  }, [openRequest, ready]);
 
   function toggle() {
     if(open){selection.current++;setIncoming(null);setConfirm(false);setBusy(false);}

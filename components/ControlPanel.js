@@ -354,8 +354,7 @@ export default function ControlPanel({
             )}
 
             </>}
-            {!isMobile && (
-            <div style={{ marginTop: "12px" }}>
+            <div className="ht-desktop-search" style={{ marginTop: "12px" }}>
               <button type="button" onClick={() => setShowSearch((value) => !value)} style={{ ...miniChipStyle, height: "36px" }}>
                 搜尋 {showSearch ? "-" : "+"}
               </button>
@@ -366,11 +365,15 @@ export default function ControlPanel({
                 </div>
               )}
             </div>
-            )}
           </div>
         </div>
   );
-  const statsAndProgress = (
+  const statsAndProgress = loading ? (
+    <div role="status" aria-busy="true" style={{ display: "grid", gap: "12px" }}>
+      <div style={rightColumnCardStyle}><strong style={{ fontSize: "13px" }}>圖鑑筆數</strong><p style={{ margin: "8px 0 0", fontSize: "13px", color: "#666" }}>資料載入中…</p></div>
+      <div style={rightColumnCardStyle}><strong style={{ fontSize: "13px" }}>常駐圖鑑進度</strong><p style={{ margin: "8px 0 0", fontSize: "13px", color: "#666" }}>讀取圖鑑及本機紀錄中…</p></div>
+    </div>
+  ) : (
     <div style={{ minWidth: 0, width: "100%", display: "grid", gap: "12px" }}>
           <div style={rightColumnCardStyle}>
             <div style={{ fontSize: "13px", fontWeight: 700, color: "#111", marginBottom: "6px" }}>圖鑑筆數</div>
@@ -433,10 +436,32 @@ export default function ControlPanel({
         </div>
   );
 
-  if (isMobile) {
-    return (
-      <>
-        <div style={{ position: "sticky", top: "env(safe-area-inset-top, 0px)", zIndex: 20, background: "#f7f7f7", padding: "6px 0", marginBottom: "8px", boxShadow: "0 4px 8px rgba(0,0,0,0.035)" }}>
+  return (
+    <div className="ht-control-layout">
+      <style>{`
+        .ht-control-layout { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 0.75fr) minmax(0, 0.72fr); grid-template-areas: "filters stats logs" "results results results"; gap: 16px; align-items: start; }
+        .ht-control-layout::before { content: ""; grid-area: 1 / 1 / 2 / 4; align-self: stretch; background: #fff; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.05); pointer-events: none; }
+        .ht-control-filters, .ht-control-stats, .ht-control-logs { position: relative; min-width: 0; padding: 16px 0; }
+        .ht-control-filters { grid-area: filters; padding-left: 16px; }
+        .ht-control-stats { grid-area: stats; }
+        .ht-control-logs { grid-area: logs; padding-right: 16px; }
+        .ht-control-results { grid-area: results; min-width: 0; }
+        .ht-mobile-toolbar, .ht-mobile-done { display: none; }
+        .ht-desktop-search { display: block; }
+        @media (max-width: 768px) {
+          .ht-control-layout { display: block; }
+          .ht-control-layout::before { display: none; }
+          .ht-control-filters { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: #f7f7f7; padding: 0; margin-bottom: 8px; box-shadow: 0 4px 8px rgba(0,0,0,.035); }
+          .ht-mobile-toolbar { display: block; }
+          .ht-filter-body { display: none; }
+          .ht-filter-body.ht-open { display: block; background: #fff; border-radius: 16px; padding: 12px; margin-top: 6px; max-height: 40vh; overflow-y: auto; }
+          .ht-mobile-done { display: block; }
+          .ht-desktop-search { display: none; }
+          .ht-control-stats, .ht-control-logs { padding: 0; margin-top: 16px; }
+        }
+      `}</style>
+      <section className="ht-control-filters">
+        <div className="ht-mobile-toolbar" style={{ padding: "6px 0" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
             <div style={{ position: "relative", flex: 1, minWidth: 0 }}>
               <input aria-label="搜尋圖鑑" type="search" placeholder={cookingOnly ? "搜尋料理" : gardeningOnly ? "搜尋園藝" : "搜尋圖鑑名稱"} value={keyword} onChange={e => setKeyword(e.target.value)} style={{ ...inputStyle, fontSize: "16px", height: "38px", paddingRight: keyword ? "38px" : "12px" }} />
@@ -449,32 +474,18 @@ export default function ControlPanel({
             <span style={{ overflowX: "auto", whiteSpace: "nowrap", flex: 1, minWidth: 0 }} aria-live="polite">{loading ? "載入中…" : filteredCount + " 筆"} · {activeFilters.length ? activeFilters.join("／") : "未啟用額外篩選"}</span>
             {activeFilters.length > 0 && <button type="button" onClick={resetFilters} style={{ border: 0, background: "transparent", color: "#444", fontSize: "12px", padding: "4px 0", flexShrink: 0, cursor: "pointer" }}>清除全部</button>}
           </div>
-          {mobileFiltersOpen && (
-            <section aria-label="篩選條件" style={{ ...panelStyle, padding: "12px", marginTop: "8px", maxHeight: "40vh", overflowY: "auto" }}>
-              {filterControls}
-              <button type="button" onClick={() => setMobileFiltersOpen(false)} style={{ ...miniChipStyle, width: "100%", marginTop: "10px" }}>完成篩選</button>
-            </section>
-          )}
-        </div>
-        {children}
-        <section id="collection-progress" style={{ ...panelStyle, padding: "12px", marginTop: "20px", display: "grid", gap: "12px", scrollMarginTop: "140px" }}>
-          {statsAndProgress}
-          {updateLogs}
-        </section>
-      </>
-    );
-  }
 
-  return (
-    <>
-      <section style={{ ...panelStyle, marginBottom: "16px", padding: "16px" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "minmax(320px, 0.82fr) minmax(280px, 0.75fr) minmax(260px, 0.72fr)", gap: "16px", alignItems: "start" }}>
+        </div>
+        <div className={`ht-filter-body ${mobileFiltersOpen ? "ht-open" : ""}`} aria-label="篩選條件">
           {filterControls}
-          {statsAndProgress}
-          {updateLogs}
+          <button className="ht-mobile-done" type="button" onClick={() => setMobileFiltersOpen(false)} style={{ ...miniChipStyle, width: "100%", marginTop: "10px" }}>完成篩選</button>
         </div>
       </section>
-      {children}
-    </>
+      <div className="ht-control-results">{children}</div>
+      <section className="ht-control-stats" id="collection-progress" style={{ scrollMarginTop: "140px" }}>
+        {statsAndProgress}
+      </section>
+      <section className="ht-control-logs">{updateLogs}</section>
+    </div>
   );
 }

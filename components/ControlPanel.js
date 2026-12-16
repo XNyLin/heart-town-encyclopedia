@@ -98,13 +98,8 @@ export default function ControlPanel({
   const categoryCount = ({ 魚: fishCount, 蟲: bugCount, 鳥: birdCount, 貝: shellCount, 烹飪: cookingCount, 園藝: gardeningCount })[tab] ?? fishCount + bugCount + birdCount + shellCount;
   const categoryLabel = tab === "全部" ? "全部生物" : ({ 魚: "魚類", 蟲: "蟲類", 鳥: "鳥類", 貝: "貝類" })[tab] ?? tab;
   const [isMobile, setIsMobile] = useState(false);
-  const [showSearch, setShowSearch] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [showOlderLogs, setShowOlderLogs] = useState(false);
-
-  useEffect(() => {
-    if (keyword) setShowSearch(true);
-  }, [keyword]);
 
   useEffect(() => {
     function handleResize() {
@@ -352,17 +347,6 @@ export default function ControlPanel({
             )}
 
             </>}
-            <div className="ht-desktop-search" style={{ marginTop: "12px" }}>
-              <button type="button" onClick={() => setShowSearch((value) => !value)} style={{ ...miniChipStyle, height: "36px" }}>
-                搜尋 {showSearch ? "-" : "+"}
-              </button>
-              {showSearch && (
-                <div style={{ marginTop: "8px", maxWidth: "360px" }}>
-                  <label style={labelStyle}>搜尋</label>
-                  <input type="text" placeholder={cookingOnly ? "搜尋料理" : gardeningOnly ? "搜尋園藝" : "搜尋圖鑑"} value={keyword} onChange={(e) => setKeyword(e.target.value)} style={inputStyle} />
-                </div>
-              )}
-            </div>
           </div>
         </div>
   );
@@ -463,6 +447,10 @@ export default function ControlPanel({
         }
       `}</style>
       <section className="ht-control-filters">
+        <div className="ht-desktop-search" style={{ position: "relative", marginBottom: "12px" }}>
+          <input aria-label="搜尋圖鑑" type="search" placeholder={cookingOnly ? "搜尋料理" : gardeningOnly ? "搜尋園藝" : "搜尋圖鑑"} value={keyword} onChange={e => setKeyword(e.target.value)} style={{ ...inputStyle, width: "100%", height: "38px", paddingRight: keyword ? "38px" : "12px" }} />
+          {keyword && <button type="button" aria-label="清除搜尋" onClick={() => setKeyword("")} style={{ position: "absolute", right: "4px", top: "3px", width: "32px", height: "32px", border: 0, background: "#fff", color: "#555", fontSize: "20px", cursor: "pointer" }}>×</button>}
+        </div>
         <div className="ht-mobile-toolbar" style={{ padding: "6px 0" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
             <div style={{ position: "relative", flex: 1, minWidth: 0 }}>

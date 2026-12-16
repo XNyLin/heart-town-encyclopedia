@@ -29,9 +29,9 @@ import {
 
 import { chipStyle } from "@/styles/bioStyles";
 import snapshot from "@/public/catalog-snapshot.json";
-import { validateCatalogPayload } from "@/lib/catalog-validation.mjs";
+import { validateCatalogPayload, normalizeCatalogType } from "@/lib/catalog-validation.mjs";
 
-const CATALOG_CACHE_KEY = "heartTownCatalogCacheV1";
+const CATALOG_CACHE_KEY = "heartTownCatalogCacheV2";
 
 const TOP_TAB_ROWS = [["全部", "魚", "蟲", "鳥", "貝", "烹飪", "園藝", "貓", "狗"]];
 
@@ -103,7 +103,8 @@ function parseCatalogRows(csvText) {
     })
     .map((row) => {
       const name = getField(row, ["名稱"]);
-      const type = getField(row, ["類型"]);
+      const rawType = String(getField(row, ["類型"])).trim();
+      const type = normalizeCatalogType(rawType);
       const level = Number(getField(row, ["Level", "等級"])) || 0;
       const weather = getField(row, ["天氣"]);
       const period = getField(row, ["時段", "時間"]);
@@ -114,6 +115,8 @@ function parseCatalogRows(csvText) {
 
       return {
         ...row,
+        類型: type,
+        _gardenCategory: type === "園藝" ? rawType : "",
         _name: name,
         _nameLower: String(name).toLowerCase(),
         _type: type,
@@ -656,6 +659,7 @@ export default function Home() {
   const cookingRows = useMemo(() => filteredRows.filter((row) => row._type === "烹飪"), [filteredRows]);
   const cookingHasMastery = useMemo(() => rows.some((row) => row._type === "烹飪" && isMasteryEligible(row)), [rows]);
   const gardeningRows = useMemo(() => filteredRows.filter((row) => row._type === "園藝"), [filteredRows]);
+  const gardeningGroups = useMemo(() => ["作物", "花卉"].map(category => ({ category, rows: gardeningRows.filter(row => row._gardenCategory === category) })), [gardeningRows]);
   const gardeningHasMastery = useMemo(() => rows.some((row) => row._type === "園藝" && isMasteryEligible(row)), [rows]);
 
   return (
@@ -908,13 +912,14 @@ export default function Home() {
               );
             })}
 
-            {!viewLoading && !dataError && ["烹飪", "園藝"].includes(tab) && filteredRows.length > 0 && (
-              <div>
-                <h2 style={{ margin: "20px 0 10px", fontSize: "20px", color: "#111" }}>{tab}圖鑑</h2>
+            {!viewLoading && !dataError && ["烹飪", "園藝"].includes(tab) && filteredRows.length > 0 && (tab === "園藝" ? gardeningGroups : [{ category: "烹飪", rows: cookingRows }]).filter(group => group.rows.length > 0).map(group => (
+              <div key={group.category}>
+                <h2 style={{ margin: "20px 0 10px", fontSize: "20px", color: "#111" }}>{group.category}圖鑑 <span style={{ fontSize: "13px", color: "#666", fontWeight: 400 }}>（{group.rows.length} 筆）</span></h2>
                 <BioTable
                   cookingOnly
                   loading={loading}
-                  filteredRows={tab === "園藝" ? gardeningRows : cookingRows}
+                  filteredRows={group.rows}
+                  noteLabel={group.category === "作物" ? "收成時間" : group.category === "花卉" ? "花色" : "食材"}
                   levelSort={levelSort}
                   setLevelSort={setLevelSort}
                   placeFilter={placeFilter}
@@ -927,7 +932,7 @@ export default function Home() {
                   setMasteryRecord={setMasteryRecord}
                 />
               </div>
-            )}
+            ))}
 
             {!["魚", "蟲", "鳥"].includes(tab) ? null : <SourceBlock tab={tab} />}
             </ControlPanel>

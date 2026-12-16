@@ -270,8 +270,10 @@ export default function BioTable({
                             : <NoMastery />}
                         </div>
                       )}
-                      <div style={{ color: "#888", marginBottom: "6px" }}>Note.</div>
-                      <div style={{ whiteSpace: "pre-line", lineHeight: 1.5, overflowWrap: "break-word" }}>{formatNoteDisplay(type, note)}</div>
+                      {String(note ?? "").trim() && <>
+                        <div style={{ color: "#888", marginBottom: "6px" }}>Note.</div>
+                        <div style={{ whiteSpace: "pre-line", lineHeight: 1.5, overflowWrap: "break-word" }}>{formatNoteDisplay(type, note)}</div>
+                      </>}
                     </div>
                   </div>
                 </div>

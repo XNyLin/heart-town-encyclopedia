@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Sitemap: https://heart-town-encyclopedia.vercel.app/sitemap.xml

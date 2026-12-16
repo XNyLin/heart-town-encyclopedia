@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { SITE_ORIGIN } from "@/lib/site-url";
 
 const COLORS = ["#6b9d9f","#c3a264","#7f9b79","#a48bb3","#c28570","#89a36a"];
 const buttonStyle = { border:"1px solid #ddd", borderRadius:8, background:"#fff", color:"#333", padding:"8px 11px", fontSize:13, fontWeight:600, cursor:"pointer" };
@@ -67,7 +68,7 @@ export default function ProgressShare({ ready, percent, owned, total, rows }) {
   },[blob]);
 
   function open(){
-    const data={percent,owned,total,rows:rows.map(row=>({...row})),url:new URL(window.location.pathname,window.location.origin).href};
+    const data={percent,owned,total,rows:rows.map(row=>({...row})),url:SITE_ORIGIN+"/"};
     const id=++generation.current;
     setSnapshot(data);setBlob(null);setStatus("");setManual(false);setBusy(false);
     drawCard(data).then(value=>{if(generation.current===id)setBlob(value);}).catch(()=>{if(generation.current===id)setStatus("圖片產生失敗，仍可分享文字。");});

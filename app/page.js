@@ -603,6 +603,14 @@ export default function Home() {
             心動小鎮（Heartopia）玩家圖鑑，查詢魚、蟲、鳥、貝、烹飪與園藝，依時段、天氣、地區、季節及愛好等級篩選，記錄星級、精通與圖鑑完成度。
           </p>
           {loading && <p role="status" style={{ margin: "4px 0 0", fontSize: "13px", color: "#666" }}>資料載入中...</p>}
+          <details style={{ marginTop: 8, fontSize: "13px", color: "#666", lineHeight: 1.6 }}>
+            <summary style={{ cursor: "pointer" }}>舊網址的圖鑑進度如何移轉？</summary>
+            <p style={{ margin: "6px 0" }}>請在原本記錄進度的瀏覽器開啟對應舊網址的備份入口，匯出 JSON 後回到本站匯入。舊網址的本機紀錄不會自動轉移。</p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 16px" }}>
+              <a href="https://xny-heartopia.vercel.app/migration">xny-heartopia 舊站備份</a>
+              <a href="https://heart-town-encyclopedia.vercel.app/migration">heart-town-encyclopedia 舊站備份</a>
+            </div>
+          </details>
         </header>
 
         <div style={{ marginBottom: "16px", display: "grid", gap: "8px" }}>

@@ -24,12 +24,12 @@ assert.throws(() => validateCatalog(encode(rows.map(row => row[0] === "花卉" ?
 console.log("Catalog validation: 14 checks passed; snapshot contains 539 entries (15 crops, 13 flowers).");
 
 import { normalizeHobbyLevel, matchesHobbyLevel } from "../lib/hobby-level.mjs";
-assert.equal(normalizeHobbyLevel("全部"), "0");
-assert.equal(normalizeHobbyLevel(null), "0");
-assert.equal(normalizeHobbyLevel("0"), "0");
+assert.equal(normalizeHobbyLevel("全部"), "1");
+assert.equal(normalizeHobbyLevel(null), "1");
+assert.equal(normalizeHobbyLevel("0"), "1");
 assert.equal(normalizeHobbyLevel(5), "5");
-assert.equal(normalizeHobbyLevel("11", 10), "0");
-assert.equal(matchesHobbyLevel(13, "0"), true);
+assert.equal(normalizeHobbyLevel("11", 10), "1");
+assert.equal(matchesHobbyLevel(13, "0"), false);
 assert.equal(matchesHobbyLevel(2, "1"), false);
 assert.equal(matchesHobbyLevel(1, "2"), true);
 console.log("Hobby level: 8 checks passed.");

@@ -59,12 +59,12 @@ const FILTER_SETTINGS_STORAGE_KEY = "heartTownFilterSettings";
 const DEFAULT_FILTER_SETTINGS = {
   weatherFilter: "全部",
   seasonFilter: "全部",
-  fishLevel: "0",
-  bugLevel: "0",
-  birdLevel: "0",
-  shellLevel: "0",
-  cookingLevel: "0",
-  gardeningLevel: "0",
+  fishLevel: "1",
+  bugLevel: "1",
+  birdLevel: "1",
+  shellLevel: "1",
+  cookingLevel: "1",
+  gardeningLevel: "1",
   hideFullStars: false,
   hideMastered: false,
 };
@@ -158,12 +158,12 @@ export default function Home() {
   const [areaFilter, setAreaFilter] = useState("全部");
   const [placeFilter, setPlaceFilter] = useState("");
 
-  const [fishLevel, setFishLevel] = useState("0");
-  const [bugLevel, setBugLevel] = useState("0");
-  const [birdLevel, setBirdLevel] = useState("0");
-  const [shellLevel, setShellLevel] = useState("0");
-  const [cookingLevel, setCookingLevel] = useState("0");
-  const [gardeningLevel, setGardeningLevel] = useState("0");
+  const [fishLevel, setFishLevel] = useState("1");
+  const [bugLevel, setBugLevel] = useState("1");
+  const [birdLevel, setBirdLevel] = useState("1");
+  const [shellLevel, setShellLevel] = useState("1");
+  const [cookingLevel, setCookingLevel] = useState("1");
+  const [gardeningLevel, setGardeningLevel] = useState("1");
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const [tab, setTab] = useState("全部");
@@ -250,7 +250,7 @@ export default function Home() {
         setShellLevel(shared.shellLevel);
         setCookingLevel(shared.cookingLevel);
         setGardeningLevel(shared.gardeningLevel);
-        setShowAdvanced([shared.fishLevel, shared.bugLevel, shared.birdLevel, shared.shellLevel].some(value => value !== "0"));
+        setShowAdvanced([shared.fishLevel, shared.bugLevel, shared.birdLevel, shared.shellLevel].some(value => value !== "1"));
         // A shared list is public: do not inherit or overwrite local hide-progress preferences.
         return;
       }
@@ -536,17 +536,17 @@ export default function Home() {
         (isMasteryEligible(row) && masteryRecords[masteryKey] !== true);
 
       let matchLevel = true;
-      if (rowType === "魚" && fishLevel !== "0") {
+      if (rowType === "魚") {
         matchLevel = matchesHobbyLevel(rowLevel, fishLevel);
-      } else if (rowType === "蟲" && bugLevel !== "0") {
+      } else if (rowType === "蟲") {
         matchLevel = matchesHobbyLevel(rowLevel, bugLevel);
-      } else if (rowType === "鳥" && birdLevel !== "0") {
+      } else if (rowType === "鳥") {
         matchLevel = matchesHobbyLevel(rowLevel, birdLevel);
-      } else if (rowType === "貝" && shellLevel !== "0") {
+      } else if (rowType === "貝") {
         matchLevel = matchesHobbyLevel(rowLevel, shellLevel);
-      } else if (isCooking && cookingLevel !== "0") {
+      } else if (isCooking) {
         matchLevel = matchesHobbyLevel(rowLevel, cookingLevel);
-      } else if (isGardening && gardeningLevel !== "0") {
+      } else if (isGardening) {
         matchLevel = matchesHobbyLevel(rowLevel, gardeningLevel);
       }
 
@@ -603,12 +603,12 @@ export default function Home() {
     setSeasonFilter("全部");
     setAreaFilter("全部");
     setPlaceFilter("");
-    setFishLevel("0");
-    setBugLevel("0");
-    setBirdLevel("0");
-    setShellLevel("0");
-    setCookingLevel("0");
-    setGardeningLevel("0");
+    setFishLevel("1");
+    setBugLevel("1");
+    setBirdLevel("1");
+    setShellLevel("1");
+    setCookingLevel("1");
+    setGardeningLevel("1");
     setHideFullStars(false);
     setHideMastered(false);
   }
@@ -627,7 +627,7 @@ export default function Home() {
       ["魚", "釣魚", fishLevel], ["蟲", "捕蟲", bugLevel],
       ["鳥", "觀鳥", birdLevel], ["貝", "海洋清潔", shellLevel],
       ["烹飪", "烹飪", cookingLevel], ["園藝", "園藝", gardeningLevel],
-    ].filter(([type, , level]) => level !== "0" && (tab === type || (tab === "全部" && ["魚","蟲","鳥","貝"].includes(type)))).map(([, name, level]) => name + " Lv." + level),
+    ].filter(([type, , level]) => (tab === type || (tab === "全部" && ["魚","蟲","鳥","貝"].includes(type)))).map(([, name, level]) => name + " Lv." + level),
     hideFullStars ? "隱藏滿星" : "",
     hideMastered ? "隱藏精通" : "",
   ].filter(Boolean);

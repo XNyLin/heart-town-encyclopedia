@@ -79,9 +79,9 @@ export default function ControlPanel({
   setBirdLevel,
   shellLevel,
   setShellLevel,
-  cookingLevel = "全部",
+  cookingLevel = "0",
   setCookingLevel,
-  gardeningLevel = "全部",
+  gardeningLevel = "0",
   setGardeningLevel,
   fishLevels,
   bugLevels,
@@ -230,8 +230,8 @@ export default function ControlPanel({
     <div style={isMobile ? mobileLevelItemStyle : filterItemStyle}>
       <span style={filterLabelStyle}>{label}</span>
       <select value={value} onChange={(e) => setter(e.target.value)} style={isMobile ? mobileLevelSelectStyle : levelSelectStyle}>
-        <option value="全部">全部</option>
-        {levels.map((level) => (
+        <option value="0">0</option>
+        {levels.filter(level => Number(level) > 0).map((level) => (
           <option key={level} value={level}>{level}</option>
         ))}
       </select>

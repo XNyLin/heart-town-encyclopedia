@@ -678,6 +678,7 @@ export default function Home() {
               bugTotalStars={permanentProgress.byType.蟲.total}
               birdTotalStars={permanentProgress.byType.鳥.total}
               shellTotalStars={permanentProgress.byType.貝.total}
+              progressReady={!loading && starRecordsReady && permanentProgress.total > 0}
               permanentCounts={permanentProgress.byType}
               ownedStars={permanentProgress.owned}
               totalStars={permanentProgress.total}

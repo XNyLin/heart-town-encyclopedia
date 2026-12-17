@@ -189,7 +189,7 @@ export default function ControlPanel({
     padding: "12px 14px",
   };
   const progressPercentStyle = { fontSize: "11px", fontWeight: 400 };
-  const progressActionStyle = { border: "1px solid #ddd", borderRadius: 8, padding: "8px 6px", minHeight: 44, minWidth: 0, background: "#fff", color: "#333", fontSize: 13, fontWeight: 600, cursor: "pointer" };
+  const progressActionStyle = { border: "1px solid #ddd", borderRadius: 6, padding: "4px 10px", minHeight: 30, minWidth: 0, background: "#fff", color: "#333", fontSize: 12, fontWeight: 500, lineHeight: 1.4, whiteSpace: "nowrap", cursor: "pointer" };
 
   function getProgressColor(progress) {
     const rainbowScale = [
@@ -398,7 +398,7 @@ export default function ControlPanel({
             <p style={{ fontSize: "12px", color: "#666", margin: "8px 0 0" }}>僅常駐｜已收集／總星數，不受篩選影響。</p>
               </>
             )}
-            <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:8,marginTop:12,borderTop:"1px solid #eee",paddingTop:10}}>
+            <div style={{display:"flex",alignItems:"center",flexWrap:"wrap",gap:6,marginTop:8,borderTop:"1px solid #eee",paddingTop:7}}>
               <button type="button" disabled={!backupReady && progressPanel !== "backup"} aria-controls="progress-backup-panel" aria-expanded={progressPanel === "backup"} onClick={() => setProgressPanel(panel => panel === "backup" ? null : "backup")} style={{...progressActionStyle,background:progressPanel==="backup"?"#f1f1f1":"#fff",opacity:backupReady?1:.55}}>備份／轉移</button>
               <button type="button" disabled={!progressReady && progressPanel !== "share"} aria-controls="progress-share-panel" aria-expanded={progressPanel === "share"} onClick={() => setProgressPanel(panel => panel === "share" ? null : "share")} style={{...progressActionStyle,background:progressPanel==="share"?"#f1f1f1":"#fff",opacity:progressReady?1:.55}}>分享</button>
             </div>

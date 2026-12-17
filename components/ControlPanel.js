@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import ToggleSwitch from "@/components/ui/ToggleSwitch";
 import InfoPill from "@/components/ui/InfoPill";
 import ProgressShare from "@/components/ProgressShare";
+import ProgressBackup from "@/components/ProgressBackup";
 import { CHANGELOG } from "@/lib/changelog";
 import {
   panelStyle,
@@ -61,7 +62,6 @@ export default function ControlPanel({
   shellTotalStars,
   progressReady = false,
   backupReady = false,
-  onOpenBackup,
   backupStarRecords = {},
   backupMasteryRecords = {},
   onImportBackup,
@@ -101,6 +101,7 @@ export default function ControlPanel({
   const [isMobile, setIsMobile] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [showOlderLogs, setShowOlderLogs] = useState(false);
+  const [progressPanel, setProgressPanel] = useState(null);
 
   useEffect(() => {
     function handleResize() {
@@ -188,6 +189,7 @@ export default function ControlPanel({
     padding: "12px 14px",
   };
   const progressPercentStyle = { fontSize: "11px", fontWeight: 400 };
+  const progressActionStyle = { border: "1px solid #ddd", borderRadius: 8, padding: "8px 6px", minHeight: 44, minWidth: 0, background: "#fff", color: "#333", fontSize: 13, fontWeight: 600, cursor: "pointer" };
 
   function getProgressColor(progress) {
     const rainbowScale = [
@@ -349,15 +351,13 @@ export default function ControlPanel({
           </div>
         </div>
   );
-  const statsAndProgress = dataError ? (
-    <div role="alert" style={rightColumnCardStyle}>載入失敗</div>
-  ) : loading ? (
-    <div role="status" aria-busy="true" style={{ display: "grid", gap: "12px" }}>
-      <div style={rightColumnCardStyle}><strong style={{ fontSize: "13px" }}>圖鑑筆數</strong><p style={{ margin: "8px 0 0", fontSize: "13px", color: "#666" }}>載入中…</p></div>
-      <div style={rightColumnCardStyle}><strong style={{ fontSize: "13px" }}>常駐圖鑑進度</strong><p style={{ margin: "8px 0 0", fontSize: "13px", color: "#666" }}>載入中…</p></div>
-    </div>
-  ) : (
+  const statsAndProgress = (
     <div style={{ minWidth: 0, width: "100%", display: "grid", gap: "12px" }}>
+      {dataError ? (
+        <div role="alert" style={rightColumnCardStyle}>載入失敗</div>
+      ) : loading ? (
+        <div role="status" aria-busy="true" style={rightColumnCardStyle}><strong style={{ fontSize: "13px" }}>圖鑑筆數</strong><p style={{ margin: "8px 0 0", fontSize: "13px", color: "#666" }}>載入中…</p></div>
+      ) : (
           <div style={rightColumnCardStyle}>
             <h2 style={{ fontSize: "13px", fontWeight: 700, color: "#111", margin: "0 0 6px" }}>圖鑑筆數</h2>
             <div style={{ display: "grid", gap: "4px", fontSize: "13px", color: "#555", lineHeight: 1.5 }}>
@@ -369,11 +369,15 @@ export default function ControlPanel({
               <div style={{ fontSize: "12px", color: "#666" }}>篩選／總筆數（含限定）</div>
             </div>
           </div>
-
+      )}
           <div style={rightColumnCardStyle}>
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "6px", marginBottom: "6px" }}>
               <h2 style={{ fontSize: "13px", fontWeight: 700, color: "#111", margin: 0 }}>{cookingOnly ? "常駐烹飪進度" : gardeningOnly ? "常駐園藝進度" : "常駐圖鑑進度"}</h2>
             </div>
+            {dataError || loading ? (
+              <p role="status" style={{ margin: "8px 0 0", fontSize: "13px", color: "#666" }}>{dataError ? "圖鑑進度暫時無法顯示" : "載入中…"}</p>
+            ) : (
+              <>
             <div style={{ display: "grid", gap: "4px", fontSize: "13px", color: "#555", lineHeight: 1.5 }}>
               {cookingOnly ? (
                 <div>🍽️（{permanentCounts.烹飪?.count ?? 0}種） {cookingOwnedStars} / {cookingTotalStars} 星｜<strong style={{ color: getProgressColor(cookingProgress) }}>完成度 {cookingProgress}%</strong></div>
@@ -392,10 +396,20 @@ export default function ControlPanel({
               </>}
             </div>
             <p style={{ fontSize: "12px", color: "#666", margin: "8px 0 0" }}>僅常駐｜已收集／總星數，不受篩選影響。</p>
-            <ProgressShare ready={progressReady} percent={collectionProgress} owned={ownedStars} total={totalStars} rows={progressShareRows} />
-            <a href="#progress-backup" onClick={event => { if (onOpenBackup && backupReady) { event.preventDefault(); onOpenBackup(); } }} style={{fontSize:12,color:"#444",display:"inline-block",marginTop:8}}>備份／移轉</a>
+              </>
+            )}
+            <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:8,marginTop:12,borderTop:"1px solid #eee",paddingTop:10}}>
+              <button type="button" disabled={!backupReady && progressPanel !== "backup"} aria-controls="progress-backup-panel" aria-expanded={progressPanel === "backup"} onClick={() => setProgressPanel(panel => panel === "backup" ? null : "backup")} style={{...progressActionStyle,background:progressPanel==="backup"?"#f1f1f1":"#fff",opacity:backupReady?1:.55}}>備份／轉移</button>
+              <button type="button" disabled={!progressReady && progressPanel !== "share"} aria-controls="progress-share-panel" aria-expanded={progressPanel === "share"} onClick={() => setProgressPanel(panel => panel === "share" ? null : "share")} style={{...progressActionStyle,background:progressPanel==="share"?"#f1f1f1":"#fff",opacity:progressReady?1:.55}}>分享</button>
+            </div>
+            <div id="progress-backup-panel" hidden={progressPanel !== "backup"}>
+              {progressPanel === "backup" && <ProgressBackup ready={backupReady} starRecords={backupStarRecords} masteryRecords={backupMasteryRecords} onImport={onImportBackup} />}
+            </div>
+            <div id="progress-share-panel" hidden={progressPanel !== "share"}>
+              {progressPanel === "share" && <ProgressShare percent={collectionProgress} owned={ownedStars} total={totalStars} rows={progressShareRows} />}
+            </div>
           </div>
-        </div>
+    </div>
   );
   const updateLogs = (
     <div style={{ minWidth: 0, width: "100%" }}>

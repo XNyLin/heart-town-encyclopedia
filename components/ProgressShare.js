@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { SITE_ORIGIN } from "@/lib/site-url";
 
 const COLORS = ["#6b9d9f","#c3a264","#7f9b79","#a48bb3","#c28570","#89a36a"];
@@ -50,15 +50,13 @@ function drawCard(snapshot) {
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("PNG generation failed")),"image/png"));
 }
 
-export default function ProgressShare({ ready, percent, owned, total, rows }) {
-  const [snapshot,setSnapshot]=useState(null);
+export default function ProgressShare({ percent, owned, total, rows }) {
+  const [snapshot]=useState(()=>({percent,owned,total,rows:rows.map(row=>({...row})),url:SITE_ORIGIN+"/"}));
   const [blob,setBlob]=useState(null);
   const [imageUrl,setImageUrl]=useState("");
   const [status,setStatus]=useState("");
   const [manual,setManual]=useState(false);
   const [busy,setBusy]=useState(false);
-  const generation=useRef(0);
-  const previewRef=useRef(null);
 
   useEffect(()=>{
     if(!blob) { setImageUrl(""); return; }
@@ -67,13 +65,12 @@ export default function ProgressShare({ ready, percent, owned, total, rows }) {
     return ()=>URL.revokeObjectURL(url);
   },[blob]);
 
-  function open(){
-    const data={percent,owned,total,rows:rows.map(row=>({...row})),url:SITE_ORIGIN+"/"};
-    const id=++generation.current;
-    setSnapshot(data);setBlob(null);setStatus("");setManual(false);setBusy(false);
-    drawCard(data).then(value=>{if(generation.current===id)setBlob(value);}).catch(()=>{if(generation.current===id)setStatus("圖片失敗，可分享文字。");});
-  }
-  function close(){generation.current++;setSnapshot(null);setBlob(null);setStatus("");setManual(false);}
+  useEffect(()=>{
+    let canceled=false;
+    drawCard(snapshot).then(value=>{if(!canceled)setBlob(value);}).catch(()=>{if(!canceled)setStatus("圖片失敗，可分享文字。");});
+    return ()=>{canceled=true;};
+  },[snapshot]);
+
   const shareText=snapshot ? "我的心動小鎮常駐圖鑑完成度 "+snapshot.percent+"%（"+snapshot.owned+"/"+snapshot.total+" 星）\n"+snapshot.rows.map(row=>row.label+" "+row.percent+"%").join("｜")+"\n"+snapshot.url : "";
 
   async function shareWords(copyOnly=false){
@@ -105,11 +102,7 @@ export default function ProgressShare({ ready, percent, owned, total, rows }) {
     catch(error){if(error?.name!=="AbortError")saveImage();}
     finally{setBusy(false);}
   }
-  return <div style={{marginTop:12,borderTop:"1px solid #eee",paddingTop:10}}>
-    <button type="button" style={{...buttonStyle,width:"100%",opacity:ready?1:.55}} disabled={!ready} onClick={snapshot?close:open} aria-expanded={!!snapshot}>
-      {snapshot?"關閉分享":"分享進度"}
-    </button>
-    {snapshot&&<div ref={previewRef} style={{display:"grid",gap:9,marginTop:10}}>
+  return <div style={{display:"grid",gap:9,marginTop:10,minWidth:0}}>
       <div style={{fontSize:12,color:"#666"}}>分享完成度與星數，不上傳個別紀錄。</div>
       {imageUrl?<img src={imageUrl} alt="我的心動小鎮圖鑑完成度圖片卡" style={{width:"100%",maxWidth:360,borderRadius:10,justifySelf:"center"}}/>:<div style={{fontSize:12,color:"#777"}}>圖片準備中，可分享文字。</div>}
       <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
@@ -120,6 +113,5 @@ export default function ProgressShare({ ready, percent, owned, total, rows }) {
       </div>
       <span role="status" aria-live="polite" style={{fontSize:12,color:"#555"}}>{status}</span>
       {manual&&<textarea readOnly aria-label="可複製的進度文字" value={shareText} onFocus={event=>event.target.select()} rows={5} style={{width:"100%",boxSizing:"border-box",fontSize:12}}/>}
-    </div>}
   </div>;
 }

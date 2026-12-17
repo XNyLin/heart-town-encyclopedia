@@ -35,7 +35,6 @@ import seasonSnapshot from "@/public/season-snapshot.json";
 import { validateSeasonRows, sortSeasonNames, getSeasonOptions } from "@/lib/season-order.mjs";
 import { matchesMasteryFilter } from "@/lib/mastery-filter.mjs";
 import { matchesCatalogKeyword } from "@/lib/catalog-search.mjs";
-import ProgressBackup from "@/components/ProgressBackup";
 import { normalizeStarRecordAliases } from "@/lib/progress-records.mjs";
 import { validateCatalogPayload, normalizeCatalogType } from "@/lib/catalog-validation.mjs";
 
@@ -177,7 +176,6 @@ export default function Home() {
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const [tab, setTab] = useState("全部");
-  const [backupOpenRequest, setBackupOpenRequest] = useState(0);
   const [levelSort, setLevelSort] = useState("none");
   const [now, setNow] = useState(new Date());
   const [autoPeriod, setAutoPeriod] = useState(true);
@@ -778,8 +776,6 @@ export default function Home() {
             Heartopia 圖鑑查詢｜星級與精通紀錄。
           </p>
 
-          {!["貓","狗"].includes(tab) && <ProgressBackup openRequest={backupOpenRequest} ready={starRecordsReady && masteryRecordsReady} starRecords={starRecords} masteryRecords={masteryRecords} onImport={(backup) => { setStarRecords(backup.starRecords); setMasteryRecords(backup.masteryRecords); }} compact />}
-
         </header>
 
         <div className="ht-tab-wrap" style={{ marginBottom: "16px", display: "grid", gap: "8px", minWidth: 0 }}>
@@ -867,7 +863,6 @@ export default function Home() {
               birdTotalStars={permanentProgress.byType.鳥.total}
               shellTotalStars={permanentProgress.byType.貝.total}
               progressReady={!loading && starRecordsReady && permanentProgress.total > 0}
-              onOpenBackup={() => setBackupOpenRequest(n => n + 1)}
               backupReady={starRecordsReady && masteryRecordsReady}
               backupStarRecords={starRecords}
               backupMasteryRecords={masteryRecords}

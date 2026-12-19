@@ -323,7 +323,7 @@ export default function BioTable({
               </>}
               <th scope="col" style={{ ...mobileThStyle, width: "144px", boxSizing: "border-box", textAlign: "left" }}>星數</th>
               {showMastery && (
-                <th scope="col" style={{ ...mobileThStyle, width: "54px", textAlign: "center" }}>精通</th>
+                <th scope="col" style={{ ...mobileThStyle, width: "48px", boxSizing: "border-box", paddingInline: "2px", textAlign: "center" }}>精通</th>
               )}
               <th scope="col" style={{ ...mobileThStyle }}>{noteLabel ?? (cookingOnly ? (filteredRows[0]?._type === "園藝" ? "收成時間" : "食材") : "Note")}</th>
             </tr>
@@ -369,7 +369,7 @@ export default function BioTable({
                       isMasteryEligible(row)
                         ? <MasteryCheckbox row={row} records={masteryRecords} ready={masteryRecordsReady} onChange={setMasteryRecord} />
                         : shouldShowNoMastery(row) ? <NoMastery /> : null,
-                      { textAlign: "center" }
+                      { textAlign: "center", paddingInline: "2px" }
                     )}
                     {cell(<>{!showMastery && shouldShowNoMastery(row) && <div><NoMastery /></div>}{formatNoteDisplay(getField(row, ["類型"]), getField(row, ["Note", "備註"]))}</>, {
                       whiteSpace: "pre-line",

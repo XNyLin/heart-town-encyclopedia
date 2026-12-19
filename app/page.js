@@ -32,7 +32,7 @@ import {
 import { chipStyle } from "@/styles/bioStyles";
 import snapshot from "@/public/catalog-snapshot.json";
 import seasonSnapshot from "@/public/season-snapshot.json";
-import { validateSeasonRows, sortSeasonNames, getSeasonOptions } from "@/lib/season-order.mjs";
+import { validateSeasonRows, sortSeasonNames, getSeasonOptions, getActiveSeasonNames } from "@/lib/season-order.mjs";
 import { matchesMasteryFilter } from "@/lib/mastery-filter.mjs";
 import { matchesCatalogKeyword } from "@/lib/catalog-search.mjs";
 import { normalizeStarRecordAliases } from "@/lib/progress-records.mjs";
@@ -141,7 +141,8 @@ function parseCatalogRows(csvText) {
 
 export default function Home() {
   const [rows, setRows] = useState([]);
-  const [seasonDates, setSeasonDates] = useState(() => validateSeasonRows(seasonSnapshot.rows));
+  const [seasonSchedule, setSeasonSchedule] = useState(() => seasonSnapshot.rows);
+  const seasonDates = useMemo(() => validateSeasonRows(seasonSchedule), [seasonSchedule]);
   const [loading, setLoading] = useState(true);
   const [dataError, setDataError] = useState(false);
   const [slowLoading, setSlowLoading] = useState(false);
@@ -178,6 +179,7 @@ export default function Home() {
   const [tab, setTab] = useState("全部");
   const [levelSort, setLevelSort] = useState("none");
   const [now, setNow] = useState(new Date());
+  const activeSeasonNames = useMemo(() => getActiveSeasonNames(seasonSchedule, now), [seasonSchedule, now]);
   const [autoPeriod, setAutoPeriod] = useState(true);
   const [manualPeriod, setManualPeriod] = useState("全部");
   const [isMobile, setIsMobile] = useState(false);
@@ -422,7 +424,7 @@ export default function Home() {
     const timer = setTimeout(() => controller.abort(), 12000);
     fetch("/api/seasons", { cache: "no-store", signal: controller.signal })
       .then(res => { if (!res.ok) throw new Error("Season request failed"); return res.json(); })
-      .then(data => { if (active) setSeasonDates(validateSeasonRows(data.rows)); })
+      .then(data => { validateSeasonRows(data.rows); if (active) setSeasonSchedule(data.rows); })
       .catch(() => {})
       .finally(() => clearTimeout(timer));
     return () => { active = false; clearTimeout(timer); controller.abort(); };
@@ -926,7 +928,7 @@ export default function Home() {
               const Group = isPermanent ? "div" : "details";
 
               return (
-                <Group key={season}>
+                <Group key={season} open={isPermanent ? undefined : activeSeasonNames.has(season)}>
                   {isPermanent ? (
                     <h2
                       style={{

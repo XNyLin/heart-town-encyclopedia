@@ -112,7 +112,7 @@ function StarSelector({ name, value, onChange, maxStars = 5, mobile = false }) {
             style={{
               border: "none",
               background: "transparent",
-              color: active ? "#111" : "#767676",
+              color: active ? "#111" : "#595959",
               padding: 0,
               width: mobile ? "32px" : "28px",
               height: mobile ? "36px" : "32px",
@@ -130,7 +130,7 @@ function StarSelector({ name, value, onChange, maxStars = 5, mobile = false }) {
             aria-label={`${star} 星`}
             aria-pressed={active}
           >
-            ★
+            {active ? "★" : "☆"}
           </button>
         );
       })}

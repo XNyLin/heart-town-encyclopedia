@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import SourceBlock from "./SourceBlock";
 import { panelStyle, miniChipStyle } from "@/styles/bioStyles";
 
 const CAT_SECTIONS = [
@@ -96,7 +95,6 @@ export default function CatGallery() {
         ))}
       </div>
 
-      <SourceBlock tab="貓" />
     </section>
   );
 }

@@ -92,7 +92,7 @@ function StarSelector({ name, value, onChange, maxStars = 5, mobile = false }) {
 
   return (
     <div
-      style={{ display: "inline-flex", alignItems: "center", gap: "3px", whiteSpace: "nowrap" }}
+      style={{ display: "inline-flex", alignItems: "center", justifyContent: "flex-start", flexShrink: 0, gap: "3px", whiteSpace: "nowrap" }}
       aria-label={`${name} 星數 ${currentValue}`}
     >
       {Array.from({ length: safeMaxStars }, (_, index) => index + 1).map((star) => {
@@ -246,9 +246,7 @@ export default function BioTable({
                     {(!cookingOnly || level !== "") && <span style={{ flexShrink: 0, fontSize: "13px", fontWeight: 700, color: "#444" }}>Lv.{level}</span>}
                     <span style={{ fontSize: "16px", fontWeight: 800, color: "#111", minWidth: 0, maxWidth: "100%", overflowWrap: "anywhere" }}>{name}</span>
                     {cookingOnly && shouldShowNoMastery(row) && <NoMastery />}
-                    <span style={{ flexShrink: 0, marginLeft: "auto" }}>
-                      <StarSelector name={name} value={starValue} onChange={setStarRecord} maxStars={getMaxStars(name)} mobile />
-                    </span>
+                    <StarSelector name={name} value={starValue} onChange={setStarRecord} maxStars={getMaxStars(name)} mobile />
                   </div>
 
                   {(!cookingOnly || String(note ?? "").trim() || (showMastery && isMasteryEligible(row))) && <div style={{ display: "grid", gridTemplateColumns: cookingOnly ? "minmax(0, 1fr)" : "minmax(0, 1fr) minmax(0, 1fr)", gap: "12px", fontSize: "13px", color: "#444", lineHeight: 1.45 }}>
@@ -323,7 +321,7 @@ export default function BioTable({
                 <th scope="col" style={{ ...mobileThStyle, width: "108px" }}>時段</th>
                 <th scope="col" style={{ ...mobileThStyle, width: "106px" }}>地點</th>
               </>}
-              <th scope="col" style={{ ...mobileThStyle, width: "152px" }}>星數</th>
+              <th scope="col" style={{ ...mobileThStyle, width: "152px", textAlign: "left" }}>星數</th>
               {showMastery && (
                 <th scope="col" style={{ ...mobileThStyle, width: "54px", textAlign: "center" }}>精通</th>
               )}
@@ -365,7 +363,7 @@ export default function BioTable({
                     </>}
                     {cell(
                       <StarSelector name={name} value={starValue} onChange={setStarRecord} maxStars={getMaxStars(name)} />,
-                      { overflow: "visible", textOverflow: "unset", textAlign: "center" }
+                      { overflow: "visible", textOverflow: "unset", textAlign: "left" }
                     )}
                     {showMastery && cell(
                       isMasteryEligible(row)

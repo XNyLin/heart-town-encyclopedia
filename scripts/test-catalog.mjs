@@ -60,7 +60,7 @@ mockStorage.setItem(LEGACY_FILTER_KEY,"invalid");
 assert.deepEqual(readHidePreferences(mockStorage), {hideFullStars:false,hideMastered:false});
 console.log("Hide preferences: 9 checks passed.");
 
-import { parseSeasonDate, validateSeasonRows, sortSeasonNames, getActiveSeasonNames } from "../lib/season-order.mjs";
+import { parseSeasonDate, validateSeasonRows, sortSeasonNames, getActiveSeasonNames, groupCatalogBySeason } from "../lib/season-order.mjs";
 const seasonRows = JSON.parse(readFileSync(new URL("../public/season-snapshot.json", import.meta.url), "utf8")).rows;
 const seasonDates = validateSeasonRows(seasonRows);
 const expectedSeasonOrder = ["常駐","妙想經營季","近幽集","遠古召喚","尋鯨季","拼合街市","夢光影","冰雪季"];
@@ -81,7 +81,24 @@ assert.deepEqual([...getActiveSeasonNames(seasonRows, parseSeasonDate(lastSeason
 const legacyRows = seasonRows.map(row => row[0] === "妙想經營季" ? ["妙喜經營季", ...row.slice(1)] : row);
 assert.deepEqual(Object.keys(validateSeasonRows(legacyRows)), Object.keys(seasonDates));
 assert.deepEqual([...getActiveSeasonNames(legacyRows, new Date("2026-12-19T10:00:00+08:00"))], ["妙想經營季"]);
-console.log("Season order and active schedule: 14 checks passed.");
+const sampleHobbies = [
+  { _type:"烹飪", _name:"限定料理一", _season:"妙想經營季" },
+  { _type:"烹飪", _name:"常駐料理", _season:"常駐" },
+  { _type:"烹飪", _name:"限定料理二", _season:"妙想經營季" },
+  { _type:"園藝", _name:"常駐作物", _season:"常駐", _gardenCategory:"作物" },
+  { _type:"園藝", _name:"限定作物", _season:"妙想經營季", _gardenCategory:"作物" },
+  { _type:"園藝", _name:"常駐花卉", _season:"常駐", _gardenCategory:"花卉" },
+  { _type:"園藝", _name:"舊季作物", _season:"近幽集", _gardenCategory:"作物" },
+];
+const cookingGroups = groupCatalogBySeason(sampleHobbies.filter(row=>row._type==="烹飪"),seasonDates);
+const gardeningGroups = groupCatalogBySeason(sampleHobbies.filter(row=>row._type==="園藝"),seasonDates);
+assert.deepEqual(cookingGroups.map(group=>group.season),["常駐","妙想經營季"]);
+assert.deepEqual(cookingGroups[1].rows.map(row=>row._name),["限定料理一","限定料理二"]);
+assert.deepEqual(gardeningGroups.map(group=>group.season),["常駐","妙想經營季","近幽集"]);
+assert.deepEqual(gardeningGroups[0].rows.map(row=>row._gardenCategory),["作物","花卉"]);
+assert.equal(gardeningGroups.flatMap(group=>group.rows).length,4);
+assert.deepEqual(groupCatalogBySeason([],seasonDates),[]);
+console.log("Season order, active schedule and hobby groups: 20 checks passed.");
 
 import { matchesMasteryFilter } from "../lib/mastery-filter.mjs";
 import { getSeasonOptions } from "../lib/season-order.mjs";

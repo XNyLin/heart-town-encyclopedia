@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import Papa from "papaparse";
-import { validateCatalog, validateCatalogPayload, BASE_COUNTS, normalizeCatalogType } from "../lib/catalog-validation.mjs";
+import { validateCatalog, validateCatalogPayload, BASE_COUNTS, normalizeCatalogType, isPendingCatalogLocation } from "../lib/catalog-validation.mjs";
 const snapshot = JSON.parse(readFileSync(new URL("../public/catalog-snapshot.json", import.meta.url), "utf8"));
 const rows = Papa.parse(snapshot.csv, { skipEmptyLines: true }).data;
 const encode = data => Papa.unparse(data);
@@ -21,7 +21,13 @@ assert.equal(rows.filter(row => row[0] === "花卉").length, 13);
 assert.equal(normalizeCatalogType("作物"), "園藝");
 assert.equal(normalizeCatalogType("花卉"), "園藝");
 assert.throws(() => validateCatalog(encode(rows.map(row => row[0] === "花卉" ? ["作物", ...row.slice(1)] : row))));
-console.log("Catalog validation: 14 checks passed; snapshot contains 539 entries (15 crops, 13 flowers).");
+const seasonRowsPending = [...rows, ["魚","1","測試限定魚","晴天","1","","","FALSE","","新潮流季"], ["烹飪","1","測試限定料理","","","","","FALSE","","新潮流季"], ["作物","1","測試限定作物","","","","","FALSE","15分鐘","新潮流季"]];
+assert.deepEqual(validateCatalog(encode(seasonRowsPending)), {...BASE_COUNTS, 烹飪:132, 園藝:29});
+assert.equal(isPendingCatalogLocation("魚","新潮流季",""),true);
+assert.equal(isPendingCatalogLocation("魚","新潮流季","河流"),false);
+assert.equal(isPendingCatalogLocation("烹飪","新潮流季",""),false);
+assert.throws(() => validateCatalog(encode([...rows,["魚","1","測試常駐魚","晴天","1","","","FALSE","","常駐"]])));
+console.log("Catalog validation: 19 checks passed; incomplete seasonal locations do not block other valid entries.");
 
 import { normalizeHobbyLevel, matchesHobbyLevel, HOBBY_MAX_LEVELS } from "../lib/hobby-level.mjs";
 assert.equal(normalizeHobbyLevel("全部"), "14");

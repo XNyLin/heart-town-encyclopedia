@@ -92,7 +92,7 @@ function StarSelector({ name, value, onChange, maxStars = 5, mobile = false }) {
 
   return (
     <div
-      style={{ display: "inline-flex", alignItems: "center", gap: "0", whiteSpace: "nowrap" }}
+      style={{ display: "inline-flex", alignItems: "center", gap: "3px", whiteSpace: "nowrap" }}
       aria-label={`${name} 星數 ${currentValue}`}
     >
       {Array.from({ length: safeMaxStars }, (_, index) => index + 1).map((star) => {
@@ -113,13 +113,15 @@ function StarSelector({ name, value, onChange, maxStars = 5, mobile = false }) {
               background: "transparent",
               color: active ? "#111" : "#595959",
               padding: 0,
-              width: mobile ? "32px" : "28px",
-              height: mobile ? "36px" : "32px",
+              width: "24px",
+              height: mobile ? "26px" : "24px",
+              boxSizing: "border-box",
+              flexShrink: 0,
               display: "inline-flex",
               alignItems: "center",
               justifyContent: "center",
               touchAction: "manipulation",
-              fontSize: "16px",
+              fontSize: "22px",
               lineHeight: 1,
               cursor: "pointer",
               userSelect: "none",

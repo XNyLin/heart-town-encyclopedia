@@ -36,7 +36,7 @@ import { validateSeasonRows, sortSeasonNames, getSeasonOptions } from "@/lib/sea
 import { matchesMasteryFilter } from "@/lib/mastery-filter.mjs";
 import { matchesCatalogKeyword } from "@/lib/catalog-search.mjs";
 import { normalizeStarRecordAliases } from "@/lib/progress-records.mjs";
-import { validateCatalogPayload, normalizeCatalogType } from "@/lib/catalog-validation.mjs";
+import { validateCatalogPayload, normalizeCatalogType, isPendingCatalogLocation } from "@/lib/catalog-validation.mjs";
 
 const CATALOG_CACHE_KEY = "heartTownCatalogCacheV2";
 
@@ -106,7 +106,7 @@ function parseCatalogRows(csvText) {
   return parseCSV(csvText)
     .filter((row) => {
       const name = getField(row, ["名稱"]);
-      return name !== "" && name !== "???";
+      return name !== "" && name !== "???" && !isPendingCatalogLocation(getField(row, ["類型"]), getField(row, ["季節"]), getField(row, ["地點"]));
     })
     .map((row) => {
       const name = getField(row, ["名稱"]);

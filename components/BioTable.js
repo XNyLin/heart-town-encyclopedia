@@ -36,6 +36,11 @@ function formatNoteDisplay(type, value) {
   return type === "鳥" ? formatBirdNoteDisplay(value) : formatFishShadowDisplay(value);
 }
 
+function SeasonLabel({ row }) {
+  const season = getField(row, ["季節"]);
+  return season && season !== "常駐" ? <span style={{ fontSize: "11px", color: "#595959", fontWeight: 500, marginLeft: "4px" }}>{season}</span> : null;
+}
+
 function NoMastery() {
   return <span style={{ color: "#595959", fontSize: "11px", whiteSpace: "nowrap" }} aria-label="此條目無精通">無精通</span>;
 }
@@ -239,6 +244,7 @@ export default function BioTable({
                     <span style={{ fontSize: "18px", flexShrink: 0 }}>{getTypeEmoji(type)}</span>
                     {(!cookingOnly || level !== "") && <span style={{ flexShrink: 0, fontSize: "13px", fontWeight: 700, color: "#444" }}>Lv.{level}</span>}
                     <span style={{ fontSize: "16px", fontWeight: 800, color: "#111", minWidth: 0, maxWidth: "100%", overflowWrap: "anywhere" }}>{name}</span>
+                    {cookingOnly && <SeasonLabel row={row} />}
                     {cookingOnly && !isMasteryEligible(row) && <NoMastery />}
                     <span style={{ flexShrink: 0, marginLeft: "auto" }}>
                       <StarSelector name={name} value={starValue} onChange={setStarRecord} maxStars={getMaxStars(name)} mobile />
@@ -344,7 +350,7 @@ export default function BioTable({
                   <tr key={`${name}-${index}`} style={{ background: rowBackground }}>
                     {cell(getTypeEmoji(getField(row, ["類型"])), { textAlign: "center", fontSize: "15px" })}
                     {cell(getField(row, ["Level", "等級"]), { textAlign: "center" })}
-                    <td style={{ ...mobileTdStrongStyle, background: rowBackground }}>{name}</td>
+                    <td style={{ ...mobileTdStrongStyle, background: rowBackground }}>{name}{cookingOnly && <SeasonLabel row={row} />}</td>
                     {!cookingOnly && <>
                     {cell(formatWeatherDisplay(getField(row, ["天氣"])))}
                     {cell(formatPeriodDisplay(getField(row, ["時段", "時間"])))}

@@ -41,6 +41,10 @@ function SeasonLabel({ row }) {
   return season && season !== "常駐" ? <span style={{ fontSize: "11px", color: "#595959", fontWeight: 500, marginLeft: "4px" }}>{season}</span> : null;
 }
 
+function shouldShowNoMastery(row) {
+  return getField(row, ["季節"]) === "常駐" && !isMasteryEligible(row);
+}
+
 function NoMastery() {
   return <span style={{ color: "#595959", fontSize: "11px", whiteSpace: "nowrap" }} aria-label="此條目無精通">無精通</span>;
 }
@@ -245,7 +249,7 @@ export default function BioTable({
                     {(!cookingOnly || level !== "") && <span style={{ flexShrink: 0, fontSize: "13px", fontWeight: 700, color: "#444" }}>Lv.{level}</span>}
                     <span style={{ fontSize: "16px", fontWeight: 800, color: "#111", minWidth: 0, maxWidth: "100%", overflowWrap: "anywhere" }}>{name}</span>
                     {cookingOnly && <SeasonLabel row={row} />}
-                    {cookingOnly && !isMasteryEligible(row) && <NoMastery />}
+                    {cookingOnly && shouldShowNoMastery(row) && <NoMastery />}
                     <span style={{ flexShrink: 0, marginLeft: "auto" }}>
                       <StarSelector name={name} value={starValue} onChange={setStarRecord} maxStars={getMaxStars(name)} mobile />
                     </span>
@@ -278,7 +282,7 @@ export default function BioTable({
                       </div>
                     </div>}
                     <div style={{ minWidth: 0 }}>
-                      {(cookingOnly ? isMasteryEligible(row) && showMastery : showMastery || !isMasteryEligible(row)) && (
+                      {((showMastery && isMasteryEligible(row)) || (!cookingOnly && shouldShowNoMastery(row))) && (
                         <div style={{ marginBottom: cookingOnly ? "2px" : "8px" }}>
                           {isMasteryEligible(row)
                             ? <MasteryCheckbox row={row} records={masteryRecords} ready={masteryRecordsReady} onChange={setMasteryRecord} showLabel />
@@ -370,10 +374,10 @@ export default function BioTable({
                     {showMastery && cell(
                       isMasteryEligible(row)
                         ? <MasteryCheckbox row={row} records={masteryRecords} ready={masteryRecordsReady} onChange={setMasteryRecord} />
-                        : <NoMastery />,
+                        : shouldShowNoMastery(row) ? <NoMastery /> : null,
                       { textAlign: "center" }
                     )}
-                    {cell(<>{!showMastery && !isMasteryEligible(row) && <div><NoMastery /></div>}{formatNoteDisplay(getField(row, ["類型"]), getField(row, ["Note", "備註"]))}</>, {
+                    {cell(<>{!showMastery && shouldShowNoMastery(row) && <div><NoMastery /></div>}{formatNoteDisplay(getField(row, ["類型"]), getField(row, ["Note", "備註"]))}</>, {
                       whiteSpace: "pre-line",
                       wordBreak: "normal",
                       overflowWrap: "break-word",

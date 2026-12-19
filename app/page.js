@@ -992,7 +992,6 @@ export default function Home() {
               </div>
             ))}
 
-            {!["魚", "蟲", "鳥"].includes(tab) ? null : <SourceBlock tab={tab} />}
             </ControlPanel>
           </>
         )}
@@ -1010,6 +1009,7 @@ export default function Home() {
             
             {catalogStatus === "fallback" && <span> · 備援資料 <button type="button" onClick={() => setLoadAttempt(n => n + 1)} style={{ background: "none", border: 0, padding: "4px", color: "#555", textDecoration: "underline", cursor: "pointer" }}>重試</button></span>}
           </div>}
+          <SourceBlock />
           Powered By{" "}
           <a
             href="https://XNy.tw"

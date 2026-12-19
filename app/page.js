@@ -32,7 +32,7 @@ import {
 import { chipStyle } from "@/styles/bioStyles";
 import snapshot from "@/public/catalog-snapshot.json";
 import seasonSnapshot from "@/public/season-snapshot.json";
-import { validateSeasonRows, sortSeasonNames, getSeasonOptions, getActiveSeasonNames } from "@/lib/season-order.mjs";
+import { validateSeasonRows, groupCatalogBySeason, getSeasonOptions, getActiveSeasonNames } from "@/lib/season-order.mjs";
 import { matchesMasteryFilter } from "@/lib/mastery-filter.mjs";
 import { matchesCatalogKeyword } from "@/lib/catalog-search.mjs";
 import { normalizeStarRecordAliases } from "@/lib/progress-records.mjs";
@@ -707,26 +707,14 @@ export default function Home() {
 
   const seasonOptions = useMemo(() => getSeasonOptions(seasonDates, rows.filter(row => ["魚", "蟲", "鳥", "貝"].includes(row._type)).map(row => row._season), seasonFilter), [seasonDates, rows, seasonFilter]);
 
-  const seasonGroups = useMemo(() => {
-    const groupedRows = filteredRows.filter((row) => !["烹飪", "園藝"].includes(row._type)).reduce((groups, row) => {
-      const season = row._season || "其他季節";
-      if (!groups[season]) groups[season] = [];
-      groups[season].push(row);
-      return groups;
-    }, {});
-
-    const orderedSeasons = sortSeasonNames(Object.keys(groupedRows), seasonDates);
-
-    return orderedSeasons
-      .filter((season) => groupedRows[season]?.length)
-      .map((season) => ({ season, rows: groupedRows[season] }));
-  }, [filteredRows, seasonDates]);
-
-  const cookingRows = useMemo(() => filteredRows.filter((row) => row._type === "烹飪"), [filteredRows]);
-  const cookingHasMastery = useMemo(() => rows.some((row) => row._type === "烹飪" && isMasteryEligible(row)), [rows]);
-  const gardeningRows = useMemo(() => filteredRows.filter((row) => row._type === "園藝"), [filteredRows]);
-  const gardeningGroups = useMemo(() => ["作物", "花卉"].map(category => ({ category, rows: gardeningRows.filter(row => row._gardenCategory === category) })), [gardeningRows]);
-  const gardeningHasMastery = useMemo(() => rows.some((row) => row._type === "園藝" && isMasteryEligible(row)), [rows]);
+  const seasonGroups = useMemo(() => groupCatalogBySeason(filteredRows, seasonDates), [filteredRows, seasonDates]);
+  const hobbyMasterySeasons = useMemo(() => {
+    const eligible = new Set();
+    for (const row of rows) {
+      if (row._type === tab && isMasteryEligible(row)) eligible.add(row._season);
+    }
+    return eligible;
+  }, [rows, tab]);
 
   return (
     <main className="ht-page"
@@ -926,6 +914,11 @@ export default function Home() {
             {!viewLoading && !dataError && seasonGroups.map(({ season, rows: seasonRows }) => {
               const isPermanent = season === "常駐";
               const Group = isPermanent ? "div" : "details";
+              const hobbyTab = tab === "烹飪" || tab === "園藝";
+              const hobbyGroups = tab === "園藝"
+                ? ["作物", "花卉"].map(category => ({ category, rows: seasonRows.filter(row => row._gardenCategory === category) })).filter(group => group.rows.length)
+                : [{ category: "烹飪", rows: seasonRows }];
+              const countLabel = hobbyTab ? <span style={{ fontSize: "13px", color: "#666", fontWeight: 400 }}>（{seasonRows.length} 筆）</span> : null;
 
               return (
                 <Group key={season} open={isPermanent ? undefined : activeSeasonNames.has(season)}>
@@ -937,7 +930,7 @@ export default function Home() {
                         color: "#111",
                       }}
                     >
-                      {season}圖鑑
+                      {season}圖鑑{countLabel}
                     </h2>
                   ) : (
                     <summary
@@ -949,10 +942,30 @@ export default function Home() {
                         cursor: "pointer",
                       }}
                     >
-                      <h2 style={{display:"inline",fontSize:"inherit",fontWeight:"inherit",margin:0}}>{season}圖鑑</h2>
+                      <h2 style={{display:"inline",fontSize:"inherit",fontWeight:"inherit",margin:0}}>{season}圖鑑{countLabel}</h2>
                     </summary>
                   )}
-                  <BioTable
+                  {hobbyTab ? hobbyGroups.map(group => (
+                    <div key={group.category}>
+                      {tab === "園藝" && <h3 style={{ margin: "14px 0 8px", fontSize: "16px", color: "#333" }}>{group.category} <span style={{ fontSize: "13px", color: "#666", fontWeight: 400 }}>（{group.rows.length} 筆）</span></h3>}
+                      <BioTable
+                        cookingOnly
+                        loading={loading}
+                        filteredRows={group.rows}
+                        noteLabel={group.category === "作物" ? "收成時間" : group.category === "花卉" ? "花色" : "食材"}
+                        levelSort={levelSort}
+                        setLevelSort={setLevelSort}
+                        placeFilter={placeFilter}
+                        setPlaceFilter={selectPlace}
+                        starRecords={starRecords}
+                        setStarRecord={setStarRecord}
+                        showMastery={hobbyMasterySeasons.has(season)}
+                        masteryRecords={masteryRecords}
+                        masteryRecordsReady={masteryRecordsReady}
+                        setMasteryRecord={setMasteryRecord}
+                      />
+                    </div>
+                  )) : <BioTable
                     loading={loading}
                     filteredRows={seasonRows}
                     levelSort={levelSort}
@@ -967,32 +980,10 @@ export default function Home() {
                     setMasteryRecord={setMasteryRecord}
                     hideFullStars={hideFullStars}
                     setHideFullStars={setHideFullStars}
-                  />
+                  />}
                 </Group>
               );
             })}
-
-            {!viewLoading && !dataError && ["烹飪", "園藝"].includes(tab) && filteredRows.length > 0 && (tab === "園藝" ? gardeningGroups : [{ category: "烹飪", rows: cookingRows }]).filter(group => group.rows.length > 0).map(group => (
-              <div key={group.category}>
-                <h2 style={{ margin: "20px 0 10px", fontSize: "20px", color: "#111" }}>{group.category}圖鑑 <span style={{ fontSize: "13px", color: "#666", fontWeight: 400 }}>（{group.rows.length} 筆）</span></h2>
-                <BioTable
-                  cookingOnly
-                  loading={loading}
-                  filteredRows={group.rows}
-                  noteLabel={group.category === "作物" ? "收成時間" : group.category === "花卉" ? "花色" : "食材"}
-                  levelSort={levelSort}
-                  setLevelSort={setLevelSort}
-                  placeFilter={placeFilter}
-                  setPlaceFilter={selectPlace}
-                  starRecords={starRecords}
-                  setStarRecord={setStarRecord}
-                  showMastery={tab === "園藝" ? gardeningHasMastery : cookingHasMastery}
-                  masteryRecords={masteryRecords}
-                  masteryRecordsReady={masteryRecordsReady}
-                  setMasteryRecord={setMasteryRecord}
-                />
-              </div>
-            ))}
 
             </ControlPanel>
           </>

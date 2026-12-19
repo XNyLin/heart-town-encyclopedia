@@ -321,7 +321,7 @@ export default function BioTable({
                 <th scope="col" style={{ ...mobileThStyle, width: "108px" }}>時段</th>
                 <th scope="col" style={{ ...mobileThStyle, width: "106px" }}>地點</th>
               </>}
-              <th scope="col" style={{ ...mobileThStyle, width: "152px", textAlign: "left" }}>星數</th>
+              <th scope="col" style={{ ...mobileThStyle, width: "144px", boxSizing: "border-box", textAlign: "left" }}>星數</th>
               {showMastery && (
                 <th scope="col" style={{ ...mobileThStyle, width: "54px", textAlign: "center" }}>精通</th>
               )}

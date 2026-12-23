@@ -1,13 +1,13 @@
 "use client";
 
-export default function InfoPill({ label, value, children }) {
+export default function InfoPill({ label, value, children, compact = false }) {
   return (
     <div
       style={{
         display: "inline-flex",
         alignItems: "center",
-        gap: "6px",
-        padding: "8px 12px",
+        gap: compact ? "4px" : "6px",
+        padding: compact ? "8px 8px" : "8px 12px",
         borderRadius: "999px",
         background: "#f3f4f6",
         border: "1px solid #e5e7eb",
@@ -17,7 +17,7 @@ export default function InfoPill({ label, value, children }) {
       }}
     >
       <span style={{ fontWeight: 700 }}>{label}</span>
-      <span>{value}</span>
+      {(!compact || value) && <span>{value}</span>}
       {children}
     </div>
   );

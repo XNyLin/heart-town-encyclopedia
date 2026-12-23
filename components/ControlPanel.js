@@ -241,7 +241,7 @@ export default function ControlPanel({
     <div style={{ display: "grid", gap: "12px", minWidth: 0 }}>
           {!nonGeographic && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
-            <InfoPill label="時段" value={autoPeriod ? effectivePeriodName : ""}>
+            <InfoPill compact label="時段" value={autoPeriod ? effectivePeriodName : ""}>
               {!autoPeriod && (
                 <select aria-label="時段"
                   value={manualPeriod}
@@ -265,7 +265,7 @@ export default function ControlPanel({
                   <option value="4">晚上</option>
                 </select>
               )}
-              <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", marginLeft: "8px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
+              <div style={{ display: "inline-flex", alignItems: "center", gap: "4px", marginLeft: "2px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
                 <ToggleSwitch label="自動時段" checked={autoPeriod} onChange={setAutoPeriod} />
                 自動
               </div>
@@ -288,17 +288,6 @@ export default function ControlPanel({
           </div>
           )}
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "16px", alignItems: "center" }}>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
-              <ToggleSwitch label="隱藏滿星" checked={hideFullStars} onChange={setHideFullStars} />
-              隱藏滿星
-            </div>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
-              <ToggleSwitch label="隱藏精通" checked={hideMastered} onChange={setHideMastered} />
-              隱藏精通
-            </div>
-          </div>
-
           {!nonGeographic && <div style={filterGridStyle}>
             {!nonGeographic && (
             <div style={filterItemStyle}>
@@ -319,6 +308,17 @@ export default function ControlPanel({
               </select>
             </div>
           </div>}
+
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "16px", alignItems: "center" }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
+              <ToggleSwitch label="隱藏滿星" checked={hideFullStars} onChange={setHideFullStars} />
+              隱藏滿星
+            </div>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
+              <ToggleSwitch label="隱藏精通" checked={hideMastered} onChange={setHideMastered} />
+              隱藏精通
+            </div>
+          </div>
 
           <div style={{ minWidth: 0 }}>
             {cookingOnly ? (

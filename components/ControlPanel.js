@@ -370,7 +370,7 @@ export default function ControlPanel({
               {gardeningOnly && <div>🪏 園藝 {gardeningCount} 筆</div>}
               <div>{categoryLabel}：<strong>{filteredCount} / {categoryCount} 筆</strong></div>
               {tab === "全部" && <div>🍽️ 烹飪 {cookingCount} 筆｜🪏 園藝 {gardeningCount} 筆</div>}
-              <div style={{ fontSize: "12px", color: "#666" }}>篩選／總筆數（含限定）</div>
+              <div style={{ fontSize: "12px", color: "#666" }}>篩選／總筆數（包含慶典／潮流季）</div>
             </div>
           </div>
       )}

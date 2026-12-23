@@ -315,11 +315,11 @@ export default function ControlPanel({
           </div>}
 
           <div className="ht-hide-filter-row" style={filterGridStyle}>
-            <div style={{ ...filterItemStyle, justifyContent: "space-between", gap: "6px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
+            <div style={{ ...filterItemStyle, justifyContent: "flex-start", gap: "6px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
               <span>隱藏滿星</span>
               <ToggleSwitch label="隱藏滿星" checked={hideFullStars} onChange={setHideFullStars} />
             </div>
-            <div style={{ ...filterItemStyle, justifyContent: "space-between", gap: "6px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
+            <div style={{ ...filterItemStyle, justifyContent: "flex-start", gap: "6px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
               <span>隱藏精通</span>
               <ToggleSwitch label="隱藏精通" checked={hideMastered} onChange={setHideMastered} />
             </div>

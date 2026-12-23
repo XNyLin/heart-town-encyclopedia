@@ -315,14 +315,14 @@ export default function ControlPanel({
             </div>
           </div>}
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "16px", alignItems: "center" }}>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
+          <div className="ht-hide-filter-row" style={filterGridStyle}>
+            <div style={{ ...filterItemStyle, justifyContent: "space-between", gap: "6px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
+              <span>隱藏滿星</span>
               <ToggleSwitch label="隱藏滿星" checked={hideFullStars} onChange={setHideFullStars} />
-              隱藏滿星
             </div>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
+            <div style={{ ...filterItemStyle, justifyContent: "space-between", gap: "6px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
+              <span>隱藏精通</span>
               <ToggleSwitch label="隱藏精通" checked={hideMastered} onChange={setHideMastered} />
-              隱藏精通
             </div>
           </div>
 

@@ -27,7 +27,6 @@ export default function ControlPanel({
   dataError = false,
   activeFilters = [],
   resetFilters,
-  effectivePeriodName,
   autoPeriod,
   setAutoPeriod,
   manualPeriod,
@@ -256,24 +255,24 @@ export default function ControlPanel({
           {!nonGeographic && (
           <div style={{ display: "grid", gap: "8px", minWidth: 0 }}>
             <div className="ht-time-weather-row" style={filterGridStyle}>
-              <div style={{ ...filterItemStyle, gap: "2px" }}>
+              <div style={filterItemStyle}>
                 <span style={filterLabelStyle}>時段</span>
-                {autoPeriod ? (
-                  <span style={{ fontSize: "14px", fontWeight: 600, color: "#333", whiteSpace: "nowrap", flex: "1 1 0", minWidth: 0 }}>{effectivePeriodName}</span>
-                ) : (
-                  <select aria-label="時段" value={manualPeriod} onChange={(e) => setManualPeriod(e.target.value)}
-                    style={{ ...gridSelectStyle, padding: "0 2px" }}>
-                    <option value="全部">全部</option>
-                    <option value="1">清晨</option>
-                    <option value="2">上午</option>
-                    <option value="3">下午</option>
-                    <option value="4">晚上</option>
-                  </select>
-                )}
-                <div className="ht-period-auto" title="自動時段" style={{ display: "inline-flex", alignItems: "center", whiteSpace: "nowrap", fontSize: "12px", color: "#444", flexShrink: 0 }}>
-                  <ToggleSwitch label="自動時段" checked={autoPeriod} onChange={setAutoPeriod} />
-                  <span className="ht-period-auto-label">自動</span>
-                </div>
+                <select aria-label="時段" value={autoPeriod ? "auto" : manualPeriod} onChange={(e) => {
+                  const value = e.target.value;
+                  if (value === "auto") {
+                    setAutoPeriod(true);
+                  } else {
+                    setManualPeriod(value);
+                    setAutoPeriod(false);
+                  }
+                }} style={gridSelectStyle}>
+                  <option value="auto">自動</option>
+                  <option value="全部">全部</option>
+                  <option value="1">清晨</option>
+                  <option value="2">上午</option>
+                  <option value="3">下午</option>
+                  <option value="4">晚上</option>
+                </select>
               </div>
               <div style={filterItemStyle}>
                 <span style={filterLabelStyle}>天氣</span>
@@ -439,12 +438,6 @@ export default function ControlPanel({
         .ht-control-results { grid-area: results; min-width: 0; }
         .ht-mobile-toolbar, .ht-mobile-done { display: none; }
         .ht-desktop-search { display: block; }
-        .ht-filter-controls { container-type: inline-size; }
-        .ht-period-auto { gap: 2px; }
-        @container (max-width: 325px) {
-          .ht-period-auto { flex-direction: column; gap: 0; }
-          .ht-period-auto-label { line-height: 12px; margin-top: -5px; pointer-events: none; }
-        }
         .ht-filter-body { display: none; }
         .ht-filter-body.ht-open { display: block; margin-top: 12px; }
         @media (max-width: 768px) {

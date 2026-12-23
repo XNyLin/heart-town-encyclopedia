@@ -164,6 +164,7 @@ export default function ControlPanel({
     width: "auto",
   };
   const compactSelectStyle = { ...selectStyle, height: "36px" };
+  const gridSelectStyle = { ...compactSelectStyle, width: "100%", minWidth: 0, flex: "1 1 0", padding: "0 6px" };
   const levelSelectStyle = {
     ...compactSelectStyle,
     width: "72px",
@@ -251,17 +252,17 @@ export default function ControlPanel({
   const filterChips = activeFilters.map(({key,label,clear}) => <button key={key} type="button" onClick={clear} aria-label={"清除"+label} style={{border:0,fontSize:12,background:"#f1f1f1",color:"#444",borderRadius:6,padding:"4px 7px",maxWidth:"100%",overflowWrap:"anywhere",whiteSpace:"normal",cursor:"pointer",textAlign:"left"}}>{label} ×</button>);
 
   const filterControls = (
-    <div style={{ display: "grid", gap: "12px", minWidth: 0 }}>
+    <div className="ht-filter-controls" style={{ display: "grid", gap: "12px", minWidth: 0 }}>
           {!nonGeographic && (
           <div style={{ display: "grid", gap: "8px", minWidth: 0 }}>
-            <div className="ht-time-weather-row" style={{ display: "flex", flexWrap: "nowrap", alignItems: "center", gap: "8px", minWidth: 0 }}>
-              <div style={{ ...filterItemStyle, gap: "4px", flex: "0 0 auto" }}>
+            <div className="ht-time-weather-row" style={filterGridStyle}>
+              <div style={{ ...filterItemStyle, gap: "2px" }}>
                 <span style={filterLabelStyle}>時段</span>
                 {autoPeriod ? (
-                  <span style={{ fontSize: "14px", fontWeight: 600, color: "#333", whiteSpace: "nowrap" }}>{effectivePeriodName}</span>
+                  <span style={{ fontSize: "14px", fontWeight: 600, color: "#333", whiteSpace: "nowrap", flex: "1 1 0", minWidth: 0 }}>{effectivePeriodName}</span>
                 ) : (
                   <select aria-label="時段" value={manualPeriod} onChange={(e) => setManualPeriod(e.target.value)}
-                    style={{ ...compactSelectStyle, width: "60px", minWidth: "60px", padding: "0 4px", flexShrink: 0 }}>
+                    style={{ ...gridSelectStyle, padding: "0 2px" }}>
                     <option value="全部">全部</option>
                     <option value="1">清晨</option>
                     <option value="2">上午</option>
@@ -269,14 +270,14 @@ export default function ControlPanel({
                     <option value="4">晚上</option>
                   </select>
                 )}
-                <div style={{ display: "inline-flex", alignItems: "center", gap: "2px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
+                <div title="自動時段" style={{ display: "inline-flex", alignItems: "center", gap: "2px", whiteSpace: "nowrap", fontSize: "12px", color: "#444", flexShrink: 0 }}>
                   <ToggleSwitch label="自動時段" checked={autoPeriod} onChange={setAutoPeriod} />
-                  自動
+                  <span className="ht-period-auto-label">自動</span>
                 </div>
               </div>
-              <div style={{ ...filterItemStyle, flex: "1 1 0", gap: "4px" }}>
+              <div style={filterItemStyle}>
                 <span style={filterLabelStyle}>天氣</span>
-                <select aria-label="天氣" value={weatherFilter} onChange={(e) => setWeatherFilter(e.target.value)} style={{ ...compactSelectStyle, width: "100%", minWidth: 0, flex: "1 1 0", padding: "0 6px" }}>
+                <select aria-label="天氣" value={weatherFilter} onChange={(e) => setWeatherFilter(e.target.value)} style={gridSelectStyle}>
                   <option value="全部">全部</option>
                   <option value="晴天">晴天 ☀️</option>
                   <option value="雨/雪">雨/雪 ☔️⛄️</option>
@@ -297,7 +298,7 @@ export default function ControlPanel({
             {!nonGeographic && (
             <div style={filterItemStyle}>
               <span style={filterLabelStyle}>地區</span>
-              <select aria-label="地區" value={areaFilter} onChange={(e) => setAreaFilter(e.target.value)} style={compactSelectStyle}>
+              <select aria-label="地區" value={areaFilter} onChange={(e) => setAreaFilter(e.target.value)} style={gridSelectStyle}>
                 {["全部", "中心城區", "北部", "東部", "西部", "南部", "鯨落峽谷"].map((item) => (
                   <option key={item} value={item}>{item}</option>
                 ))}
@@ -307,7 +308,7 @@ export default function ControlPanel({
 
             <div style={filterItemStyle}>
               <span style={filterLabelStyle}>季節</span>
-              <select aria-label="季節" value={seasonFilter} onChange={(e) => setSeasonFilter(e.target.value)} style={compactSelectStyle}>
+              <select aria-label="季節" value={seasonFilter} onChange={(e) => setSeasonFilter(e.target.value)} style={gridSelectStyle}>
                 <option value="全部">全部</option>
                 {seasonOptions.map(season => <option key={season} value={season}>{season}</option>)}
               </select>
@@ -438,6 +439,8 @@ export default function ControlPanel({
         .ht-control-results { grid-area: results; min-width: 0; }
         .ht-mobile-toolbar, .ht-mobile-done { display: none; }
         .ht-desktop-search { display: block; }
+        .ht-filter-controls { container-type: inline-size; }
+        @container (max-width: 320px) { .ht-period-auto-label { display: none; } }
         .ht-filter-body { display: none; }
         .ht-filter-body.ht-open { display: block; margin-top: 12px; }
         @media (max-width: 768px) {

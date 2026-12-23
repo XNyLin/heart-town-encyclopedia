@@ -253,50 +253,42 @@ export default function ControlPanel({
   const filterControls = (
     <div style={{ display: "grid", gap: "12px", minWidth: 0 }}>
           {!nonGeographic && (
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
-            <InfoPill compact label="時段" value={autoPeriod ? effectivePeriodName : ""}>
-              {!autoPeriod && (
-                <select aria-label="時段"
-                  value={manualPeriod}
-                  onChange={(e) => setManualPeriod(e.target.value)}
-                  style={{
-                    border: "none",
-                    background: "transparent",
-                    fontSize: "14px",
-                    fontWeight: 600,
-                    color: "#333",
-                    outline: "none",
-                    padding: 0,
-                    marginLeft: "2px",
-                    cursor: "pointer",
-                  }}
-                >
-                  <option value="全部">全部</option>
-                  <option value="1">清晨</option>
-                  <option value="2">上午</option>
-                  <option value="3">下午</option>
-                  <option value="4">晚上</option>
-                </select>
-              )}
-              <div style={{ display: "inline-flex", alignItems: "center", gap: "4px", marginLeft: "2px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
-                <ToggleSwitch label="自動時段" checked={autoPeriod} onChange={setAutoPeriod} />
-                自動
+          <div style={{ display: "grid", gap: "8px", minWidth: 0 }}>
+            <div className="ht-time-weather-row" style={{ display: "flex", flexWrap: "nowrap", alignItems: "center", gap: "8px", minWidth: 0 }}>
+              <div style={{ ...filterItemStyle, gap: "4px", flex: "0 0 auto" }}>
+                <span style={filterLabelStyle}>時段</span>
+                {autoPeriod ? (
+                  <span style={{ fontSize: "14px", fontWeight: 600, color: "#333", whiteSpace: "nowrap" }}>{effectivePeriodName}</span>
+                ) : (
+                  <select aria-label="時段" value={manualPeriod} onChange={(e) => setManualPeriod(e.target.value)}
+                    style={{ ...compactSelectStyle, width: "60px", minWidth: "60px", padding: "0 4px", flexShrink: 0 }}>
+                    <option value="全部">全部</option>
+                    <option value="1">清晨</option>
+                    <option value="2">上午</option>
+                    <option value="3">下午</option>
+                    <option value="4">晚上</option>
+                  </select>
+                )}
+                <div style={{ display: "inline-flex", alignItems: "center", gap: "2px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
+                  <ToggleSwitch label="自動時段" checked={autoPeriod} onChange={setAutoPeriod} />
+                  自動
+                </div>
               </div>
-            </InfoPill>
-            <div style={filterItemStyle}>
-              <span style={filterLabelStyle}>天氣</span>
-              <select aria-label="天氣" value={weatherFilter} onChange={(e) => setWeatherFilter(e.target.value)} style={{ ...compactSelectStyle, width: "auto", minWidth: 0 }}>
-                <option value="全部">全部</option>
-                <option value="晴天">晴天 ☀️</option>
-                <option value="雨/雪">雨/雪 ☔️⛄️</option>
-                <option value="彩虹">彩虹 🌈</option>
-              </select>
+              <div style={{ ...filterItemStyle, flex: "1 1 0", gap: "4px" }}>
+                <span style={filterLabelStyle}>天氣</span>
+                <select aria-label="天氣" value={weatherFilter} onChange={(e) => setWeatherFilter(e.target.value)} style={{ ...compactSelectStyle, width: "100%", minWidth: 0, flex: "1 1 0", padding: "0 6px" }}>
+                  <option value="全部">全部</option>
+                  <option value="晴天">晴天 ☀️</option>
+                  <option value="雨/雪">雨/雪 ☔️⛄️</option>
+                  <option value="彩虹">彩虹 🌈</option>
+                </select>
+              </div>
             </div>
             {placeFilter && (
-              <>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px" }}>
                 <InfoPill label="📍地點" value={placeFilter} />
                 <button onClick={() => setPlaceFilter("")} style={miniChipStyle}>全部位置</button>
-              </>
+              </div>
             )}
           </div>
           )}

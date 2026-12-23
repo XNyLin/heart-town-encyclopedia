@@ -376,18 +376,13 @@ export default function ControlPanel({
       )}
           <div style={rightColumnCardStyle}>
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "6px", marginBottom: "6px" }}>
-              <h2 style={{ fontSize: "13px", fontWeight: 700, color: "#111", margin: 0 }}>{cookingOnly ? "常駐烹飪進度" : gardeningOnly ? "常駐園藝進度" : "常駐圖鑑進度"}</h2>
+              <h2 style={{ fontSize: "13px", fontWeight: 700, color: "#111", margin: 0 }}>常駐圖鑑進度</h2>
             </div>
             {dataError || loading ? (
               <p role="status" style={{ margin: "8px 0 0", fontSize: "13px", color: "#666" }}>{dataError ? "圖鑑進度暫時無法顯示" : "載入中…"}</p>
             ) : (
               <>
             <div style={{ display: "grid", gap: "4px", fontSize: "13px", color: "#555", lineHeight: 1.5 }}>
-              {cookingOnly ? (
-                <div>🍽️（{permanentCounts.烹飪?.count ?? 0}種） {cookingOwnedStars} / {cookingTotalStars} 星｜<strong style={{ color: getProgressColor(cookingProgress) }}>完成度 {cookingProgress}%</strong></div>
-              ) : gardeningOnly ? (
-                <div>🪏（{permanentCounts.園藝?.count ?? 0}種） {gardeningOwnedStars} / {gardeningTotalStars} 星｜<strong style={{ color: getProgressColor(gardeningProgress) }}>完成度 {gardeningProgress}%</strong></div>
-              ) : <>
               <div>⭐️ 常駐總星數 {ownedStars} / {totalStars} 星｜<strong style={{ color: getProgressColor(collectionProgress) }}>完成度 {collectionProgress}%</strong></div>
               <div style={{ display: "grid", gap: "3px" }}>
                 <div>🐟（{permanentCounts.魚?.count ?? 0}種） {safeFishOwnedStars} / {fishTotalStars} 星｜<span style={{ ...progressPercentStyle, color: getProgressColor(fishProgress) }}>完成度 {fishProgress}%</span></div>
@@ -397,7 +392,6 @@ export default function ControlPanel({
                 <div>🍽️（{permanentCounts.烹飪?.count ?? 0}種） {cookingOwnedStars} / {cookingTotalStars} 星｜<span style={{ ...progressPercentStyle, color: getProgressColor(cookingProgress) }}>完成度 {cookingProgress}%</span></div>
                 <div>🪏（{permanentCounts.園藝?.count ?? 0}種） {gardeningOwnedStars} / {gardeningTotalStars} 星｜<span style={{ ...progressPercentStyle, color: getProgressColor(gardeningProgress) }}>完成度 {gardeningProgress}%</span></div>
               </div>
-              </>}
             </div>
             <p style={{ fontSize: "12px", color: "#666", margin: "8px 0 0" }}>僅常駐｜已收集／總星數，不受篩選影響。</p>
               </>

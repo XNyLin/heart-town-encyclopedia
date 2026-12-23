@@ -1,24 +1,24 @@
-import { SITE_ORIGIN } from "@/lib/site-url";
+import { SITE_ORIGIN, SITE_TITLE, SITE_SHARE_DESCRIPTION } from "@/lib/site-url";
 
 export const metadata = {
-  title: "心動小鎮圖鑑｜生物、烹飪、園藝",
+  title: SITE_TITLE,
   description: "心動小鎮 Heartopia 圖鑑：魚、蟲、鳥、貝、烹飪、園藝查詢。依時段、天氣、地區與等級篩選，記錄星級、精通。",
   alternates: { canonical: SITE_ORIGIN + "/" },
   robots: { index: true, follow: true },
   metadataBase: new URL(SITE_ORIGIN),
   openGraph: {
-    title: "心動小鎮｜生物圖鑑",
-    description: "查圖鑑、記進度",
+    title: SITE_TITLE,
+    description: SITE_SHARE_DESCRIPTION,
     type: "website",
     url: SITE_ORIGIN + "/",
-    siteName: "心動小鎮｜生物圖鑑",
+    siteName: SITE_TITLE,
     locale: "zh_TW",
     images: [{ url: SITE_ORIGIN + "/share-preview", width: 1200, height: 630, alt: "Heartopia Encyclopedia" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "心動小鎮｜生物圖鑑",
-    description: "查圖鑑、記進度",
+    title: SITE_TITLE,
+    description: SITE_SHARE_DESCRIPTION,
     images: [SITE_ORIGIN + "/share-preview"],
   },
   icons: { icon: { url: "/xny-heartopia.ico", type: "image/x-icon", sizes: "any" } },

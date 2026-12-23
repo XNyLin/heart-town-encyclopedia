@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { getPublicShareUrl } from "@/lib/share-filters";
 
-const title = "心動小鎮｜生物圖鑑";
-const description = "查圖鑑、記進度";
+import { SITE_TITLE, SITE_SHARE_DESCRIPTION } from "@/lib/site-url";
 
 export default function ShareButton() {
   const [status, setStatus] = useState("");
@@ -18,7 +17,7 @@ export default function ShareButton() {
     setManualUrl("");
     // Share only validated public filters, excluding personal records and unrelated parameters.
     const url = getPublicShareUrl(window.location.href);
-    const data = { title, text: description, url };
+    const data = { title: SITE_TITLE, text: SITE_SHARE_DESCRIPTION, url };
 
     try {
       if (typeof navigator.share === "function") {

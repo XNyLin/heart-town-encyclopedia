@@ -35,7 +35,8 @@ import seasonSnapshot from "@/public/season-snapshot.json";
 import { validateSeasonRows, groupCatalogBySeason, getSeasonOptions, getActiveSeasonNames } from "@/lib/season-order.mjs";
 import { matchesMasteryFilter } from "@/lib/mastery-filter.mjs";
 import { matchesCatalogKeyword } from "@/lib/catalog-search.mjs";
-import { normalizeStarRecordAliases } from "@/lib/progress-records.mjs";
+import { normalizeStarRecordAliases, normalizeMasteryRecordAliases, normalizeRecipeName } from "@/lib/progress-records.mjs";
+import { SITE_TITLE } from "@/lib/site-url";
 import { validateCatalogPayload, normalizeCatalogType, isPendingCatalogLocation } from "@/lib/catalog-validation.mjs";
 
 const CATALOG_CACHE_KEY = "heartTownCatalogCacheV2";
@@ -110,9 +111,9 @@ function parseCatalogRows(csvText) {
       return name !== "" && name !== "???" && !isPendingCatalogLocation(getField(row, ["類型"]), getField(row, ["季節"]), getField(row, ["地點"]));
     })
     .map((row) => {
-      const name = getField(row, ["名稱"]);
       const rawType = String(getField(row, ["類型"])).trim();
       const type = normalizeCatalogType(rawType);
+      const name = normalizeRecipeName(getField(row, ["名稱"]), type);
       const level = Number(getField(row, ["Level", "等級"])) || 0;
       const weather = getField(row, ["天氣"]);
       const period = getField(row, ["時段", "時間"]);
@@ -123,6 +124,7 @@ function parseCatalogRows(csvText) {
 
       return {
         ...row,
+        名稱: name,
         類型: type,
         _gardenCategory: type === "園藝" ? rawType : "",
         _name: name,
@@ -223,7 +225,7 @@ export default function Home() {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-          setMasteryRecords(parsed);
+          setMasteryRecords(normalizeMasteryRecordAliases(parsed));
         }
       }
     } catch (error) {
@@ -473,6 +475,7 @@ export default function Home() {
 
   const cookingCount = useMemo(() => rows.filter((row) => row._type === "烹飪").length, [rows]);
   const gardeningCount = useMemo(() => rows.filter((row) => row._type === "園藝").length, [rows]);
+  const currentCategoryCount = ({ 魚: fishCount, 蟲: bugCount, 鳥: birdCount, 貝: shellCount, 烹飪: cookingCount, 園藝: gardeningCount })[tab] ?? fishCount + bugCount + birdCount + shellCount;
 
   const permanentProgress = useMemo(() => {
     const totals = {
@@ -766,7 +769,7 @@ export default function Home() {
               letterSpacing: "-0.02em",
             }}
           >
-            心動小鎮｜{tab === "烹飪" ? "烹飪圖鑑" : tab === "園藝" ? "園藝圖鑑" : "生物圖鑑"}
+            {SITE_TITLE}
             <span
               style={{
                 marginLeft: "10px",
@@ -789,7 +792,7 @@ export default function Home() {
               lineHeight: 1.6,
             }}
           >
-            Heartopia 圖鑑查詢｜星級與精通紀錄。
+            魚、蟲、鳥、貝、烹飪、園藝圖鑑查詢｜星級與精通紀錄。
           </p>
 
         </header>
@@ -917,12 +920,10 @@ export default function Home() {
               setHideMastered={setHideMastered}
             >
 
-            {geographicTab && (
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", margin: "12px 0", fontSize: "13px", color: "#555" }}>
-                <span>{effectivePeriod === "全部" ? "全部時段" : effectivePeriodName + "可遇見" + (autoPeriod ? "（自動）" : "")} · {viewLoading ? "載入中" : dataError ? "資料讀取失敗" : filteredRows.length + " 筆"}</span>
-                {effectivePeriod !== "全部" && <button type="button" onClick={showAllPeriods} style={{ ...chipStyle, fontSize: "12px" }}>全部時段</button>}
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", margin: "12px 0", fontSize: "13px", color: "#555" }}>
+                <span aria-live="polite">{viewLoading ? "載入中" : dataError ? "資料讀取失敗" : `顯示 ${filteredRows.length}／${currentCategoryCount} 筆`}{geographicTab && ` · ${effectivePeriod === "全部" ? "全部時段" : effectivePeriodName + "可遇見" + (autoPeriod ? "（自動）" : "")}`}</span>
+                {geographicTab && effectivePeriod !== "全部" && <button type="button" onClick={showAllPeriods} style={{ ...chipStyle, fontSize: "12px" }}>全部時段</button>}
               </div>
-            )}
             {viewLoading ? (
               <section role="status" aria-busy="true" style={{ display: "grid", gap: "10px", marginTop: "12px" }}>
                 <span style={{ color: "#666", fontSize: "13px" }}>{slowLoading ? "載入較慢…" : "載入中…"}</span>

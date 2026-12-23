@@ -131,7 +131,7 @@ assert.equal(matchesCatalogKeyword({_type:"園藝",_gardenCategory:"作物",_nam
 assert.equal(matchesCatalogKeyword({_type:"烹飪",_name:"粉色蛋糕",_note:"牛奶"},"粉色"),true);
 console.log('Flower color aliases: 5 checks passed.');
 
-import { normalizeStarRecordAliases } from "../lib/progress-records.mjs";
+import { normalizeStarRecordAliases, normalizeMasteryRecordAliases, normalizeRecipeName } from "../lib/progress-records.mjs";
 import { BACKUP_KEY, makeBackup, validateBackup, mergeBackup, storeImportedBackup } from "../lib/progress-backup.js";
 assert.deepEqual(normalizeStarRecordAliases({"枕贏豆沙粽":3}),{"枕形豆沙粽":3});
 assert.deepEqual(normalizeStarRecordAliases({"枕贏豆沙粽":"4","枕形豆沙粽":2,"其他":5}),{"枕形豆沙粽":4,"其他":5});
@@ -162,3 +162,21 @@ const completeSnapshotRows=Papa.parse(snapshot.csv,{skipEmptyLines:true}).data;
 assert.equal(completeSnapshotRows.filter(row=>["烹飪","作物","花卉"].includes(row[0])&&!String(row[8]??"").trim()).length,0);
 assert.equal(completeSnapshotRows.filter(row=>row[0]==="花卉"&&new Set(row[8].split("/").map(v=>v.trim())).size!==row[8].split("/").length).length,0);
 console.log("Backup compatibility and data audit: 16 checks passed.");
+
+
+// Recipe corrections are display-only until the source is updated; old data/backup keys remain compatible.
+const correctedTea = normalizeRecipeName("頻果紅茶熱飲", "烹飪");
+assert.equal(correctedTea, "蘋果紅茶熱飲");
+assert.equal(normalizeRecipeName("頻果派", "烹飪"), "蘋果派");
+assert.equal(normalizeRecipeName("頻果派", "魚"), "頻果派");
+assert.equal(matchesCatalogKeyword({_type:"烹飪",_name:correctedTea},"蘋果"),true);
+assert.equal(matchesCatalogKeyword({_type:"烹飪",_name:correctedTea},"頻果"),false);
+const oldMasteryKey = JSON.stringify(["常駐","烹飪","頻果派"]);
+const newMasteryKey = JSON.stringify(["常駐","烹飪","蘋果派"]);
+const oldRecipesBackup = validateBackup(makeBackup({"頻果紅茶熱飲":"4","蘋果紅茶熱飲":2,"頻果派":5,"蘋果派":3},{[oldMasteryKey]:true}));
+assert.deepEqual(oldRecipesBackup.starRecords,{"蘋果紅茶熱飲":4,"蘋果派":5});
+assert.deepEqual(oldRecipesBackup.masteryRecords,{[newMasteryKey]:true});
+assert.deepEqual(normalizeMasteryRecordAliases({[newMasteryKey]:true,[oldMasteryKey]:true}),{[newMasteryKey]:true});
+const newRecipesBackup = validateBackup(makeBackup({"蘋果紅茶熱飲":5,"蘋果派":2},{[newMasteryKey]:true}));
+assert.deepEqual(mergeBackup(oldRecipesBackup,newRecipesBackup).starRecords,{"蘋果紅茶熱飲":5,"蘋果派":5});
+console.log("Recipe spelling and legacy progress: 9 checks passed.");

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ToggleSwitch from "@/components/ui/ToggleSwitch";
 import InfoPill from "@/components/ui/InfoPill";
 import ProgressShare from "@/components/ProgressShare";
@@ -114,6 +114,19 @@ export default function ControlPanel({
   }
   const [showOlderLogs, setShowOlderLogs] = useState(false);
   const [progressPanel, setProgressPanel] = useState(null);
+  const backupDialogRef = useRef(null);
+  const filterBadgeCount = activeFilters.filter(({ key }) => key !== "keyword").length;
+
+  function openTopBackup() {
+    const dialog = backupDialogRef.current;
+    if (typeof dialog?.showModal === "function") {
+      setProgressPanel("backup-top");
+      if (!dialog.open) dialog.showModal();
+    } else {
+      setProgressPanel("backup");
+      document.getElementById("collection-progress")?.scrollIntoView({ block: "start" });
+    }
+  }
 
   useEffect(() => {
     function handleResize() {
@@ -386,6 +399,7 @@ export default function ControlPanel({
               </div>
             </div>
             <p style={{ fontSize: "12px", color: "#666", margin: "8px 0 0" }}>僅常駐｜已收集／總星數，不受篩選影響。</p>
+            <p style={{ fontSize: "12px", color: "#666", margin: "4px 0 0", lineHeight: 1.5 }}>進度僅存此瀏覽器；換機或清除網站資料前請備份。</p>
               </>
             )}
             <div style={{display:"flex",alignItems:"center",flexWrap:"wrap",gap:6,marginTop:8,borderTop:"1px solid #eee",paddingTop:7}}>
@@ -458,8 +472,11 @@ export default function ControlPanel({
         </div>
         <div className="ht-desktop-summary" style={{ display: "grid", gap: "6px", minWidth: 0 }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
-              <button type="button" aria-controls="catalog-filter-body" aria-expanded={filtersOpen} onClick={() => changeFiltersOpen(!filtersOpen)} style={{ ...miniChipStyle, minHeight: "36px", background: filtersOpen ? "#111" : "#fff", color: filtersOpen ? "#fff" : "#333" }}>篩選 {activeFilters.length ? "("+activeFilters.length+")" : ""} {filtersOpen ? "−" : "+"}</button>
-              <button type="button" onClick={resetFilters} style={{ ...miniChipStyle, fontSize: "12px" }}>重置篩選</button>
+              <button type="button" aria-controls="catalog-filter-body" aria-expanded={filtersOpen} onClick={() => changeFiltersOpen(!filtersOpen)} style={{ ...miniChipStyle, minHeight: "36px", background: filtersOpen ? "#111" : "#fff", color: filtersOpen ? "#fff" : "#333" }}>篩選 {filterBadgeCount ? "("+filterBadgeCount+")" : ""} {filtersOpen ? "−" : "+"}</button>
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", gap: "4px" }}>
+                <button type="button" disabled={!backupReady} onClick={openTopBackup} aria-haspopup="dialog" style={{ ...miniChipStyle, padding: "0 8px", fontSize: "12px" }}>備份／換機</button>
+                <button type="button" onClick={resetFilters} style={{ ...miniChipStyle, padding: "0 8px", fontSize: "12px" }}>重置篩選</button>
+              </div>
             </div>
             <div aria-live="polite" style={{ display: "flex", flexWrap: "wrap", gap: "5px" }}>
               {activeFilters.length ? filterChips : <span style={{ fontSize: "12px", color: "#666" }}>無額外篩選</span>}
@@ -471,12 +488,13 @@ export default function ControlPanel({
               <input aria-label="搜尋圖鑑" type="search" placeholder={cookingOnly ? "料理／食材" : gardeningOnly ? "花色／收成時間" : "名稱／地點"} value={keyword} onChange={e => setKeyword(e.target.value)} style={{ ...inputStyle, fontSize: "16px", height: "44px", paddingRight: keyword ? "48px" : "12px" }} />
               {keyword && <button type="button" aria-label="清除搜尋" onClick={() => setKeyword("")} style={{ position: "absolute", right: 0, top: 0, width: "44px", height: "44px", borderRadius: "10px", border: 0, background: "#fff", color: "#555", fontSize: "20px", cursor: "pointer" }}>×</button>}
             </div>
-            <button type="button" aria-controls="catalog-filter-body" aria-expanded={filtersOpen} onClick={() => changeFiltersOpen(!filtersOpen)} style={{ ...miniChipStyle, height: "44px", flexShrink: 0, background: filtersOpen ? "#111" : "#fff", color: filtersOpen ? "#fff" : "#333" }}>篩選 {activeFilters.length ? "("+activeFilters.length+")" : ""} {filtersOpen ? "−" : "+"}</button>
+            <button type="button" aria-controls="catalog-filter-body" aria-expanded={filtersOpen} onClick={() => changeFiltersOpen(!filtersOpen)} style={{ ...miniChipStyle, height: "44px", flexShrink: 0, background: filtersOpen ? "#111" : "#fff", color: filtersOpen ? "#fff" : "#333" }}>篩選 {filterBadgeCount ? "("+filterBadgeCount+")" : ""} {filtersOpen ? "−" : "+"}</button>
             <a href="#collection-progress" style={{ ...miniChipStyle, height: "44px", display: "inline-flex", alignItems: "center", flexShrink: 0, textDecoration: "none", boxSizing: "border-box", padding: "0 10px" }}>進度</a>
             <a href="#report-feature" style={{ ...miniChipStyle, height: "44px", display: "inline-flex", alignItems: "center", flexShrink: 0, textDecoration: "none", boxSizing: "border-box", padding: "0 8px" }}>回報</a>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "5px", fontSize: "12px", color: "#555" }}>
-            <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:4,flex:"1 1 0",minWidth:0}}><span aria-live="polite">{loading ? "載入中…" : dataError ? "讀取失敗" : filteredCount + " 筆"} · </span>{activeFilters.length ? filterChips : <span>無額外篩選</span>}</div>
+            <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:4,flex:"1 1 0",minWidth:0}}><span aria-live="polite">{loading ? "載入中…" : dataError ? "讀取失敗" : `${filteredCount}／${categoryCount} 筆`} · </span>{activeFilters.length ? filterChips : <span>無額外篩選</span>}</div>
+            <button type="button" disabled={!backupReady} onClick={openTopBackup} aria-haspopup="dialog" style={{ ...miniChipStyle, minHeight: "44px", fontSize: "12px", padding: "0 6px", flexShrink: 0 }}>備份／換機</button>
             {activeFilters.length > 0 && <button type="button" onClick={resetFilters} style={{ border: 0, background: "transparent", color: "#444", fontSize: "12px", padding: "6px 8px", flexShrink: 0, whiteSpace: "nowrap", cursor: "pointer" }}>重置</button>}
           </div>
 
@@ -486,6 +504,13 @@ export default function ControlPanel({
           <button className="ht-mobile-done" type="button" onClick={() => changeFiltersOpen(false)} style={{ ...miniChipStyle, width: "100%", marginTop: "10px" }}>完成</button>
         </div>
       </section>
+      <dialog ref={backupDialogRef} aria-labelledby="ht-backup-title" onClose={() => setProgressPanel(panel => panel === "backup-top" ? null : panel)} style={{ boxSizing: "border-box", width: "min(420px, calc(100% - 32px))", maxHeight: "calc(100dvh - 32px)", overflowY: "auto", margin: "auto", padding: "16px", border: "1px solid #ddd", borderRadius: "12px", background: "#fff", color: "#111" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+          <h2 id="ht-backup-title" style={{ fontSize: "16px", margin: 0 }}>備份／換機</h2>
+          <button type="button" onClick={() => backupDialogRef.current?.close()} style={{ ...miniChipStyle, minHeight: "36px" }}>關閉</button>
+        </div>
+        {progressPanel === "backup-top" && <ProgressBackup ready={backupReady} starRecords={backupStarRecords} masteryRecords={backupMasteryRecords} onImport={onImportBackup} />}
+      </dialog>
       <div className="ht-control-results" role="region" aria-label="圖鑑搜尋結果" id="catalog-results">{children}</div>
       <section className="ht-control-stats" aria-label="圖鑑筆數與進度" id="collection-progress" style={{ scrollMarginTop: "140px" }}>
         {statsAndProgress}

@@ -36,7 +36,7 @@ import { validateSeasonRows, groupCatalogBySeason, getSeasonOptions, getActiveSe
 import { matchesMasteryFilter } from "@/lib/mastery-filter.mjs";
 import { matchesCatalogKeyword } from "@/lib/catalog-search.mjs";
 import { normalizeStarRecordAliases, normalizeMasteryRecordAliases, normalizeRecipeName } from "@/lib/progress-records.mjs";
-import { SITE_TITLE } from "@/lib/site-url";
+import { SITE_TITLE, SITE_SUBTITLE } from "@/lib/site-url";
 import { validateCatalogPayload, normalizeCatalogType, isPendingCatalogLocation } from "@/lib/catalog-validation.mjs";
 
 const CATALOG_CACHE_KEY = "heartTownCatalogCacheV2";
@@ -792,7 +792,7 @@ export default function Home() {
               lineHeight: 1.6,
             }}
           >
-            魚、蟲、鳥、貝、烹飪、園藝圖鑑查詢｜星級與精通紀錄。
+            {SITE_SUBTITLE}
           </p>
 
         </header>

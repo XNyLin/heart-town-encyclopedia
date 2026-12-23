@@ -61,6 +61,7 @@ const PLACE_GROUPS = {
 };
 
 const FILTER_SETTINGS_STORAGE_KEY = "heartTownFilterSettings";
+const HOBBY_LEVELS_OPEN_STORAGE_KEY = "heartTownHobbyLevelsOpen";
 
 const DEFAULT_FILTER_SETTINGS = {
   weatherFilter: "全部",
@@ -246,6 +247,8 @@ export default function Home() {
       const preferences = readHidePreferences(window.localStorage);
       setHideFullStars(preferences.hideFullStars);
       setHideMastered(preferences.hideMastered);
+      const storedHobbyOpen = window.localStorage.getItem(HOBBY_LEVELS_OPEN_STORAGE_KEY);
+      if (storedHobbyOpen !== null) setShowAdvanced(storedHobbyOpen === "true");
       const shared = readPublicFilters(window.location.search);
       if (shared) {
         sharedSession.current = true;
@@ -264,7 +267,9 @@ export default function Home() {
         setShellLevel(shared.shellLevel);
         setCookingLevel(shared.cookingLevel);
         setGardeningLevel(shared.gardeningLevel);
-        setShowAdvanced([shared.fishLevel, shared.bugLevel, shared.birdLevel, shared.shellLevel].some((value, index) => value !== ["14", "14", "14", "10"][index]));
+        if (storedHobbyOpen === null) {
+          setShowAdvanced([shared.fishLevel, shared.bugLevel, shared.birdLevel, shared.shellLevel].some((value, index) => value !== ["14", "14", "14", "10"][index]));
+        }
         // Shared URLs restore public filters; private display preferences stay local.
         return;
       }
@@ -668,6 +673,15 @@ export default function Home() {
     setManualPeriod("全部");
   }
 
+  function changeShowAdvanced(next) {
+    setShowAdvanced(next);
+    try {
+      window.localStorage.setItem(HOBBY_LEVELS_OPEN_STORAGE_KEY, String(next));
+    } catch (error) {
+      console.error("儲存愛好等級開合狀態失敗:", error);
+    }
+  }
+
   function changeWeatherFilter(value) {
     setWeatherFilter(value);
     // Only explicit user actions update the local preference; opening a shared URL does not.
@@ -880,7 +894,7 @@ export default function Home() {
               placeFilter={placeFilter}
               setPlaceFilter={setPlaceFilter}
               showAdvanced={showAdvanced}
-              setShowAdvanced={setShowAdvanced}
+              setShowAdvanced={changeShowAdvanced}
               fishLevel={fishLevel}
               setFishLevel={setFishLevel}
               bugLevel={bugLevel}

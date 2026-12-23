@@ -100,6 +100,19 @@ export default function ControlPanel({
   const categoryLabel = tab === "全部" ? "全部生物" : ({ 魚: "魚類", 蟲: "蟲類", 鳥: "鳥類", 貝: "貝類" })[tab] ?? tab;
   const [isMobile, setIsMobile] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      setFiltersOpen(window.localStorage.getItem("heartTownFiltersOpen") === "true");
+    } catch {}
+  }, []);
+
+  function changeFiltersOpen(next) {
+    setFiltersOpen(next);
+    try {
+      window.localStorage.setItem("heartTownFiltersOpen", String(next));
+    } catch {}
+  }
   const [showOlderLogs, setShowOlderLogs] = useState(false);
   const [progressPanel, setProgressPanel] = useState(null);
 
@@ -459,7 +472,7 @@ export default function ControlPanel({
         </div>
         <div className="ht-desktop-summary" style={{ display: "grid", gap: "6px", minWidth: 0 }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
-              <button type="button" aria-controls="catalog-filter-body" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(v => !v)} style={{ ...miniChipStyle, minHeight: "36px", background: filtersOpen ? "#111" : "#fff", color: filtersOpen ? "#fff" : "#333" }}>篩選 {activeFilters.length ? "("+activeFilters.length+")" : ""} {filtersOpen ? "−" : "+"}</button>
+              <button type="button" aria-controls="catalog-filter-body" aria-expanded={filtersOpen} onClick={() => changeFiltersOpen(!filtersOpen)} style={{ ...miniChipStyle, minHeight: "36px", background: filtersOpen ? "#111" : "#fff", color: filtersOpen ? "#fff" : "#333" }}>篩選 {activeFilters.length ? "("+activeFilters.length+")" : ""} {filtersOpen ? "−" : "+"}</button>
               <button type="button" onClick={resetFilters} style={{ ...miniChipStyle, fontSize: "12px" }}>重置篩選</button>
             </div>
             <div aria-live="polite" style={{ display: "flex", flexWrap: "wrap", gap: "5px" }}>
@@ -472,7 +485,7 @@ export default function ControlPanel({
               <input aria-label="搜尋圖鑑" type="search" placeholder={cookingOnly ? "料理／食材" : gardeningOnly ? "花色／收成時間" : "名稱／地點"} value={keyword} onChange={e => setKeyword(e.target.value)} style={{ ...inputStyle, fontSize: "16px", height: "44px", paddingRight: keyword ? "48px" : "12px" }} />
               {keyword && <button type="button" aria-label="清除搜尋" onClick={() => setKeyword("")} style={{ position: "absolute", right: 0, top: 0, width: "44px", height: "44px", borderRadius: "10px", border: 0, background: "#fff", color: "#555", fontSize: "20px", cursor: "pointer" }}>×</button>}
             </div>
-            <button type="button" aria-controls="catalog-filter-body" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(v => !v)} style={{ ...miniChipStyle, height: "44px", flexShrink: 0, background: filtersOpen ? "#111" : "#fff", color: filtersOpen ? "#fff" : "#333" }}>篩選 {activeFilters.length ? "("+activeFilters.length+")" : ""} {filtersOpen ? "−" : "+"}</button>
+            <button type="button" aria-controls="catalog-filter-body" aria-expanded={filtersOpen} onClick={() => changeFiltersOpen(!filtersOpen)} style={{ ...miniChipStyle, height: "44px", flexShrink: 0, background: filtersOpen ? "#111" : "#fff", color: filtersOpen ? "#fff" : "#333" }}>篩選 {activeFilters.length ? "("+activeFilters.length+")" : ""} {filtersOpen ? "−" : "+"}</button>
             <a href="#collection-progress" style={{ ...miniChipStyle, height: "44px", display: "inline-flex", alignItems: "center", flexShrink: 0, textDecoration: "none", boxSizing: "border-box", padding: "0 10px" }}>進度</a>
             <a href="#report-feature" style={{ ...miniChipStyle, height: "44px", display: "inline-flex", alignItems: "center", flexShrink: 0, textDecoration: "none", boxSizing: "border-box", padding: "0 8px" }}>回報</a>
           </div>
@@ -484,7 +497,7 @@ export default function ControlPanel({
         </div>
         <div id="catalog-filter-body" className={`ht-filter-body ${filtersOpen ? "ht-open" : ""}`} aria-label="篩選條件">
           {filterControls}
-          <button className="ht-mobile-done" type="button" onClick={() => setFiltersOpen(false)} style={{ ...miniChipStyle, width: "100%", marginTop: "10px" }}>完成</button>
+          <button className="ht-mobile-done" type="button" onClick={() => changeFiltersOpen(false)} style={{ ...miniChipStyle, width: "100%", marginTop: "10px" }}>完成</button>
         </div>
       </section>
       <div className="ht-control-results" role="region" aria-label="圖鑑搜尋結果" id="catalog-results">{children}</div>

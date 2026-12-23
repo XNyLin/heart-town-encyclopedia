@@ -668,11 +668,23 @@ export default function Home() {
     setManualPeriod("全部");
   }
 
+  function changeWeatherFilter(value) {
+    setWeatherFilter(value);
+    // Only explicit user actions update the local preference; opening a shared URL does not.
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(FILTER_SETTINGS_STORAGE_KEY) || "{}");
+      const previous = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
+      window.localStorage.setItem(FILTER_SETTINGS_STORAGE_KEY, JSON.stringify({ ...previous, weatherFilter: value }));
+    } catch (error) {
+      console.error("儲存天氣篩選失敗:", error);
+    }
+  }
+
   function resetFilters() {
     showAllPeriods();
     setKeyword("");
     setDebouncedKeyword("");
-    setWeatherFilter("全部");
+    changeWeatherFilter("全部");
     setSeasonFilter("全部");
     setAreaFilter("全部");
     setPlaceFilter("");
@@ -690,7 +702,7 @@ export default function Home() {
   const activeFilters = [
     ...(geographicTab ? [
       !autoPeriod && effectivePeriod !== "全部" && { key:"time", label:"時段：" + effectivePeriodName, clear:showAllPeriods },
-      weatherFilter !== "全部" && { key:"weather", label:"天氣：" + weatherFilter, clear:() => setWeatherFilter("全部") },
+      weatherFilter !== "全部" && { key:"weather", label:"天氣：" + weatherFilter, clear:() => changeWeatherFilter("全部") },
       areaFilter !== "全部" && { key:"area", label:"地區：" + areaFilter, clear:() => setAreaFilter("全部") },
       placeFilter && { key:"place", label:"地點：" + placeFilter, clear:() => setPlaceFilter("") },
       seasonFilter !== "全部" && { key:"season", label:"季節：" + seasonFilter, clear:() => setSeasonFilter("全部") },
@@ -826,7 +838,7 @@ export default function Home() {
               manualPeriod={manualPeriod}
               setManualPeriod={setManualPeriod}
               weatherFilter={weatherFilter}
-              setWeatherFilter={setWeatherFilter}
+              setWeatherFilter={changeWeatherFilter}
               seasonFilter={seasonFilter}
               seasonOptions={seasonOptions}
               setSeasonFilter={setSeasonFilter}

@@ -270,7 +270,7 @@ export default function ControlPanel({
                     <option value="4">晚上</option>
                   </select>
                 )}
-                <div title="自動時段" style={{ display: "inline-flex", alignItems: "center", gap: "2px", whiteSpace: "nowrap", fontSize: "12px", color: "#444", flexShrink: 0 }}>
+                <div className="ht-period-auto" title="自動時段" style={{ display: "inline-flex", alignItems: "center", whiteSpace: "nowrap", fontSize: "12px", color: "#444", flexShrink: 0 }}>
                   <ToggleSwitch label="自動時段" checked={autoPeriod} onChange={setAutoPeriod} />
                   <span className="ht-period-auto-label">自動</span>
                 </div>
@@ -440,7 +440,11 @@ export default function ControlPanel({
         .ht-mobile-toolbar, .ht-mobile-done { display: none; }
         .ht-desktop-search { display: block; }
         .ht-filter-controls { container-type: inline-size; }
-        @container (max-width: 320px) { .ht-period-auto-label { display: none; } }
+        .ht-period-auto { gap: 2px; }
+        @container (max-width: 325px) {
+          .ht-period-auto { flex-direction: column; gap: 0; }
+          .ht-period-auto-label { line-height: 12px; margin-top: -5px; pointer-events: none; }
+        }
         .ht-filter-body { display: none; }
         .ht-filter-body.ht-open { display: block; margin-top: 12px; }
         @media (max-width: 768px) {

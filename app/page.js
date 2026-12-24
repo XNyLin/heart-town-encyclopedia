@@ -11,7 +11,7 @@ import SourceBlock from "@/components/SourceBlock";
 import ReportFeature from "@/components/ReportFeature";
 import { CHANGELOG } from "@/lib/changelog";
 import { readPublicFilters, publicFilterQuery } from "@/lib/share-filters";
-import { normalizeHobbyLevel, matchesHobbyLevel } from "@/lib/hobby-level.mjs";
+import { normalizeHobbyLevel, matchesHobbyLevel, HOBBY_MAX_LEVELS, HOBBY_DEFAULT_LEVELS } from "@/lib/hobby-level.mjs";
 import { readHidePreferences, writeHidePreferences } from "@/lib/hide-preferences.mjs";
 
 import {
@@ -67,12 +67,7 @@ const HOBBY_LEVELS_OPEN_STORAGE_KEY = "heartTownHobbyLevelsOpen";
 const DEFAULT_FILTER_SETTINGS = {
   weatherFilter: "全部",
   seasonFilter: "全部",
-  fishLevel: "14",
-  bugLevel: "14",
-  birdLevel: "14",
-  shellLevel: "10",
-  cookingLevel: "13",
-  gardeningLevel: "13",
+  ...HOBBY_DEFAULT_LEVELS,
   hideFullStars: false,
   hideMastered: false,
 };
@@ -171,12 +166,12 @@ export default function Home() {
   const [areaFilter, setAreaFilter] = useState("全部");
   const [placeFilter, setPlaceFilter] = useState("");
 
-  const [fishLevel, setFishLevel] = useState("14");
-  const [bugLevel, setBugLevel] = useState("14");
-  const [birdLevel, setBirdLevel] = useState("14");
-  const [shellLevel, setShellLevel] = useState("10");
-  const [cookingLevel, setCookingLevel] = useState("13");
-  const [gardeningLevel, setGardeningLevel] = useState("13");
+  const [fishLevel, setFishLevel] = useState(HOBBY_DEFAULT_LEVELS.fishLevel);
+  const [bugLevel, setBugLevel] = useState(HOBBY_DEFAULT_LEVELS.bugLevel);
+  const [birdLevel, setBirdLevel] = useState(HOBBY_DEFAULT_LEVELS.birdLevel);
+  const [shellLevel, setShellLevel] = useState(HOBBY_DEFAULT_LEVELS.shellLevel);
+  const [cookingLevel, setCookingLevel] = useState(HOBBY_DEFAULT_LEVELS.cookingLevel);
+  const [gardeningLevel, setGardeningLevel] = useState(HOBBY_DEFAULT_LEVELS.gardeningLevel);
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const [tab, setTab] = useState("全部");
@@ -270,7 +265,7 @@ export default function Home() {
         setCookingLevel(shared.cookingLevel);
         setGardeningLevel(shared.gardeningLevel);
         if (storedHobbyOpen === null) {
-          setShowAdvanced([shared.fishLevel, shared.bugLevel, shared.birdLevel, shared.shellLevel].some((value, index) => value !== ["14", "14", "14", "10"][index]));
+          setShowAdvanced(["fishLevel", "bugLevel", "birdLevel", "shellLevel"].some(key => shared[key] !== HOBBY_DEFAULT_LEVELS[key]));
         }
         // Shared URLs restore public filters; private display preferences stay local.
         return;
@@ -287,22 +282,22 @@ export default function Home() {
           getValidStoredValue(parsed.seasonFilter, DEFAULT_FILTER_SETTINGS.seasonFilter)
         );
         setFishLevel(
-          normalizeHobbyLevel(parsed.fishLevel, 14)
+          normalizeHobbyLevel(parsed.fishLevel, HOBBY_MAX_LEVELS.fishLevel)
         );
         setBugLevel(
-          normalizeHobbyLevel(parsed.bugLevel, 14)
+          normalizeHobbyLevel(parsed.bugLevel, HOBBY_MAX_LEVELS.bugLevel)
         );
         setBirdLevel(
-          normalizeHobbyLevel(parsed.birdLevel, 14)
+          normalizeHobbyLevel(parsed.birdLevel, HOBBY_MAX_LEVELS.birdLevel)
         );
         setShellLevel(
-          normalizeHobbyLevel(parsed.shellLevel, 10)
+          normalizeHobbyLevel(parsed.shellLevel, HOBBY_MAX_LEVELS.shellLevel)
         );
         setCookingLevel(
-          normalizeHobbyLevel(parsed.cookingLevel, 13)
+          normalizeHobbyLevel(parsed.cookingLevel, HOBBY_MAX_LEVELS.cookingLevel)
         );
         setGardeningLevel(
-          normalizeHobbyLevel(parsed.gardeningLevel, 13)
+          normalizeHobbyLevel(parsed.gardeningLevel, HOBBY_MAX_LEVELS.gardeningLevel)
         );
 
       }
@@ -569,17 +564,17 @@ export default function Home() {
 
       let matchLevel = true;
       if (rowType === "魚") {
-        matchLevel = matchesHobbyLevel(rowLevel, fishLevel);
+        matchLevel = matchesHobbyLevel(rowLevel, fishLevel, HOBBY_MAX_LEVELS.fishLevel);
       } else if (rowType === "蟲") {
-        matchLevel = matchesHobbyLevel(rowLevel, bugLevel);
+        matchLevel = matchesHobbyLevel(rowLevel, bugLevel, HOBBY_MAX_LEVELS.bugLevel);
       } else if (rowType === "鳥") {
-        matchLevel = matchesHobbyLevel(rowLevel, birdLevel);
+        matchLevel = matchesHobbyLevel(rowLevel, birdLevel, HOBBY_MAX_LEVELS.birdLevel);
       } else if (rowType === "貝") {
-        matchLevel = matchesHobbyLevel(rowLevel, shellLevel);
+        matchLevel = matchesHobbyLevel(rowLevel, shellLevel, HOBBY_MAX_LEVELS.shellLevel);
       } else if (isCooking) {
-        matchLevel = matchesHobbyLevel(rowLevel, cookingLevel);
+        matchLevel = matchesHobbyLevel(rowLevel, cookingLevel, HOBBY_MAX_LEVELS.cookingLevel);
       } else if (isGardening) {
-        matchLevel = matchesHobbyLevel(rowLevel, gardeningLevel);
+        matchLevel = matchesHobbyLevel(rowLevel, gardeningLevel, HOBBY_MAX_LEVELS.gardeningLevel);
       }
 
       return (
@@ -705,12 +700,12 @@ export default function Home() {
     setSeasonFilter("全部");
     setAreaFilter("全部");
     setPlaceFilter("");
-    setFishLevel("14");
-    setBugLevel("14");
-    setBirdLevel("14");
-    setShellLevel("10");
-    setCookingLevel("13");
-    setGardeningLevel("13");
+    setFishLevel(HOBBY_DEFAULT_LEVELS.fishLevel);
+    setBugLevel(HOBBY_DEFAULT_LEVELS.bugLevel);
+    setBirdLevel(HOBBY_DEFAULT_LEVELS.birdLevel);
+    setShellLevel(HOBBY_DEFAULT_LEVELS.shellLevel);
+    setCookingLevel(HOBBY_DEFAULT_LEVELS.cookingLevel);
+    setGardeningLevel(HOBBY_DEFAULT_LEVELS.gardeningLevel);
     setHideFullStars(false);
     setHideMastered(false);
   }
@@ -726,9 +721,9 @@ export default function Home() {
     ] : []),
     keyword.trim() && { key:"keyword", label:"搜尋：" + keyword.trim(), clear:() => changeKeyword("") },
     ...[
-      ["魚","釣魚",fishLevel,"14",setFishLevel], ["蟲","捕蟲",bugLevel,"14",setBugLevel],
-      ["鳥","觀鳥",birdLevel,"14",setBirdLevel], ["貝","海洋清潔",shellLevel,"10",setShellLevel],
-      ["烹飪","烹飪",cookingLevel,"13",setCookingLevel], ["園藝","園藝",gardeningLevel,"13",setGardeningLevel],
+      ["魚","釣魚",fishLevel,HOBBY_DEFAULT_LEVELS.fishLevel,setFishLevel], ["蟲","捕蟲",bugLevel,HOBBY_DEFAULT_LEVELS.bugLevel,setBugLevel],
+      ["鳥","觀鳥",birdLevel,HOBBY_DEFAULT_LEVELS.birdLevel,setBirdLevel], ["貝","海洋清潔",shellLevel,HOBBY_DEFAULT_LEVELS.shellLevel,setShellLevel],
+      ["烹飪","烹飪",cookingLevel,HOBBY_DEFAULT_LEVELS.cookingLevel,setCookingLevel], ["園藝","園藝",gardeningLevel,HOBBY_DEFAULT_LEVELS.gardeningLevel,setGardeningLevel],
     ].filter(([type,,level,max]) => level !== max && (tab === type || (tab === "全部" && ["魚","蟲","鳥","貝"].includes(type)))).map(([type,name,level,max,setter]) => ({key:type,label:name+" Lv."+level,clear:()=>setter(max)})),
     hideFullStars && { key:"stars",label:"隱藏滿星",clear:()=>setHideFullStars(false) },
     hideMastered && { key:"mastery",label:"隱藏精通",clear:()=>setHideMastered(false) },

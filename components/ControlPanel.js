@@ -6,6 +6,7 @@ import InfoPill from "@/components/ui/InfoPill";
 import ProgressShare from "@/components/ProgressShare";
 import ProgressBackup from "@/components/ProgressBackup";
 import { CHANGELOG } from "@/lib/changelog";
+import { HOBBY_MAX_LEVELS, HOBBY_DEFAULT_LEVELS } from "@/lib/hobby-level.mjs";
 import {
   panelStyle,
   labelStyle,
@@ -79,9 +80,9 @@ export default function ControlPanel({
   setBirdLevel,
   shellLevel,
   setShellLevel,
-  cookingLevel = "13",
+  cookingLevel = HOBBY_DEFAULT_LEVELS.cookingLevel,
   setCookingLevel,
-  gardeningLevel = "13",
+  gardeningLevel = HOBBY_DEFAULT_LEVELS.gardeningLevel,
   setGardeningLevel,
   fishLevels,
   bugLevels,
@@ -340,19 +341,19 @@ export default function ControlPanel({
 
           <div style={{ minWidth: 0 }}>
             {cookingOnly ? (
-              levelSelect("烹飪等級", cookingLevel, setCookingLevel, Array.from({ length: 13 }, (_, index) => index + 1))
+              levelSelect("烹飪等級", cookingLevel, setCookingLevel, Array.from({ length: HOBBY_MAX_LEVELS.cookingLevel }, (_, index) => index + 1))
             ) : gardeningOnly ? (
-              levelSelect("園藝等級", gardeningLevel, setGardeningLevel, Array.from({ length: 13 }, (_, index) => index + 1))
-            ) : tab === "魚" ? levelSelect("釣魚", fishLevel, setFishLevel, Array.from({ length: 14 }, (_, index) => index + 1)) : tab === "蟲" ? levelSelect("捕蟲", bugLevel, setBugLevel, Array.from({ length: 14 }, (_, index) => index + 1)) : tab === "鳥" ? levelSelect("觀鳥", birdLevel, setBirdLevel, Array.from({ length: 14 }, (_, index) => index + 1)) : tab === "貝" ? levelSelect("海洋清潔", shellLevel, setShellLevel, Array.from({ length: 10 }, (_, index) => index + 1)) : <>
+              levelSelect("園藝等級", gardeningLevel, setGardeningLevel, Array.from({ length: HOBBY_MAX_LEVELS.gardeningLevel }, (_, index) => index + 1))
+            ) : tab === "魚" ? levelSelect("釣魚", fishLevel, setFishLevel, Array.from({ length: HOBBY_MAX_LEVELS.fishLevel }, (_, index) => index + 1)) : tab === "蟲" ? levelSelect("捕蟲", bugLevel, setBugLevel, Array.from({ length: HOBBY_MAX_LEVELS.bugLevel }, (_, index) => index + 1)) : tab === "鳥" ? levelSelect("觀鳥", birdLevel, setBirdLevel, Array.from({ length: HOBBY_MAX_LEVELS.birdLevel }, (_, index) => index + 1)) : tab === "貝" ? levelSelect("海洋清潔", shellLevel, setShellLevel, Array.from({ length: HOBBY_MAX_LEVELS.shellLevel }, (_, index) => index + 1)) : <>
             <button onClick={() => setShowAdvanced(!showAdvanced)} style={{ ...miniChipStyle, height: "36px" }}>
               愛好等級 {showAdvanced ? "-" : "+"}
             </button>
             {showAdvanced && (
               <div style={{ ...levelGridStyle, marginTop: "8px" }}>
-                {levelSelect("釣魚", fishLevel, setFishLevel, Array.from({ length: 14 }, (_, index) => index + 1))}
-                {levelSelect("捕蟲", bugLevel, setBugLevel, Array.from({ length: 14 }, (_, index) => index + 1))}
-                {levelSelect("觀鳥", birdLevel, setBirdLevel, Array.from({ length: 14 }, (_, index) => index + 1))}
-                {levelSelect("海洋清潔", shellLevel, setShellLevel, Array.from({ length: 10 }, (_, index) => index + 1))}
+                {levelSelect("釣魚", fishLevel, setFishLevel, Array.from({ length: HOBBY_MAX_LEVELS.fishLevel }, (_, index) => index + 1))}
+                {levelSelect("捕蟲", bugLevel, setBugLevel, Array.from({ length: HOBBY_MAX_LEVELS.bugLevel }, (_, index) => index + 1))}
+                {levelSelect("觀鳥", birdLevel, setBirdLevel, Array.from({ length: HOBBY_MAX_LEVELS.birdLevel }, (_, index) => index + 1))}
+                {levelSelect("海洋清潔", shellLevel, setShellLevel, Array.from({ length: HOBBY_MAX_LEVELS.shellLevel }, (_, index) => index + 1))}
               </div>
             )}
 

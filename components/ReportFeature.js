@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { REPORT_CATEGORIES } from "@/lib/report-validation";
+import { REPORT_CATEGORIES, getReportMaxLevel } from "@/lib/report-validation";
 
 const fieldStyle = {
   width: "100%",
@@ -54,7 +54,12 @@ export default function ReportFeature() {
 
   function updateField(event) {
     const { name, value } = event.target;
-    setForm((current) => ({ ...current, [name]: value }));
+    setForm((current) => {
+      if (name === "category" && Number(current.level.slice(3)) > getReportMaxLevel(value)) {
+        return { ...current, category: value, level: "Lv.1" };
+      }
+      return { ...current, [name]: value };
+    });
     setMessage("");
   }
 
@@ -204,7 +209,7 @@ export default function ReportFeature() {
               {!isWebsite && <label style={{ display: "grid", gap: "6px", color: "#333", fontSize: "14px", fontWeight: 700 }}>
                 等級 *
                 <select name="level" value={form.level} onChange={updateField} style={fieldStyle}>
-                  {Array.from({ length: 13 }, (_, index) => `Lv.${index + 1}`).map((level) => (
+                  {Array.from({ length: getReportMaxLevel(form.category) }, (_, index) => `Lv.${index + 1}`).map((level) => (
                     <option key={level}>{level}</option>
                   ))}
                 </select>

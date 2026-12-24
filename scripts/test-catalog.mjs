@@ -29,8 +29,8 @@ assert.equal(isPendingCatalogLocation("烹飪","新潮流季",""),false);
 assert.throws(() => validateCatalog(encode([...rows,["魚","1","測試常駐魚","晴天","1","","","FALSE","","常駐"]])));
 console.log("Catalog validation: 19 checks passed; incomplete seasonal locations do not block other valid entries.");
 
-import { normalizeHobbyLevel, matchesHobbyLevel, HOBBY_MAX_LEVELS } from "../lib/hobby-level.mjs";
-assert.equal(normalizeHobbyLevel("全部"), "14");
+import { normalizeHobbyLevel, matchesHobbyLevel, HOBBY_MAX_LEVELS, HOBBY_DEFAULT_LEVELS } from "../lib/hobby-level.mjs";
+assert.equal(normalizeHobbyLevel("全部"), "15");
 assert.equal(normalizeHobbyLevel(null, 13), "13");
 assert.equal(normalizeHobbyLevel("0", 10), "10");
 assert.equal(normalizeHobbyLevel(5), "5");
@@ -41,7 +41,38 @@ assert.equal(matchesHobbyLevel(14, "14"), true);
 assert.equal(matchesHobbyLevel(2, "1"), false);
 assert.equal(matchesHobbyLevel(1, "2"), true);
 for (const max of Object.values(HOBBY_MAX_LEVELS)) assert.equal(normalizeHobbyLevel(null, max), String(max));
-console.log("Hobby level: 16 checks passed.");
+assert.deepEqual(HOBBY_MAX_LEVELS, {fishLevel:15,bugLevel:15,birdLevel:15,shellLevel:10,cookingLevel:15,gardeningLevel:15});
+assert.equal(matchesHobbyLevel(15, "15"), true);
+assert.equal(matchesHobbyLevel(15, "14"), false);
+assert.equal(matchesHobbyLevel(11, "15", HOBBY_MAX_LEVELS.shellLevel), false);
+assert.equal(normalizeHobbyLevel("16"), "15");
+for (const [key,max] of Object.entries(HOBBY_MAX_LEVELS)) {
+  assert.equal(HOBBY_DEFAULT_LEVELS[key], String(max));
+  assert.equal(normalizeHobbyLevel("1", max), "1");
+  assert.equal(normalizeHobbyLevel(String(max - 1), max), String(max - 1));
+}
+import { readPublicFilters, publicFilterQuery } from "../lib/share-filters.js";
+const defaultLevels = readPublicFilters("?cat=all&time=auto");
+for (const [key,max] of Object.entries(HOBBY_MAX_LEVELS)) {
+  assert.equal(defaultLevels[key], String(max));
+  assert.equal(publicFilterQuery(defaultLevels).has(key), false);
+}
+const customLevels = readPublicFilters("?cat=fish&fishLevel=14&bugLevel=15&shellLevel=15&cookingLevel=13&gardeningLevel=15");
+assert.equal(customLevels.fishLevel, "14");
+assert.equal(customLevels.bugLevel, "15");
+assert.equal(customLevels.shellLevel, "10");
+assert.equal(customLevels.cookingLevel, "13");
+assert.deepEqual(readPublicFilters(publicFilterQuery(customLevels)), customLevels);
+import { validateReportFields, getReportMaxLevel } from "../lib/report-validation.js";
+for (const category of ["魚","蟲","鳥","烹飪","園藝"]) {
+  assert.equal(getReportMaxLevel(category),15);
+  assert.ok(validateReportFields({type:"補充",category,level:"Lv.15",name:"測試"}).report);
+}
+assert.equal(getReportMaxLevel("貝"),10);
+assert.ok(validateReportFields({type:"補充",category:"貝",level:"Lv.10",name:"測試"}).report);
+assert.ok(validateReportFields({type:"補充",category:"貝",level:"Lv.11",name:"測試"}).error);
+assert.ok(validateReportFields({type:"補充",category:"魚",level:"Lv.16",name:"測試"}).error);
+console.log("Hobby levels, filter sharing and report validation checks passed.");
 
 import { readHidePreferences, writeHidePreferences, HIDE_PREFERENCES_KEY, LEGACY_FILTER_KEY } from "../lib/hide-preferences.mjs";
 const storageMap = new Map();

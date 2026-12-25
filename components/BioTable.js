@@ -169,6 +169,8 @@ export default function BioTable({
   setStarRecord,
   cookingOnly = false,
   noteLabel,
+  harvestSort = "none",
+  setHarvestSort,
   showMastery = false,
   masteryRecords = {},
   masteryRecordsReady = false,
@@ -205,14 +207,21 @@ export default function BioTable({
     textOverflow: "ellipsis",
   };
 
+  const harvestSortTitle = harvestSort === "asc" ? "由短到長" : harvestSort === "desc" ? "由長到短" : "預設順序";
+
   if (isMobile) {
     return (
       <section aria-label="圖鑑資料" style={{ ...panelStyle, padding: "10px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", gap: "8px" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", gap: "8px" }}>
           <div style={{ fontSize: "14px", fontWeight: 700, color: "#333" }}>圖鑑資料</div>
-          <button type="button" aria-label="切換等級排序" onClick={() => setLevelSort(getNextLevelSort(levelSort))} style={{ ...miniChipStyle, height: "32px", display: "inline-flex", alignItems: "center", gap: "6px" }}>
-            等級 {getLevelSortIcon(levelSort)}
-          </button>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px" }}>
+            <button type="button" aria-label="切換等級排序" onClick={() => setLevelSort(getNextLevelSort(levelSort))} style={{ ...miniChipStyle, height: "32px", display: "inline-flex", alignItems: "center", gap: "6px" }}>
+              等級 {getLevelSortIcon(levelSort)}
+            </button>
+            {setHarvestSort && <button type="button" aria-label="切換收成時間排序" aria-pressed={harvestSort !== "none"} title={harvestSortTitle} onClick={() => setHarvestSort(getNextLevelSort(harvestSort))} style={{ ...miniChipStyle, height: "32px", display: "inline-flex", alignItems: "center", gap: "6px" }}>
+              收成時間 {getLevelSortIcon(harvestSort)}
+            </button>}
+          </div>
         </div>
 
         {loading ? (
@@ -325,7 +334,12 @@ export default function BioTable({
               {showMastery && (
                 <th scope="col" style={{ ...mobileThStyle, width: "48px", boxSizing: "border-box", paddingInline: "2px", textAlign: "center" }}>精通</th>
               )}
-              <th scope="col" style={{ ...mobileThStyle }}>{noteLabel ?? (cookingOnly ? (filteredRows[0]?._type === "園藝" ? "收成時間" : "食材") : "Note")}</th>
+              <th scope="col" aria-sort={setHarvestSort ? (harvestSort === "asc" ? "ascending" : harvestSort === "desc" ? "descending" : "none") : undefined} style={{ ...mobileThStyle }}>
+                {setHarvestSort ? <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                  收成時間
+                  <button type="button" aria-label="切換收成時間排序" title={harvestSortTitle} onClick={() => setHarvestSort(getNextLevelSort(harvestSort))} style={{ ...sortIconButtonStyle, width: "20px", height: "20px", fontSize: "11px" }}>{getLevelSortIcon(harvestSort)}</button>
+                </div> : noteLabel ?? (cookingOnly ? (filteredRows[0]?._type === "園藝" ? "收成時間" : "食材") : "Note")}
+              </th>
             </tr>
           </thead>
           <tbody>

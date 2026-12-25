@@ -162,6 +162,19 @@ assert.equal(matchesCatalogKeyword({_type:"園藝",_gardenCategory:"作物",_nam
 assert.equal(matchesCatalogKeyword({_type:"烹飪",_name:"粉色蛋糕",_note:"牛奶"},"粉色"),true);
 console.log('Flower color aliases: 5 checks passed.');
 
+import { parseHarvestMinutes, sortRowsByHarvestTime } from "../lib/harvest-sort.mjs";
+for (const [duration, minutes] of [["15分鐘",15],["60分鐘",60],["4小時",240],["15分鍾",15],["１ 小時 ３０ 分鐘",90],["1天2小時",1560],["1.5小时",90],["",null],[null,null],["待補",null],["1-2小時",null],["紅 / 粉 / 白",null]]) {
+  assert.equal(parseHarvestMinutes(duration), minutes, String(duration));
+}
+const harvestRows = [{_name:"四小時",_note:"4小時"},{_name:"未知",_note:""},{_name:"十五分鐘",_note:"15分鐘"},{_name:"六十分鐘",_note:"60分鐘"},{_name:"一小時",_note:"1小時"}];
+const harvestNames = rows => rows.map(row => row._name);
+assert.deepEqual(harvestNames(sortRowsByHarvestTime(harvestRows,"asc")),["十五分鐘","六十分鐘","一小時","四小時","未知"]);
+assert.deepEqual(harvestNames(sortRowsByHarvestTime(harvestRows,"desc")),["四小時","六十分鐘","一小時","十五分鐘","未知"]);
+assert.equal(sortRowsByHarvestTime(harvestRows,"none"),harvestRows);
+assert.deepEqual(harvestNames(harvestRows),["四小時","未知","十五分鐘","六十分鐘","一小時"]);
+assert.ok(rows.filter(row => row[0] === "作物").every(row => parseHarvestMinutes(row[8]) !== null));
+console.log("Harvest time sorting: duration formats, both directions, missing values, ties and catalog data passed.");
+
 import { normalizeStarRecordAliases, normalizeMasteryRecordAliases, normalizeRecipeName } from "../lib/progress-records.mjs";
 import { BACKUP_KEY, makeBackup, validateBackup, mergeBackup, storeImportedBackup } from "../lib/progress-backup.js";
 assert.deepEqual(normalizeStarRecordAliases({"枕贏豆沙粽":3}),{"枕形豆沙粽":3});

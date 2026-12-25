@@ -35,6 +35,7 @@ import seasonSnapshot from "@/public/season-snapshot.json";
 import { validateSeasonRows, groupCatalogBySeason, getSeasonOptions, getActiveSeasonNames } from "@/lib/season-order.mjs";
 import { matchesMasteryFilter } from "@/lib/mastery-filter.mjs";
 import { matchesCatalogKeyword } from "@/lib/catalog-search.mjs";
+import { sortRowsByHarvestTime } from "@/lib/harvest-sort.mjs";
 import { normalizeStarRecordAliases, normalizeMasteryRecordAliases, normalizeRecipeName } from "@/lib/progress-records.mjs";
 import { SITE_TITLE, SITE_SUBTITLE } from "@/lib/site-url";
 import { validateCatalogPayload, normalizeCatalogType, isPendingCatalogLocation } from "@/lib/catalog-validation.mjs";
@@ -176,6 +177,7 @@ export default function Home() {
 
   const [tab, setTab] = useState("全部");
   const [levelSort, setLevelSort] = useState("none");
+  const [harvestSort, setHarvestSort] = useState("none");
   const [now, setNow] = useState(new Date());
   const activeSeasonNames = useMemo(() => getActiveSeasonNames(seasonSchedule, now), [seasonSchedule, now]);
   const [autoPeriod, setAutoPeriod] = useState(true);
@@ -973,10 +975,12 @@ export default function Home() {
                       <BioTable
                         cookingOnly
                         loading={loading}
-                        filteredRows={group.rows}
+                        filteredRows={group.category === "作物" ? sortRowsByHarvestTime(group.rows, harvestSort) : group.rows}
                         noteLabel={group.category === "作物" ? "收成時間" : group.category === "花卉" ? "花色" : "食材"}
-                        levelSort={levelSort}
-                        setLevelSort={setLevelSort}
+                        levelSort={group.category === "作物" && harvestSort !== "none" ? "none" : levelSort}
+                        setLevelSort={group.category === "作物" ? next => { setHarvestSort("none"); setLevelSort(next); } : setLevelSort}
+                        harvestSort={harvestSort}
+                        setHarvestSort={group.category === "作物" ? setHarvestSort : undefined}
                         placeFilter={placeFilter}
                         setPlaceFilter={selectPlace}
                         starRecords={starRecords}

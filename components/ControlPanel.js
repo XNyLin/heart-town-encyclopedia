@@ -64,6 +64,8 @@ export default function ControlPanel({
   backupReady = false,
   backupStarRecords = {},
   backupMasteryRecords = {},
+  roleId,
+  roleStore,
   onImportBackup,
   permanentCounts = {},
   ownedStars,
@@ -103,14 +105,14 @@ export default function ControlPanel({
 
   useEffect(() => {
     try {
-      setFiltersOpen(window.localStorage.getItem("heartTownFiltersOpen") === "true");
+      setFiltersOpen(roleStore.getItem("heartTownFiltersOpen") === "true");
     } catch {}
   }, []);
 
   function changeFiltersOpen(next) {
     setFiltersOpen(next);
     try {
-      window.localStorage.setItem("heartTownFiltersOpen", String(next));
+      roleStore.setItem("heartTownFiltersOpen", String(next));
     } catch {}
   }
   const [showOlderLogs, setShowOlderLogs] = useState(false);
@@ -408,7 +410,7 @@ export default function ControlPanel({
               <button type="button" disabled={!progressReady && progressPanel !== "share"} aria-controls="progress-share-panel" aria-expanded={progressPanel === "share"} onClick={() => setProgressPanel(panel => panel === "share" ? null : "share")} style={{...progressActionStyle,background:progressPanel==="share"?"#f1f1f1":"#fff",opacity:progressReady?1:.55}}>分享</button>
             </div>
             <div id="progress-backup-panel" hidden={progressPanel !== "backup"}>
-              {progressPanel === "backup" && <ProgressBackup ready={backupReady} starRecords={backupStarRecords} masteryRecords={backupMasteryRecords} onImport={onImportBackup} />}
+              {progressPanel === "backup" && <ProgressBackup roleId={roleId} roleStore={roleStore} ready={backupReady} starRecords={backupStarRecords} masteryRecords={backupMasteryRecords} onImport={onImportBackup} />}
             </div>
             <div id="progress-share-panel" hidden={progressPanel !== "share"}>
               {progressPanel === "share" && <ProgressShare percent={collectionProgress} owned={ownedStars} total={totalStars} rows={progressShareRows} />}
@@ -510,7 +512,7 @@ export default function ControlPanel({
           <h2 id="ht-backup-title" style={{ fontSize: "16px", margin: 0 }}>備份／換機</h2>
           <button type="button" onClick={() => backupDialogRef.current?.close()} style={{ ...miniChipStyle, minHeight: "36px" }}>關閉</button>
         </div>
-        {progressPanel === "backup-top" && <ProgressBackup ready={backupReady} starRecords={backupStarRecords} masteryRecords={backupMasteryRecords} onImport={onImportBackup} />}
+        {progressPanel === "backup-top" && <ProgressBackup roleId={roleId} roleStore={roleStore} ready={backupReady} starRecords={backupStarRecords} masteryRecords={backupMasteryRecords} onImport={onImportBackup} />}
       </dialog>
       <div className="ht-control-results" role="region" aria-label="圖鑑搜尋結果" id="catalog-results">{children}</div>
       <section className="ht-control-stats" aria-label="圖鑑筆數與進度" id="collection-progress" style={{ scrollMarginTop: "140px" }}>

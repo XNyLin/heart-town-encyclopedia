@@ -5,6 +5,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import CatGallery from "@/components/CatGallery";
 import DogGallery from "@/components/DogGallery";
 import ControlPanel from "@/components/ControlPanel";
+import ProfileManager from "@/components/ProfileManager";
+import { readProfiles, roleStorage, changeRole } from "@/lib/profiles.mjs";
 import ShareButton from "@/components/ShareButton";
 import BioTable from "@/components/BioTable";
 import SourceBlock from "@/components/SourceBlock";
@@ -139,6 +141,45 @@ function parseCatalogRows(csvText) {
 }
 
 export default function Home() {
+  const [root, setRoot] = useState(null);
+  const [revision, setRevision] = useState(0);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [storageError, setStorageError] = useState("");
+  useEffect(() => {
+    try { setRoot(readProfiles(window.localStorage)); }
+    catch (err) { setStorageError(err.message || "角色資料讀取失敗。"); }
+  }, []);
+  if (!root) return <div style={{padding:20,fontFamily:"sans-serif"}} role="status">
+    {storageError ? "無法安全讀取本機角色資料：" + storageError + " 原始紀錄未刪除，請確認瀏覽器儲存空間後重新整理。" : "正在讀取本機角色資料…"}
+  </div>;
+  function refreshRole(next) {
+    setNotice("");
+    window.history.replaceState(window.history.state,"",window.location.pathname+window.location.hash);
+    setRoot(next);
+    setRevision(prev=>prev+1);
+    setError("");
+    setStorageError("");
+  }
+  function manage(action,id,name) {
+    const next=changeRole(window.localStorage,action,id,name);
+    if(next.activeId!==root.activeId) refreshRole(next);
+    else { setRoot(next);setError(""); }
+  }
+  const scoped=roleStorage(window.localStorage,root.activeId);
+  const roleStore={
+    getItem:key=>scoped.getItem(key),
+    setItem(key,value){try{scoped.setItem(key,value);}catch(err){setStorageError("本機儲存失敗，請先備份目前進度。");throw err;}},
+    removeItem:key=>scoped.removeItem(key),
+  };
+  return <CatalogHome key={root.activeId+":"+revision} roleId={root.activeId} roleStore={roleStore}
+    roleHeader={<><ProfileManager profiles={root.profiles} activeId={root.activeId} onChange={manage} onError={setError} storageError={storageError}/>
+    {(error||storageError)&&<p role="alert" style={{fontSize:12,color:"#a22"}}>{storageError||error}</p>}
+    {notice&&<p role="status" style={{fontSize:12,color:"#276738"}}>{notice}</p>}</>}
+    onProfileImport={next=>{refreshRole(next);setNotice("匯入完成，已保留操作前備份。");}} />;
+}
+
+function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
   const [rows, setRows] = useState([]);
   const [seasonSchedule, setSeasonSchedule] = useState(() => seasonSnapshot.rows);
   const seasonDates = useMemo(() => validateSeasonRows(seasonSchedule), [seasonSchedule]);
@@ -198,7 +239,7 @@ export default function Home() {
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem("heartTownStarRecords");
+      const saved = roleStore.getItem("heartTownStarRecords");
       if (saved) setStarRecords(normalizeStarRecordAliases(JSON.parse(saved)));
     } catch (error) {
       console.error("讀取星數紀錄失敗:", error);
@@ -210,7 +251,7 @@ export default function Home() {
   useEffect(() => {
     if (!starRecordsReady) return;
     try {
-      window.localStorage.setItem("heartTownStarRecords", JSON.stringify(starRecords));
+      roleStore.setItem("heartTownStarRecords", JSON.stringify(starRecords));
     } catch (error) {
       console.error("儲存星數紀錄失敗:", error);
     }
@@ -218,7 +259,7 @@ export default function Home() {
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem("heartTownMasteryRecords");
+      const saved = roleStore.getItem("heartTownMasteryRecords");
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
@@ -235,7 +276,7 @@ export default function Home() {
   useEffect(() => {
     if (!masteryRecordsReady) return;
     try {
-      window.localStorage.setItem("heartTownMasteryRecords", JSON.stringify(masteryRecords));
+      roleStore.setItem("heartTownMasteryRecords", JSON.stringify(masteryRecords));
     } catch (error) {
       console.error("儲存精通紀錄失敗:", error);
     }
@@ -243,12 +284,14 @@ export default function Home() {
 
   useEffect(() => {
     try {
-      const preferences = readHidePreferences(window.localStorage);
+      const preferences = readHidePreferences(roleStore);
       setHideFullStars(preferences.hideFullStars);
       setHideMastered(preferences.hideMastered);
-      const storedHobbyOpen = window.localStorage.getItem(HOBBY_LEVELS_OPEN_STORAGE_KEY);
+      const storedHobbyOpen = roleStore.getItem(HOBBY_LEVELS_OPEN_STORAGE_KEY);
       if (storedHobbyOpen !== null) setShowAdvanced(storedHobbyOpen === "true");
-      const shared = readPublicFilters(window.location.search);
+      const ownQuery = window.history.state?.heartTownRoleQuery;
+      const shared = ownQuery?.id===roleId && ownQuery?.search===window.location.search
+        ? null : readPublicFilters(window.location.search);
       if (shared) {
         sharedSession.current = true;
         setTab(shared.tab);
@@ -272,9 +315,19 @@ export default function Home() {
         // Shared URLs restore public filters; private display preferences stay local.
         return;
       }
-      const saved = window.localStorage.getItem(FILTER_SETTINGS_STORAGE_KEY);
+      const saved = roleStore.getItem(FILTER_SETTINGS_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
+        if (parsed.publicFilters) {
+          const filters = readPublicFilters(parsed.publicFilters);
+          if (filters) {
+            setTab(filters.tab); setAreaFilter(filters.areaFilter); setPlaceFilter(filters.placeFilter);
+            setKeyword(filters.keyword); setDebouncedKeyword(filters.keyword);
+            setAutoPeriod(filters.autoPeriod); setManualPeriod(filters.manualPeriod);
+          }
+        }
+        if (["none","asc","desc"].includes(parsed.levelSort)) setLevelSort(parsed.levelSort);
+        if (["none","asc","desc"].includes(parsed.harvestSort)) setHarvestSort(parsed.harvestSort);
         setWeatherFilter(
           ["雨天", "雪天", "雨/雪天", "雨/雪"].includes(parsed.weatherFilter)
             ? "雨/雪"
@@ -313,7 +366,7 @@ export default function Home() {
   useEffect(() => {
     if (!filterSettingsReady) return;
     try {
-      writeHidePreferences(window.localStorage, hideFullStars, hideMastered);
+      writeHidePreferences(roleStore, hideFullStars, hideMastered);
     } catch (error) {
       console.error("儲存顯示偏好失敗:", error);
     }
@@ -322,7 +375,7 @@ export default function Home() {
   useEffect(() => {
     if (!filterSettingsReady || sharedSession.current) return;
     try {
-      window.localStorage.setItem(
+      roleStore.setItem(
         FILTER_SETTINGS_STORAGE_KEY,
         JSON.stringify({
           weatherFilter,
@@ -335,12 +388,15 @@ export default function Home() {
           gardeningLevel,
           hideFullStars,
           hideMastered,
+          publicFilters: publicFilterQuery({tab,weatherFilter,seasonFilter,areaFilter,placeFilter,keyword,autoPeriod,manualPeriod,fishLevel,bugLevel,birdLevel,shellLevel,cookingLevel,gardeningLevel}).toString(),
+          levelSort, harvestSort,
         })
       );
     } catch (error) {
       console.error("儲存篩選設定失敗:", error);
     }
   }, [
+    tab, areaFilter, placeFilter, keyword, autoPeriod, manualPeriod, levelSort, harvestSort,
     weatherFilter,
     seasonFilter,
     fishLevel,
@@ -359,8 +415,10 @@ export default function Home() {
     const query = publicFilterQuery({ tab, weatherFilter, seasonFilter, areaFilter, placeFilter, keyword, autoPeriod, manualPeriod, fishLevel, bugLevel, birdLevel, shellLevel, cookingLevel, gardeningLevel });
     const url = new URL(window.location.href);
     url.search = query.toString();
-    if (url.href !== window.location.href) {
-      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    if (url.href !== window.location.href || (!sharedSession.current && window.history.state?.heartTownRoleQuery?.search !== url.search)) {
+      const state = {...window.history.state};
+      if (!sharedSession.current) state.heartTownRoleQuery = {id:roleId, search:url.search};
+      window.history.replaceState(state, "", url.pathname + url.search + url.hash);
     }
   }, [filterSettingsReady, tab, weatherFilter, seasonFilter, areaFilter, placeFilter, keyword, autoPeriod, manualPeriod, fishLevel, bugLevel, birdLevel, shellLevel, cookingLevel, gardeningLevel]);
 
@@ -676,7 +734,7 @@ export default function Home() {
   function changeShowAdvanced(next) {
     setShowAdvanced(next);
     try {
-      window.localStorage.setItem(HOBBY_LEVELS_OPEN_STORAGE_KEY, String(next));
+      roleStore.setItem(HOBBY_LEVELS_OPEN_STORAGE_KEY, String(next));
     } catch (error) {
       console.error("儲存愛好等級開合狀態失敗:", error);
     }
@@ -686,9 +744,9 @@ export default function Home() {
     setWeatherFilter(value);
     // Only explicit user actions update the local preference; opening a shared URL does not.
     try {
-      const saved = JSON.parse(window.localStorage.getItem(FILTER_SETTINGS_STORAGE_KEY) || "{}");
+      const saved = JSON.parse(roleStore.getItem(FILTER_SETTINGS_STORAGE_KEY) || "{}");
       const previous = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
-      window.localStorage.setItem(FILTER_SETTINGS_STORAGE_KEY, JSON.stringify({ ...previous, weatherFilter: value }));
+      roleStore.setItem(FILTER_SETTINGS_STORAGE_KEY, JSON.stringify({ ...previous, weatherFilter: value }));
     } catch (error) {
       console.error("儲存天氣篩選失敗:", error);
     }
@@ -792,6 +850,7 @@ export default function Home() {
             {SITE_SUBTITLE}
           </p>
 
+          {roleHeader}
         </header>
 
         <div className="ht-tab-wrap" style={{ marginBottom: "16px", display: "grid", gap: "8px", minWidth: 0 }}>
@@ -882,10 +941,9 @@ export default function Home() {
               backupReady={starRecordsReady && masteryRecordsReady}
               backupStarRecords={starRecords}
               backupMasteryRecords={masteryRecords}
-              onImportBackup={(backup) => {
-                setStarRecords(backup.starRecords);
-                setMasteryRecords(backup.masteryRecords);
-              }}
+              roleId={roleId}
+              roleStore={roleStore}
+              onImportBackup={onProfileImport}
               permanentCounts={permanentProgress.byType}
               ownedStars={permanentProgress.owned}
               totalStars={permanentProgress.total}

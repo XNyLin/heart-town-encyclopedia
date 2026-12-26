@@ -6,7 +6,8 @@
     "start": "next start",
     "dev": "next dev",
     "test:catalog": "node scripts/test-catalog.mjs",
-    "prebuild": "npm run test:catalog"
+    "prebuild": "npm run test:catalog && npm run test:profiles",
+    "test:profiles": "node scripts/test-profiles.mjs"
   },
   "dependencies": {
     "google-auth-library": "^11.0.0",

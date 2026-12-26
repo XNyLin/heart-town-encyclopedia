@@ -814,29 +814,26 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
       <div style={{ maxWidth: "1000px", width: "100%", margin: "0 auto" }}>
         <header className="ht-header" style={{ marginBottom: "20px" }}>
           <div className="ht-header-title" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px 12px", marginBottom: "10px" }}>
-          <h1 className="ht-heading"
-            style={{
-              fontSize: "34px",
-              lineHeight: 1.1,
-              fontWeight: 800,
-              margin: 0,
-              color: "#111",
-              letterSpacing: "-0.02em",
-            }}
-          >
-            {SITE_TITLE}
-            <span
+          <div style={{ display: "flex", alignItems: "center", gap: "8px 10px", minWidth: 0, maxWidth: "100%" }}>
+            <h1 className="ht-heading"
               style={{
-                marginLeft: "10px",
-                fontSize: isMobile ? "14px" : "15px",
-                fontWeight: 400,
-                color: "#666",
-                letterSpacing: 0,
+                fontSize: "34px",
+                lineHeight: 1.1,
+                fontWeight: 800,
+                margin: 0,
+                color: "#111",
+                letterSpacing: "-0.02em",
+                minWidth: 0,
+                overflowWrap: "anywhere",
               }}
             >
-              · {latestVersion}
-            </span>
-          </h1>
+              {SITE_TITLE}
+            </h1>
+            <div style={{ display: "grid", gap: "3px", flexShrink: 0, justifyItems: "start" }}>
+              <a href="/guide" style={{ fontSize: "13px", fontWeight: 600, lineHeight: "20px", color: "#333", textDecoration: "underline", textUnderlineOffset: "3px", whiteSpace: "nowrap" }}>使用教學</a>
+              <span style={{ fontSize: isMobile ? "12px" : "14px", color: "#666", lineHeight: 1.2, whiteSpace: "nowrap" }}>{latestVersion}</span>
+            </div>
+          </div>
           <ShareButton />
           </div>
           <p className="ht-intro"

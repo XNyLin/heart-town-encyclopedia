@@ -2,10 +2,16 @@
 import { useEffect, useRef, useState } from "react";
 import { BACKUP_KEY, makeBackup, validateBackup } from "@/lib/progress-backup";
 import { BEFORE_IMPORT_KEY, readProfiles, exportProfiles, validateProfileBackup, importProfiles } from "@/lib/profiles.mjs";
+import { HOBBY_FILTER_STORAGE_KEY, storedHobbyLevels } from "@/lib/hobby-level.mjs";
 
 const button = {border:"1px solid #ddd",borderRadius:8,padding:"8px 11px",background:"#fff",color:"#333",fontSize:13,cursor:"pointer"};
 const count = data=>Object.values(data.starRecords).filter(v=>v>0).length;
 const masterCount = data=>Object.keys(data.masteryRecords).length;
+const hobbyLabels = {fishLevel:"釣魚",bugLevel:"捕蟲",birdLevel:"觀鳥",shellLevel:"海洋清潔",cookingLevel:"烹飪",gardeningLevel:"園藝"};
+function hobbySummary(settings) {
+  const levels = storedHobbyLevels(settings[HOBBY_FILTER_STORAGE_KEY]);
+  return Object.entries(levels).map(([key,value])=>hobbyLabels[key]+" Lv."+value).join("、") || "無愛好等級資料（不覆蓋目前等級）";
+}
 function download(data,prefix="heartopia-progress") {
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob);
@@ -76,9 +82,9 @@ export default function ProgressBackup({ready,roleId,roleStore,starRecords,maste
       {incoming&&<div style={{display:"grid",gap:8,padding:10,background:"#f7f7f7",borderRadius:8}}>
         <strong>匯入預覽：{all?"全部角色":incoming.scope==="legacy"?"舊版備份 → 目前角色":"單角色 → 目前角色"}</strong>
         <div>目前角色：星級 {count(makeBackup(starRecords,masteryRecords))} 筆｜精通 {Object.keys(masteryRecords).length} 筆</div>
-        {incoming.profiles.map(p=><div key={p.id}>{p.name}：星級 {count(p.progress)} 筆｜精通 {masterCount(p.progress)} 筆</div>)}
+        {incoming.profiles.map(p=><div key={p.id}>{p.name}：星級 {count(p.progress)} 筆｜精通 {masterCount(p.progress)} 筆<br/><span style={{color:"#595959"}}>{hobbySummary(p.settings)}</span></div>)}
         {incoming.exportedAt&&<div>備份時間：{incoming.exportedAt}</div>}
-        <label><input type="radio" name="backupMode" checked={mode==="merge"} onChange={()=>{setMode("merge");setConfirm(false);}}/> 合併（較高星級、全部精通；保留現有設定）</label>
+        <label><input type="radio" name="backupMode" checked={mode==="merge"} onChange={()=>{setMode("merge");setConfirm(false);}}/> 合併（較高星級、全部精通；匯入愛好等級，保留其他現有設定）</label>
         <label><input type="radio" name="backupMode" checked={mode==="replace"} onChange={()=>{setMode("replace");setConfirm(false);}}/> 覆蓋（{all?"替換所有角色與設定":"替換目前角色紀錄"}）</label>
         <label><input type="checkbox" checked={confirm} onChange={event=>setConfirm(event.target.checked)}/> {mode==="replace"?(all?"確認取代全部角色":"確認取代目前角色紀錄"):"確認合併"}</label>
         <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
@@ -88,7 +94,7 @@ export default function ProgressBackup({ready,roleId,roleStore,starRecords,maste
       </div>}
       <span role="status" aria-live="polite">{status}</span>
       <details><summary style={{cursor:"pointer"}}>舊站進度移轉</summary><p>用原瀏覽器匯出舊站 JSON，再於本站選擇角色匯入。</p><div style={{display:"flex",flexWrap:"wrap",gap:8}}><a href="https://xny-heartopia.vercel.app/migration">xny-heartopia 舊站</a><a href="https://heart-town-encyclopedia.vercel.app/migration">heart-town-encyclopedia 舊站</a></div></details>
-      <div style={{color:"#595959"}}>備份包含星級、精通與本機篩選設定，不會上傳。</div>
+      <div style={{color:"#595959"}}>備份包含星級、精通、愛好等級與本機篩選設定，不會上傳。</div>
     </div>
   </div>;
 }

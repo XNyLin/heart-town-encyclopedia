@@ -237,3 +237,17 @@ const birdBackup=validateBackup(makeBackup({"紫背椋鳥":5},{[oldBirdMastery]:
 assert.deepEqual(birdBackup.starRecords,{"白腹紫椋鳥":5});
 assert.deepEqual(birdBackup.masteryRecords,{[newBirdMastery]:true});
 console.log("Bird name correction and legacy star/mastery backup migration passed.");
+
+const oldShellMastery = JSON.stringify(["常駐","貝","琉璃梓螺"]);
+const newShellMastery = JSON.stringify(["常駐","貝","琉璃紫螺"]);
+assert.equal(normalizeRecipeName("琉璃梓螺","貝"),"琉璃紫螺");
+assert.equal(normalizeRecipeName("琉璃梓螺","鳥"),"琉璃梓螺");
+assert.equal(rows.filter(row=>row[0]==="貝"&&row[2]==="琉璃紫螺").length,1);
+assert.equal(rows.filter(row=>row[0]==="貝"&&row[2]==="琉璃梓螺").length,0);
+assert.deepEqual(normalizeStarRecordAliases({"琉璃梓螺":4,"琉璃紫螺":2}),{"琉璃紫螺":4});
+assert.deepEqual(normalizeStarRecordAliases({"琉璃梓螺":2,"琉璃紫螺":5}),{"琉璃紫螺":5});
+assert.deepEqual(normalizeMasteryRecordAliases({[oldShellMastery]:true}),{[newShellMastery]:true});
+const shellBackup=validateBackup(makeBackup({"琉璃梓螺":5},{[oldShellMastery]:true}));
+assert.deepEqual(shellBackup.starRecords,{"琉璃紫螺":5});
+assert.deepEqual(shellBackup.masteryRecords,{[newShellMastery]:true});
+console.log("Shell name correction and legacy star/mastery backup migration passed.");

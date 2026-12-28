@@ -13,7 +13,7 @@ import SourceBlock from "@/components/SourceBlock";
 import ReportFeature from "@/components/ReportFeature";
 import { CHANGELOG } from "@/lib/changelog";
 import { readPublicFilters, publicFilterQuery } from "@/lib/share-filters";
-import { normalizeHobbyLevel, matchesHobbyLevel, HOBBY_MAX_LEVELS, HOBBY_DEFAULT_LEVELS } from "@/lib/hobby-level.mjs";
+import { matchesHobbyLevel, HOBBY_MAX_LEVELS, HOBBY_DEFAULT_LEVELS, storedHobbyLevels, persistHobbyLevels } from "@/lib/hobby-level.mjs";
 import { readHidePreferences, writeHidePreferences } from "@/lib/hide-preferences.mjs";
 
 import {
@@ -336,24 +336,13 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
         setSeasonFilter(
           getValidStoredValue(parsed.seasonFilter, DEFAULT_FILTER_SETTINGS.seasonFilter)
         );
-        setFishLevel(
-          normalizeHobbyLevel(parsed.fishLevel, HOBBY_MAX_LEVELS.fishLevel)
-        );
-        setBugLevel(
-          normalizeHobbyLevel(parsed.bugLevel, HOBBY_MAX_LEVELS.bugLevel)
-        );
-        setBirdLevel(
-          normalizeHobbyLevel(parsed.birdLevel, HOBBY_MAX_LEVELS.birdLevel)
-        );
-        setShellLevel(
-          normalizeHobbyLevel(parsed.shellLevel, HOBBY_MAX_LEVELS.shellLevel)
-        );
-        setCookingLevel(
-          normalizeHobbyLevel(parsed.cookingLevel, HOBBY_MAX_LEVELS.cookingLevel)
-        );
-        setGardeningLevel(
-          normalizeHobbyLevel(parsed.gardeningLevel, HOBBY_MAX_LEVELS.gardeningLevel)
-        );
+        const levels = {...HOBBY_DEFAULT_LEVELS,...storedHobbyLevels(saved)};
+        setFishLevel(levels.fishLevel);
+        setBugLevel(levels.bugLevel);
+        setBirdLevel(levels.birdLevel);
+        setShellLevel(levels.shellLevel);
+        setCookingLevel(levels.cookingLevel);
+        setGardeningLevel(levels.gardeningLevel);
 
       }
     } catch (error) {
@@ -752,6 +741,17 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
     }
   }
 
+  const hobbySetters = {fishLevel:setFishLevel,bugLevel:setBugLevel,birdLevel:setBirdLevel,shellLevel:setShellLevel,cookingLevel:setCookingLevel,gardeningLevel:setGardeningLevel};
+  function changeHobbyLevels(changes) {
+    try {
+      // Save synchronously before a role switch or a backup export can occur.
+      const levels = persistHobbyLevels(roleStore,changes);
+      for (const key of Object.keys(changes)) hobbySetters[key](levels[key]);
+    } catch (error) {
+      console.error("儲存愛好等級失敗:", error);
+    }
+  }
+
   function resetFilters() {
     showAllPeriods();
     setKeyword("");
@@ -760,12 +760,7 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
     setSeasonFilter("全部");
     setAreaFilter("全部");
     setPlaceFilter("");
-    setFishLevel(HOBBY_DEFAULT_LEVELS.fishLevel);
-    setBugLevel(HOBBY_DEFAULT_LEVELS.bugLevel);
-    setBirdLevel(HOBBY_DEFAULT_LEVELS.birdLevel);
-    setShellLevel(HOBBY_DEFAULT_LEVELS.shellLevel);
-    setCookingLevel(HOBBY_DEFAULT_LEVELS.cookingLevel);
-    setGardeningLevel(HOBBY_DEFAULT_LEVELS.gardeningLevel);
+    changeHobbyLevels(HOBBY_DEFAULT_LEVELS);
     setHideFullStars(false);
     setHideMastered(false);
   }
@@ -781,9 +776,9 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
     ] : []),
     keyword.trim() && { key:"keyword", label:"搜尋：" + keyword.trim(), clear:() => changeKeyword("") },
     ...[
-      ["魚","釣魚",fishLevel,HOBBY_DEFAULT_LEVELS.fishLevel,setFishLevel], ["蟲","捕蟲",bugLevel,HOBBY_DEFAULT_LEVELS.bugLevel,setBugLevel],
-      ["鳥","觀鳥",birdLevel,HOBBY_DEFAULT_LEVELS.birdLevel,setBirdLevel], ["貝","海洋清潔",shellLevel,HOBBY_DEFAULT_LEVELS.shellLevel,setShellLevel],
-      ["烹飪","烹飪",cookingLevel,HOBBY_DEFAULT_LEVELS.cookingLevel,setCookingLevel], ["園藝","園藝",gardeningLevel,HOBBY_DEFAULT_LEVELS.gardeningLevel,setGardeningLevel],
+      ["魚","釣魚",fishLevel,HOBBY_DEFAULT_LEVELS.fishLevel,value=>changeHobbyLevels({fishLevel:value})], ["蟲","捕蟲",bugLevel,HOBBY_DEFAULT_LEVELS.bugLevel,value=>changeHobbyLevels({bugLevel:value})],
+      ["鳥","觀鳥",birdLevel,HOBBY_DEFAULT_LEVELS.birdLevel,value=>changeHobbyLevels({birdLevel:value})], ["貝","海洋清潔",shellLevel,HOBBY_DEFAULT_LEVELS.shellLevel,value=>changeHobbyLevels({shellLevel:value})],
+      ["烹飪","烹飪",cookingLevel,HOBBY_DEFAULT_LEVELS.cookingLevel,value=>changeHobbyLevels({cookingLevel:value})], ["園藝","園藝",gardeningLevel,HOBBY_DEFAULT_LEVELS.gardeningLevel,value=>changeHobbyLevels({gardeningLevel:value})],
     ].filter(([type,,level,max]) => level !== max && (tab === type || (tab === "全部" && ["魚","蟲","鳥","貝"].includes(type)))).map(([type,name,level,max,setter]) => ({key:type,label:name+" Lv."+level,clear:()=>setter(max)})),
     hideFullStars && { key:"stars",label:"隱藏滿星",clear:()=>setHideFullStars(false) },
     hideMastered && { key:"mastery",label:"隱藏精通",clear:()=>setHideMastered(false) },
@@ -951,17 +946,17 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
               showAdvanced={showAdvanced}
               setShowAdvanced={changeShowAdvanced}
               fishLevel={fishLevel}
-              setFishLevel={setFishLevel}
+              setFishLevel={value=>changeHobbyLevels({fishLevel:value})}
               bugLevel={bugLevel}
-              setBugLevel={setBugLevel}
+              setBugLevel={value=>changeHobbyLevels({bugLevel:value})}
               birdLevel={birdLevel}
-              setBirdLevel={setBirdLevel}
+              setBirdLevel={value=>changeHobbyLevels({birdLevel:value})}
               shellLevel={shellLevel}
-              setShellLevel={setShellLevel}
+              setShellLevel={value=>changeHobbyLevels({shellLevel:value})}
               cookingLevel={cookingLevel}
-              setCookingLevel={setCookingLevel}
+              setCookingLevel={value=>changeHobbyLevels({cookingLevel:value})}
               gardeningLevel={gardeningLevel}
-              setGardeningLevel={setGardeningLevel}
+              setGardeningLevel={value=>changeHobbyLevels({gardeningLevel:value})}
               fishLevels={fishLevels}
               bugLevels={bugLevels}
               birdLevels={birdLevels}

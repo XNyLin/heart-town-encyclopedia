@@ -59,3 +59,60 @@ assert.equal(readProfiles(fresh).profiles.length,2);
 assert.equal(JSON.parse(roleStorage(fresh,"role2").getItem(STAR_KEY))["鯉魚"],1);
 assert.equal(JSON.parse(roleStorage(fresh,"default").getItem(STAR_KEY))["鯉魚"],4);
 console.log("Profile migration, isolation, single/all backup, old backup, deletion and failed-write recovery passed.");
+
+import { HOBBY_FILTER_STORAGE_KEY, HOBBY_DEFAULT_LEVELS, storedHobbyLevels, persistHobbyLevels } from "../lib/hobby-level.mjs";
+const isolatedMap=new Map();
+const isolated={getItem:k=>isolatedMap.get(k)??null,setItem:(k,v)=>isolatedMap.set(k,v),removeItem:k=>isolatedMap.delete(k)};
+readProfiles(isolated);
+const mainRole=roleStorage(isolated,"default");
+const levelsA={fishLevel:"7",bugLevel:"8",birdLevel:"9",shellLevel:"4",cookingLevel:"12",gardeningLevel:"5"};
+const levelsB={fishLevel:"1",bugLevel:"2",birdLevel:"3",shellLevel:"10",cookingLevel:"4",gardeningLevel:"15"};
+mainRole.setItem(HOBBY_FILTER_STORAGE_KEY,JSON.stringify({weatherFilter:"晴天",publicFilters:"cat=fish&fishLevel=6"}));
+persistHobbyLevels(mainRole,levelsA);
+assert.deepEqual(storedHobbyLevels(mainRole.getItem(HOBBY_FILTER_STORAGE_KEY)),levelsA);
+assert.equal(JSON.parse(mainRole.getItem(HOBBY_FILTER_STORAGE_KEY)).weatherFilter,"晴天");
+changeRole(isolated,"add","other","另一角色");
+const otherRole=roleStorage(isolated,"other");
+persistHobbyLevels(otherRole,levelsB);
+changeRole(isolated,"switch","default");
+assert.deepEqual(storedHobbyLevels(roleStorage(isolated,"default").getItem(HOBBY_FILTER_STORAGE_KEY)),levelsA);
+changeRole(isolated,"switch","other");
+assert.deepEqual(storedHobbyLevels(roleStorage(isolated,"other").getItem(HOBBY_FILTER_STORAGE_KEY)),levelsB);
+// In a temporary shared view, changing one selector persists that selector only.
+persistHobbyLevels(otherRole,{fishLevel:"6"});
+assert.deepEqual(storedHobbyLevels(otherRole.getItem(HOBBY_FILTER_STORAGE_KEY)),{...levelsB,fishLevel:"6"});
+assert.deepEqual(storedHobbyLevels(mainRole.getItem(HOBBY_FILTER_STORAGE_KEY)),levelsA);
+const snapshotAll=exportProfiles(readProfiles(isolated),"all");
+const snapshotSingle=exportProfiles(readProfiles(isolated),"single","default");
+assert.deepEqual(storedHobbyLevels(snapshotSingle.profiles[0].settings[HOBBY_FILTER_STORAGE_KEY]),levelsA);
+assert.deepEqual(storedHobbyLevels(snapshotAll.profiles[1].settings[HOBBY_FILTER_STORAGE_KEY]),{...levelsB,fishLevel:"6"});
+const newMap=new Map();
+const newStorage={getItem:k=>newMap.get(k)??null,setItem:(k,v)=>newMap.set(k,v),removeItem:k=>newMap.delete(k)};
+readProfiles(newStorage);
+const targetRole=roleStorage(newStorage,"default");
+targetRole.setItem(HOBBY_FILTER_STORAGE_KEY,JSON.stringify({...HOBBY_DEFAULT_LEVELS,weatherFilter:"彩虹"}));
+importProfiles(newStorage,validateProfileBackup(snapshotSingle),"merge","default");
+assert.deepEqual(storedHobbyLevels(targetRole.getItem(HOBBY_FILTER_STORAGE_KEY)),levelsA);
+assert.equal(JSON.parse(targetRole.getItem(HOBBY_FILTER_STORAGE_KEY)).weatherFilter,"彩虹");
+persistHobbyLevels(targetRole,HOBBY_DEFAULT_LEVELS);
+importProfiles(newStorage,validateProfileBackup(snapshotSingle),"replace","default");
+assert.deepEqual(storedHobbyLevels(targetRole.getItem(HOBBY_FILTER_STORAGE_KEY)),levelsA);
+assert.equal(JSON.parse(targetRole.getItem(HOBBY_FILTER_STORAGE_KEY)).weatherFilter,"晴天");
+for (const mode of ["merge","replace"]) {
+  importProfiles(newStorage,validateProfileBackup(snapshotAll),mode,"default");
+  assert.deepEqual(storedHobbyLevels(targetRole.getItem(HOBBY_FILTER_STORAGE_KEY)),levelsA);
+  assert.deepEqual(storedHobbyLevels(roleStorage(newStorage,"other").getItem(HOBBY_FILTER_STORAGE_KEY)),{...levelsB,fishLevel:"6"});
+}
+// A prior profile-format backup can lack hobby levels entirely; keep known values.
+const priorSingle={...snapshotSingle,profiles:[{...snapshotSingle.profiles[0],settings:{[HOBBY_FILTER_STORAGE_KEY]:JSON.stringify({weatherFilter:"雨/雪"})}}]};
+for (const mode of ["merge","replace"]) {
+  importProfiles(newStorage,validateProfileBackup(priorSingle),mode,"default");
+  assert.deepEqual(storedHobbyLevels(targetRole.getItem(HOBBY_FILTER_STORAGE_KEY)),levelsA);
+  importProfiles(newStorage,legacy,mode,"default");
+  assert.deepEqual(storedHobbyLevels(targetRole.getItem(HOBBY_FILTER_STORAGE_KEY)),levelsA);
+}
+const partialSingle={...snapshotSingle,profiles:[{...snapshotSingle.profiles[0],settings:{[HOBBY_FILTER_STORAGE_KEY]:JSON.stringify({fishLevel:"11"})}}]};
+importProfiles(newStorage,validateProfileBackup(partialSingle),"merge","default");
+assert.deepEqual(storedHobbyLevels(targetRole.getItem(HOBBY_FILTER_STORAGE_KEY)),{...levelsA,fishLevel:"11"});
+assert.deepEqual(storedHobbyLevels(JSON.stringify({publicFilters:"cat=fish&fishLevel=5&shellLevel=3"})),{fishLevel:"5",shellLevel:"3"});
+console.log("Hobby level persistence, independent roles, all six levels, both import modes, legacy/partial backups and URL migration passed.");

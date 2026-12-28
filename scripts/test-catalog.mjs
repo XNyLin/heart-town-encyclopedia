@@ -251,3 +251,17 @@ const shellBackup=validateBackup(makeBackup({"琉璃梓螺":5},{[oldShellMastery
 assert.deepEqual(shellBackup.starRecords,{"琉璃紫螺":5});
 assert.deepEqual(shellBackup.masteryRecords,{[newShellMastery]:true});
 console.log("Shell name correction and legacy star/mastery backup migration passed.");
+
+const oldDogCoffeeMastery = JSON.stringify(["常駐","烹飪","愛心搞偶康寶藍"]);
+const newDogCoffeeMastery = JSON.stringify(["常駐","烹飪","愛心小狗康寶藍"]);
+assert.equal(normalizeRecipeName("愛心搞偶康寶藍","烹飪"),"愛心小狗康寶藍");
+assert.equal(normalizeRecipeName("愛心搞偶康寶藍","鳥"),"愛心搞偶康寶藍");
+assert.equal(rows.filter(row=>row[0]==="烹飪"&&row[2]==="愛心小狗康寶藍").length,1);
+assert.equal(rows.filter(row=>row[0]==="烹飪"&&row[2]==="愛心搞偶康寶藍").length,0);
+assert.deepEqual(normalizeStarRecordAliases({"愛心搞偶康寶藍":4,"愛心小狗康寶藍":2}),{"愛心小狗康寶藍":4});
+assert.deepEqual(normalizeStarRecordAliases({"愛心搞偶康寶藍":2,"愛心小狗康寶藍":5}),{"愛心小狗康寶藍":5});
+assert.deepEqual(normalizeMasteryRecordAliases({[oldDogCoffeeMastery]:true}),{[newDogCoffeeMastery]:true});
+const dogCoffeeBackup=validateBackup(makeBackup({"愛心搞偶康寶藍":5},{[oldDogCoffeeMastery]:true}));
+assert.deepEqual(dogCoffeeBackup.starRecords,{"愛心小狗康寶藍":5});
+assert.deepEqual(dogCoffeeBackup.masteryRecords,{[newDogCoffeeMastery]:true});
+console.log("Dog coffee name correction and legacy backup migration passed.");

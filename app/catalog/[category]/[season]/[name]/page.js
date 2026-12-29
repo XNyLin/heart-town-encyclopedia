@@ -1,16 +1,17 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import CatalogSeoShell from "@/components/CatalogSeoShell";
-import { categoryFor, categoryPath, entryPath, findEntry, detailDescription, homeFilterPath, validSegment } from "@/lib/catalog-seo.mjs";
+import { categoryFor, categoryPath, entryPath, findEntry, detailDescription, homeFilterPath, decodeRouteSegment } from "@/lib/catalog-seo.mjs";
 import { getSeoEntries, seoMetadata } from "@/lib/catalog-seo-server";
 
 export const dynamic = "force-dynamic";
 
 async function resolve(params) {
   const c = categoryFor(params.category);
-  if (!c || !validSegment(params.season) || !validSegment(params.name)) notFound();
-  const entry = findEntry(await getSeoEntries(), c.slug, params.season, params.name);
+  const season = decodeRouteSegment(params.season), name = decodeRouteSegment(params.name);
+  if (!c || !season || !name) notFound();
+  const entry = findEntry(await getSeoEntries(), c.slug, season, name);
   if (!entry) notFound();
-  if (entry.name !== params.name) permanentRedirect(entryPath(entry));
+  if (entry.name !== name) permanentRedirect(entryPath(entry));
   return { c, entry };
 }
 

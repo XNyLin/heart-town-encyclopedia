@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import Papa from "papaparse";
-import { catalogEntries, CATEGORIES, entryPath, findEntry, sitemapPaths, validSegment, homeFilterPath, detailDescription } from "../lib/catalog-seo.mjs";
+import { catalogEntries, CATEGORIES, entryPath, findEntry, sitemapPaths, validSegment, decodeRouteSegment, homeFilterPath, detailDescription } from "../lib/catalog-seo.mjs";
 const snapshot = JSON.parse(readFileSync(new URL("../public/catalog-snapshot.json", import.meta.url), "utf8"));
 const entries = catalogEntries(snapshot.csv);
 assert.equal(entries.length, Object.values(snapshot.counts).reduce((a,b)=>a+b,0));
@@ -18,6 +18,10 @@ assert.ok(paths.includes("/guide"));
 assert.equal(findEntry(entries,"fish","常駐","不存在"),null);
 assert.equal(validSegment("含/斜線"),false);
 assert.equal(validSegment(".."),false);
+assert.equal(decodeRouteSegment(encodeURIComponent("河鱸")), "河鱸");
+assert.equal(decodeRouteSegment("河鱸"), "河鱸");
+assert.equal(decodeRouteSegment("%2F"), null);
+assert.equal(decodeRouteSegment("%E5"), null);
 const fixture = Papa.unparse([
   ["類型","Level","名稱","天氣","時間","地點","地區","TRUE","第 9 欄","常駐"],
   ["魚","1","???","晴天","1","河流","","FALSE","","常駐"],

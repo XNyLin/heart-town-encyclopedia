@@ -152,6 +152,7 @@ export default function Home() {
   }, []);
   if (!root) return <div style={{padding:20,fontFamily:"sans-serif"}} role="status">
     {storageError ? "無法安全讀取本機角色資料：" + storageError + " 原始紀錄未刪除，請確認瀏覽器儲存空間後重新整理。" : "正在讀取本機角色資料…"}
+    <div style={{marginTop:8}}><a href="/catalog">圖鑑分類索引</a></div>
   </div>;
   function refreshRole(next) {
     setNotice("");
@@ -1079,6 +1080,7 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
             {catalogStatus === "fallback" && <span> · 備援資料 <button type="button" onClick={() => setLoadAttempt(n => n + 1)} style={{ background: "none", border: 0, padding: "4px", color: "#555", textDecoration: "underline", cursor: "pointer" }}>重試</button></span>}
           </div>}
           <SourceBlock />
+          <div style={{marginBottom:"6px"}}><a href="/catalog" style={{color:"#333",textUnderlineOffset:"3px"}}>分類索引</a></div>
           Powered By{" "}
           <a
             href="https://XNy.tw"

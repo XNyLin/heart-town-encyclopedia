@@ -148,7 +148,7 @@ export default function GuidePage() {
           <h3>資料顯示錯誤或有缺漏？</h3>
           <p>回到首頁最下方點「回報／補充」，選擇資料補充或錯誤回報，填寫分類、名稱與說明後送出。</p>
         </Section>
-        <footer className="guide-footer"><a className="guide-return" href="/">← 返回圖鑑</a><span>玩家自製，非官方網站｜Powered By <a href="https://XNy.tw" target="_blank" rel="noopener noreferrer">X.Ny</a></span></footer>
+        <footer className="guide-footer"><a className="guide-return" href="/">← 返回圖鑑</a><a href="/catalog">分類索引</a><span>玩家自製，非官方網站｜Powered By <a href="https://XNy.tw" target="_blank" rel="noopener noreferrer">X.Ny</a></span></footer>
       </div>
     </main>
   );

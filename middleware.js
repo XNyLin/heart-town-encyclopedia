@@ -18,4 +18,4 @@ export function middleware(request) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/", "/robots.txt", "/sitemap.xml", "/share-preview", "/migration"] };
+export const config = { matcher: ["/", "/guide", "/catalog/:path*", "/robots.txt", "/sitemap.xml", "/share-preview", "/migration"] };

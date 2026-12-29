@@ -6,9 +6,10 @@
     "start": "next start",
     "dev": "next dev",
     "test:catalog": "node scripts/test-catalog.mjs",
-    "prebuild": "npm run test:catalog && npm run test:profiles && npm run test:seo",
+    "prebuild": "npm run test:catalog && npm run test:profiles && npm run test:seo && npm run test:catch-now",
     "test:profiles": "node scripts/test-profiles.mjs",
-    "test:seo": "node scripts/test-seo.mjs"
+    "test:seo": "node scripts/test-seo.mjs",
+    "test:catch-now": "node scripts/test-catch-now.mjs"
   },
   "dependencies": {
     "google-auth-library": "^11.0.0",

@@ -36,6 +36,7 @@ import snapshot from "@/public/catalog-snapshot.json";
 import seasonSnapshot from "@/public/season-snapshot.json";
 import { validateSeasonRows, groupCatalogBySeason, getSeasonOptions, getActiveSeasonNames } from "@/lib/season-order.mjs";
 import { matchesMasteryFilter } from "@/lib/mastery-filter.mjs";
+import { CATCH_WEATHERS, matchesCatchNow } from "@/lib/catch-now.mjs";
 import { matchesCatalogKeyword } from "@/lib/catalog-search.mjs";
 import { sortRowsByHarvestTime } from "@/lib/harvest-sort.mjs";
 import { normalizeStarRecordAliases, normalizeMasteryRecordAliases, normalizeRecipeName } from "@/lib/progress-records.mjs";
@@ -183,6 +184,7 @@ export default function Home() {
 function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
   const [rows, setRows] = useState([]);
   const [seasonSchedule, setSeasonSchedule] = useState(() => seasonSnapshot.rows);
+  const [seasonStatus, setSeasonStatus] = useState("checking");
   const seasonDates = useMemo(() => validateSeasonRows(seasonSchedule), [seasonSchedule]);
   const [loading, setLoading] = useState(true);
   const [dataError, setDataError] = useState(false);
@@ -199,6 +201,9 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
   const sharedSession = useRef(false);
   const [hideFullStars, setHideFullStars] = useState(false);
   const [hideMastered, setHideMastered] = useState(false);
+  // Temporary, role-local view; never modifies the ordinary filter preferences.
+  const [catchScope, setCatchScope] = useState("off");
+  const [catchWeather, setCatchWeather] = useState("");
 
   const [keyword, setKeyword] = useState("");
   const pendingSearchScroll = useRef(false);
@@ -476,15 +481,18 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
     const timer = setTimeout(() => controller.abort(), 12000);
     fetch("/api/seasons", { cache: "no-store", signal: controller.signal })
       .then(res => { if (!res.ok) throw new Error("Season request failed"); return res.json(); })
-      .then(data => { validateSeasonRows(data.rows); if (active) setSeasonSchedule(data.rows); })
-      .catch(() => {})
+      .then(data => { validateSeasonRows(data.rows); if (active) { setSeasonSchedule(data.rows); setSeasonStatus(data.source === "snapshot" ? "fallback" : "current"); } })
+      .catch(() => { if (active) setSeasonStatus("fallback"); })
       .finally(() => clearTimeout(timer));
     return () => { active = false; clearTimeout(timer); controller.abort(); };
   }, []);
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 60 * 1000);
-    return () => clearInterval(timer);
+    const refresh = () => setNow(new Date());
+    const timer = setInterval(refresh, 15 * 1000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => { clearInterval(timer); window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); };
   }, []);
 
   useEffect(() => {
@@ -504,7 +512,9 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
   const viewLoading = loading || !filterSettingsReady || !starRecordsReady || !masteryRecordsReady;
   const latestVersion = CHANGELOG?.[0]?.version ?? "v0.0.0";
   const currentTimeInfo = useMemo(() => getCurrentTimeInfo(now), [now]);
-  const effectivePeriod = autoPeriod ? currentTimeInfo.period : manualPeriod;
+  const geographicTab = !["烹飪", "園藝", "貓", "狗"].includes(tab);
+  const catchNow = geographicTab && catchScope !== "off";
+  const effectivePeriod = autoPeriod || catchNow ? currentTimeInfo.period : manualPeriod;
   const effectivePeriodName =
     effectivePeriod === "全部" ? "全部" : getPeriodName(effectivePeriod);
 
@@ -599,18 +609,22 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
       const matchKeyword = matchesCatalogKeyword(row, debouncedKeyword, placeAliases);
       const matchTab =
         tab === "全部" ? ["魚", "蟲", "鳥", "貝"].includes(rowType) : tab === "貓" || tab === "狗" ? false : rowType === tab;
-      const matchWeather = nonGeographic || matchesWeather(rowWeather, weatherFilter);
-      const matchSeason = nonGeographic || seasonFilter === "全部" || rowSeason === seasonFilter;
+      const matchWeather = catchNow || nonGeographic || matchesWeather(rowWeather, weatherFilter);
+      const matchSeason = catchNow || nonGeographic || seasonFilter === "全部" || rowSeason === seasonFilter;
       const matchArea = nonGeographic || matchesArea(rowArea, areaFilter);
-      const matchPeriod = nonGeographic || matchesPeriod(rowPeriod, effectivePeriod);
+      const matchPeriod = catchNow || nonGeographic || matchesPeriod(rowPeriod, effectivePeriod);
       const placeFilterTargets = getPlaceFilterTargets(placeFilter);
       const matchPlace = nonGeographic || !placeFilterTargets || placeFilterTargets.includes(rowNormalizedPlace);
       const maxStars = getMaxStars(rowName);
-      const matchFullStar = hideFullStars
+      const matchFullStar = !catchNow && hideFullStars
         ? !(Number(starRecords[rowName] ?? 0) >= maxStars)
         : true;
       const masteryKey = getMasteryKey(row);
-      const matchMastery = matchesMasteryFilter(hideMastered, isMasteryEligible(row), masteryRecords[masteryKey]);
+      const matchMastery = matchesMasteryFilter(!catchNow && hideMastered, isMasteryEligible(row), masteryRecords[masteryKey]);
+      const matchCatchNow = !catchNow || matchesCatchNow(row, {
+        period: currentTimeInfo.period, weather: catchWeather, activeSeasons: activeSeasonNames, scope: catchScope,
+        ownedStars: starRecords[rowName], maxStars, masteryEligible: isMasteryEligible(row), mastered: masteryRecords[masteryKey],
+      });
 
       let matchLevel = true;
       if (rowType === "魚") {
@@ -639,6 +653,7 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
         matchLevel &&
         matchFullStar &&
         matchMastery &&
+        matchCatchNow &&
         (nonGeographic || rowPlace !== "") &&
         rowNote !== undefined
       );
@@ -647,6 +662,7 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
     return sortRowsByLevel(baseFiltered, levelSort);
   }, [
     rows,
+    catchNow, catchScope, catchWeather, activeSeasonNames, currentTimeInfo.period,
     debouncedKeyword,
     weatherFilter,
     seasonFilter,
@@ -676,6 +692,7 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
       pendingSearchScroll.current = false;
     }
     if (["烹飪","園藝","貓","狗"].includes(next)) {
+      setCatchScope("off");
       setWeatherFilter("全部");
       setSeasonFilter("全部");
       setAreaFilter("全部");
@@ -753,7 +770,16 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
     }
   }
 
+  function toggleCatchNow() {
+    if (catchNow) { setCatchScope("off"); return; }
+    setNow(new Date());
+    if (!CATCH_WEATHERS.includes(catchWeather) && CATCH_WEATHERS.includes(weatherFilter)) setCatchWeather(weatherFilter);
+    setCatchScope("all");
+  }
+
   function resetFilters() {
+    setCatchScope("off");
+    setCatchWeather("");
     showAllPeriods();
     setKeyword("");
     setDebouncedKeyword("");
@@ -766,14 +792,13 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
     setHideMastered(false);
   }
 
-  const geographicTab = !["烹飪", "園藝", "貓", "狗"].includes(tab);
   const activeFilters = [
     ...(geographicTab ? [
-      !autoPeriod && effectivePeriod !== "全部" && { key:"time", label:"時段：" + effectivePeriodName, clear:showAllPeriods },
-      weatherFilter !== "全部" && { key:"weather", label:"天氣：" + weatherFilter, clear:() => changeWeatherFilter("全部") },
+      !catchNow && !autoPeriod && effectivePeriod !== "全部" && { key:"time", label:"時段：" + effectivePeriodName, clear:showAllPeriods },
+      !catchNow && weatherFilter !== "全部" && { key:"weather", label:"天氣：" + weatherFilter, clear:() => changeWeatherFilter("全部") },
       areaFilter !== "全部" && { key:"area", label:"地區：" + areaFilter, clear:() => setAreaFilter("全部") },
       placeFilter && { key:"place", label:"地點：" + placeFilter, clear:() => setPlaceFilter("") },
-      seasonFilter !== "全部" && { key:"season", label:"季節：" + seasonFilter, clear:() => setSeasonFilter("全部") },
+      !catchNow && seasonFilter !== "全部" && { key:"season", label:"季節：" + seasonFilter, clear:() => setSeasonFilter("全部") },
     ] : []),
     keyword.trim() && { key:"keyword", label:"搜尋：" + keyword.trim(), clear:() => changeKeyword("") },
     ...[
@@ -781,8 +806,8 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
       ["鳥","觀鳥",birdLevel,HOBBY_DEFAULT_LEVELS.birdLevel,value=>changeHobbyLevels({birdLevel:value})], ["貝","海洋清潔",shellLevel,HOBBY_DEFAULT_LEVELS.shellLevel,value=>changeHobbyLevels({shellLevel:value})],
       ["烹飪","烹飪",cookingLevel,HOBBY_DEFAULT_LEVELS.cookingLevel,value=>changeHobbyLevels({cookingLevel:value})], ["園藝","園藝",gardeningLevel,HOBBY_DEFAULT_LEVELS.gardeningLevel,value=>changeHobbyLevels({gardeningLevel:value})],
     ].filter(([type,,level,max]) => level !== max && (tab === type || (tab === "全部" && ["魚","蟲","鳥","貝"].includes(type)))).map(([type,name,level,max,setter]) => ({key:type,label:name+" Lv."+level,clear:()=>setter(max)})),
-    hideFullStars && { key:"stars",label:"隱藏滿星",clear:()=>setHideFullStars(false) },
-    hideMastered && { key:"mastery",label:"隱藏精通",clear:()=>setHideMastered(false) },
+    !catchNow && hideFullStars && { key:"stars",label:"隱藏滿星",clear:()=>setHideFullStars(false) },
+    !catchNow && hideMastered && { key:"mastery",label:"隱藏精通",clear:()=>setHideMastered(false) },
   ].filter(Boolean);
 
   const seasonOptions = useMemo(() => getSeasonOptions(seasonDates, rows.filter(row => ["魚", "蟲", "鳥", "貝"].includes(row._type)).map(row => row._season), seasonFilter), [seasonDates, rows, seasonFilter]);
@@ -894,6 +919,15 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
           <>
             <ControlPanel
               currentTimeInfo={currentTimeInfo}
+               catchNow={catchNow}
+               catchScope={catchScope}
+               setCatchScope={setCatchScope}
+               catchWeather={catchWeather}
+               setCatchWeather={setCatchWeather}
+               toggleCatchNow={toggleCatchNow}
+               activeSeasonNames={activeSeasonNames}
+               seasonStatus={seasonStatus}
+               catalogStatus={catalogStatus}
               loading={viewLoading}
               dataError={dataError}
               activeFilters={activeFilters}
@@ -969,8 +1003,8 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
             >
 
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", margin: "12px 0", fontSize: "13px", color: "#555" }}>
-                <span aria-live="polite">{viewLoading ? "載入中" : dataError ? "資料讀取失敗" : `顯示 ${filteredRows.length}／${currentCategoryCount} 筆`}{geographicTab && ` · ${effectivePeriod === "全部" ? "全部時段" : effectivePeriodName + "可遇見" + (autoPeriod ? "（自動）" : "")}`}</span>
-                {geographicTab && effectivePeriod !== "全部" && <button type="button" onClick={showAllPeriods} style={{ ...chipStyle, fontSize: "12px" }}>全部時段</button>}
+                <span aria-live="polite">{viewLoading ? "載入中" : dataError ? "資料讀取失敗" : catchNow && !catchWeather ? "請選擇遊戲天氣" : `顯示 ${filteredRows.length}／${currentCategoryCount} 筆`}{geographicTab && ` · ${effectivePeriod === "全部" ? "全部時段" : effectivePeriodName + "可遇見" + (autoPeriod || catchNow ? "（自動）" : "")}`}</span>
+                {geographicTab && !catchNow && effectivePeriod !== "全部" && <button type="button" onClick={showAllPeriods} style={{ ...chipStyle, fontSize: "12px" }}>全部時段</button>}
               </div>
             {viewLoading ? (
               <section role="status" aria-busy="true" style={{ display: "grid", gap: "10px", marginTop: "12px" }}>
@@ -980,9 +1014,9 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
             ) : dataError ? <section role="alert" style={{ background: "#fff", borderRadius: "12px", padding: "20px 16px", textAlign: "center", color: "#555" }}><strong>載入失敗</strong><p style={{ fontSize: "13px" }}>連線失敗或逾時，收藏紀錄不受影響。</p><button type="button" onClick={() => { setDataError(false); setLoading(true); setSlowLoading(false); setLoadAttempt(n => n + 1); }} style={{ ...chipStyle, border: "1px solid #ddd", background: "#fff", color: "#333" }}>重試</button></section> : null}
             {!viewLoading && !dataError && filteredRows.length === 0 && (
               <section role="status" style={{ padding: "24px 16px", textAlign: "center", background: "#fff", border: "1px solid #e5e5e5", borderRadius: "12px", margin: "16px 0" }}>
-                <h2 style={{ fontSize: "17px", margin: "0 0 8px", color: "#333" }}>查無結果</h2>
-                <p style={{ fontSize: "13px", color: "#666", margin: "0 0 12px" }}>調整或重置篩選。</p>
-                <button type="button" onClick={resetFilters} style={chipStyle}>重置篩選</button>
+                <h2 style={{ fontSize: "17px", margin: "0 0 8px", color: "#333" }}>{catchNow && !catchWeather ? "請先選擇遊戲天氣" : catchNow ? "目前沒有符合條件的生物" : "查無結果"}</h2>
+                <p style={{ fontSize: "13px", color: "#666", margin: "0 0 12px" }}>{catchNow && !catchWeather ? "依遊戲內實際天氣選擇，不會自動推測。" : catchNow ? "可切換收藏目標、確認天氣與愛好等級，或移除地區／搜尋條件。" : "調整或重置篩選。"}</p>
+                <button type="button" onClick={catchNow ? toggleCatchNow : resetFilters} style={chipStyle}>{catchNow ? "返回一般圖鑑" : "重置篩選"}</button>
               </section>
             )}
 

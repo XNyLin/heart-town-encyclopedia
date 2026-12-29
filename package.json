@@ -6,10 +6,11 @@
     "start": "next start",
     "dev": "next dev",
     "test:catalog": "node scripts/test-catalog.mjs",
-    "prebuild": "npm run test:catalog && npm run test:profiles && npm run test:seo && npm run test:catch-now",
+    "prebuild": "npm run test:catalog && npm run test:profiles && npm run test:seo && npm run test:catch-now && npm run test:backup-preview",
     "test:profiles": "node scripts/test-profiles.mjs",
     "test:seo": "node scripts/test-seo.mjs",
-    "test:catch-now": "node scripts/test-catch-now.mjs"
+    "test:catch-now": "node scripts/test-catch-now.mjs",
+    "test:backup-preview": "node scripts/test-backup-preview.mjs"
   },
   "dependencies": {
     "google-auth-library": "^11.0.0",

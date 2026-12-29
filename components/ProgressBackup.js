@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { BACKUP_KEY, makeBackup, validateBackup } from "@/lib/progress-backup";
 import { BEFORE_IMPORT_KEY, readProfiles, exportProfiles, validateProfileBackup, importProfiles } from "@/lib/profiles.mjs";
 import { HOBBY_FILTER_STORAGE_KEY, storedHobbyLevels } from "@/lib/hobby-level.mjs";
+import { formatBackupPreviewTime } from "@/lib/backup-preview-time.mjs";
 
 const button = {border:"1px solid #ddd",borderRadius:8,padding:"8px 11px",background:"#fff",color:"#333",fontSize:13,cursor:"pointer"};
 const count = data=>Object.values(data.starRecords).filter(v=>v>0).length;
@@ -83,7 +84,7 @@ export default function ProgressBackup({ready,roleId,roleStore,starRecords,maste
         <strong>匯入預覽：{all?"全部角色":incoming.scope==="legacy"?"舊版備份 → 目前角色":"單角色 → 目前角色"}</strong>
         <div>目前角色：星級 {count(makeBackup(starRecords,masteryRecords))} 筆｜精通 {Object.keys(masteryRecords).length} 筆</div>
         {incoming.profiles.map(p=><div key={p.id}>{p.name}：星級 {count(p.progress)} 筆｜精通 {masterCount(p.progress)} 筆<br/><span style={{color:"#595959"}}>{hobbySummary(p.settings)}</span></div>)}
-        {incoming.exportedAt&&<div>備份時間：{incoming.exportedAt}</div>}
+        {incoming.exportedAt&&<div>備份時間（裝置本地時間）：{formatBackupPreviewTime(incoming.exportedAt) || "無法辨識"}</div>}
         <label><input type="radio" name="backupMode" checked={mode==="merge"} onChange={()=>{setMode("merge");setConfirm(false);}}/> 合併（較高星級、全部精通；匯入愛好等級，保留其他現有設定）</label>
         <label><input type="radio" name="backupMode" checked={mode==="replace"} onChange={()=>{setMode("replace");setConfirm(false);}}/> 覆蓋（{all?"替換所有角色與設定":"替換目前角色紀錄"}）</label>
         <label><input type="checkbox" checked={confirm} onChange={event=>setConfirm(event.target.checked)}/> {mode==="replace"?(all?"確認取代全部角色":"確認取代目前角色紀錄"):"確認合併"}</label>

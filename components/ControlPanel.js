@@ -6,6 +6,7 @@ import InfoPill from "@/components/ui/InfoPill";
 import ProgressShare from "@/components/ProgressShare";
 import ProgressBackup from "@/components/ProgressBackup";
 import { CHANGELOG } from "@/lib/changelog";
+import { CATCH_SCOPES } from "@/lib/catch-now.mjs";
 import { HOBBY_MAX_LEVELS, HOBBY_DEFAULT_LEVELS } from "@/lib/hobby-level.mjs";
 import {
   panelStyle,
@@ -23,6 +24,8 @@ function getCompletionPercent(owned, total) {
 
 export default function ControlPanel({
   currentTimeInfo,
+  catchNow = false, catchScope, setCatchScope, catchWeather, setCatchWeather, toggleCatchNow,
+  activeSeasonNames = new Set(), seasonStatus, catalogStatus,
   children,
   loading = false,
   dataError = false,
@@ -270,7 +273,7 @@ export default function ControlPanel({
     <div className="ht-filter-controls" style={{ display: "grid", gap: "12px", minWidth: 0 }}>
           {!nonGeographic && (
           <div style={{ display: "grid", gap: "8px", minWidth: 0 }}>
-            <div className="ht-time-weather-row" style={filterGridStyle}>
+            {!catchNow && <div className="ht-time-weather-row" style={filterGridStyle}>
               <div style={filterItemStyle}>
                 <span style={filterLabelStyle}>時段</span>
                 <select aria-label="時段" value={autoPeriod ? "auto" : manualPeriod} onChange={(e) => {
@@ -299,7 +302,7 @@ export default function ControlPanel({
                   <option value="彩虹">彩虹 🌈</option>
                 </select>
               </div>
-            </div>
+            </div>}
             {placeFilter && (
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px" }}>
                 <InfoPill label="📍地點" value={placeFilter} />
@@ -321,16 +324,16 @@ export default function ControlPanel({
             </div>
             )}
 
-            <div style={filterItemStyle}>
+            {!catchNow && <div style={filterItemStyle}>
               <span style={filterLabelStyle}>季節</span>
               <select aria-label="季節" value={seasonFilter} onChange={(e) => setSeasonFilter(e.target.value)} style={gridSelectStyle}>
                 <option value="全部">全部</option>
                 {seasonOptions.map(season => <option key={season} value={season}>{season}</option>)}
               </select>
-            </div>
+            </div>}
           </div>}
 
-          <div className="ht-hide-filter-row" style={filterGridStyle}>
+          {!catchNow && <div className="ht-hide-filter-row" style={filterGridStyle}>
             <div style={{ ...filterItemStyle, justifyContent: "flex-start", gap: "6px", whiteSpace: "nowrap", fontSize: "12px", color: "#444" }}>
               <span>隱藏滿星</span>
               <ToggleSwitch label="隱藏滿星" checked={hideFullStars} onChange={setHideFullStars} />
@@ -339,7 +342,7 @@ export default function ControlPanel({
               <span>隱藏精通</span>
               <ToggleSwitch label="隱藏精通" checked={hideMastered} onChange={setHideMastered} />
             </div>
-          </div>
+          </div>}
 
           <div style={{ minWidth: 0 }}>
             {cookingOnly ? (
@@ -363,6 +366,29 @@ export default function ControlPanel({
           </div>
         </div>
   );
+  const catchQuick = !nonGeographic && (
+    <div className="ht-catch-quick" style={{ display: "grid", gap: "6px", padding: catchNow ? "8px" : 0, border: catchNow ? "1px solid #ddd" : 0, borderRadius: "10px", background: catchNow ? "#fff" : "transparent", marginBottom: "8px" }}>
+      <div style={{ display:"flex", gap:"6px", alignItems:"center", flexWrap:"wrap" }}>
+        <button type="button" aria-pressed={catchNow} aria-controls="catch-now-options" onClick={toggleCatchNow} disabled={loading || dataError} style={{...miniChipStyle, minHeight:"36px", height:"auto", padding:"6px 10px", background:catchNow?"#111":"#fff", color:catchNow?"#fff":"#111", borderColor:catchNow?"#111":"#ddd", flex:catchNow?"1 1 auto":undefined}}>現在能抓什麼{catchNow ? " · 關閉 ×" : ""}</button>
+        {catchNow && <span style={{fontSize:"12px",color:"#444",fontVariantNumeric:"tabular-nums"}}>{currentTimeInfo.timeText} · {currentTimeInfo.periodName}</span>}
+      </div>
+      {catchNow && <div id="catch-now-options" style={{ display:"grid", gap:"6px", minWidth:0 }}>
+        <label style={{ ...filterItemStyle, fontSize:"12px",fontWeight:600,color:"#555" }}>遊戲天氣
+          <select aria-label="即時模式遊戲天氣" value={catchWeather} onChange={e=>setCatchWeather(e.target.value)} style={{...gridSelectStyle,height:"36px"}}>
+            <option value="">請選擇</option><option value="晴天">晴天 ☀️</option><option value="雨/雪">雨／雪 ☔️⛄️</option><option value="彩虹">彩虹 🌈</option>
+          </select>
+        </label>
+        <div role="group" aria-label="即時收藏目標" style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:"4px"}}>
+          {CATCH_SCOPES.map(([key,label])=><button key={key} type="button" aria-pressed={catchScope===key} onClick={()=>setCatchScope(key)} style={{ ...miniChipStyle, padding:"4px 2px", minHeight:"36px", height:"auto", fontSize:"12px", background:catchScope===key?"#111":"#fff",color:catchScope===key?"#fff":"#333",borderColor:catchScope===key?"#111":"#ddd" }}>{label}</button>)}
+        </div>
+        <div role="status" style={{fontSize:"11px",lineHeight:1.4,color:"#555"}}>
+          {catchWeather ? "天氣請依遊戲手動更新" : "先選擇遊戲內天氣"} · 常駐{[...activeSeasonNames].length ? "＋" + [...activeSeasonNames].join("、") : ""}
+          {seasonStatus === "checking" ? "（季節確認中）" : seasonStatus === "fallback" ? "（季節備援）" : ""}
+          {catalogStatus === "fallback" ? " · 圖鑑備援" : ""} · 不含事件／未確認條件
+        </div>
+      </div>}
+    </div>
+  );
   const statsAndProgress = (
     <div style={{ minWidth: 0, width: "100%", display: "grid", gap: "12px" }}>
       {dataError ? (
@@ -376,7 +402,7 @@ export default function ControlPanel({
               {tab === "全部" && <div>🐟 {fishCount} 筆｜🐞 {bugCount} 筆｜🕊 {birdCount} 筆｜🐚 {shellCount} 筆</div>}
               {cookingOnly && <div>🍽️ 烹飪 {cookingCount} 筆</div>}
               {gardeningOnly && <div>🪏 園藝 {gardeningCount} 筆</div>}
-              <div>{categoryLabel}：<strong>{filteredCount} / {categoryCount} 筆</strong></div>
+              <div>{categoryLabel}：<strong>{catchNow && !catchWeather ? "待選天氣" : filteredCount + " / " + categoryCount + " 筆"}</strong></div>
               {tab === "全部" && <div>🍽️ 烹飪 {cookingCount} 筆｜🪏 園藝 {gardeningCount} 筆</div>}
               <div style={{ fontSize: "12px", color: "#666" }}>篩選／總筆數（包含慶典／潮流季）</div>
             </div>
@@ -469,6 +495,7 @@ export default function ControlPanel({
         }
       `}</style>
       <section className="ht-control-filters" aria-label="圖鑑搜尋與篩選">
+        {catchQuick}
         <div className="ht-desktop-search" style={{ position: "relative", marginBottom: "12px" }}>
           <input aria-label="搜尋圖鑑" type="search" placeholder={cookingOnly ? "料理／食材" : gardeningOnly ? "花色／收成時間" : "名稱／地點"} value={keyword} onChange={e => setKeyword(e.target.value)} style={{ ...inputStyle, width: "100%", height: "44px", paddingRight: keyword ? "48px" : "12px" }} />
           {keyword && <button type="button" aria-label="清除搜尋" onClick={() => setKeyword("")} style={{ position: "absolute", right: 0, top: 0, width: "44px", height: "44px", borderRadius: "10px", border: 0, background: "#fff", color: "#555", fontSize: "20px", cursor: "pointer" }}>×</button>}
@@ -496,7 +523,7 @@ export default function ControlPanel({
             <a href="#report-feature" style={{ ...miniChipStyle, height: "44px", display: "inline-flex", alignItems: "center", flexShrink: 0, textDecoration: "none", boxSizing: "border-box", padding: "0 8px" }}>回報</a>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "5px", fontSize: "12px", color: "#555" }}>
-            <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:4,flex:"1 1 0",minWidth:0}}><span aria-live="polite">{loading ? "載入中…" : dataError ? "讀取失敗" : `${filteredCount}／${categoryCount} 筆`} · </span>{activeFilters.length ? filterChips : <span>無額外篩選</span>}</div>
+            <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:4,flex:"1 1 0",minWidth:0}}><span aria-live="polite">{loading ? "載入中…" : dataError ? "讀取失敗" : catchNow && !catchWeather ? "待選天氣" : `${filteredCount}／${categoryCount} 筆`} · </span>{activeFilters.length ? filterChips : <span>無額外篩選</span>}</div>
             <button type="button" disabled={!backupReady} onClick={openTopBackup} aria-haspopup="dialog" style={{ ...miniChipStyle, minHeight: "44px", fontSize: "12px", padding: "0 6px", flexShrink: 0 }}>備份／換機</button>
             {activeFilters.length > 0 && <button type="button" onClick={resetFilters} style={{ border: 0, background: "transparent", color: "#444", fontSize: "12px", padding: "6px 8px", flexShrink: 0, whiteSpace: "nowrap", cursor: "pointer" }}>重置</button>}
           </div>

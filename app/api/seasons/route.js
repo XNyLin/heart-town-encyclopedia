@@ -18,6 +18,6 @@ const readSeasons=unstable_cache(async()=>{
 },["heartopia-season-schedule-v1"],{revalidate:300});
 export async function GET(){
   headers();
-  try{return Response.json(await readSeasons(),{headers:{"Cache-Control":"no-store"}});}
-  catch(error){console.warn("Season refresh unavailable:",error.message);return Response.json(snapshot,{headers:{"Cache-Control":"no-store"}});}
+  try{return Response.json({...await readSeasons(), source:"current"},{headers:{"Cache-Control":"no-store"}});}
+  catch(error){console.warn("Season refresh unavailable:",error.message);return Response.json({...snapshot, source:"snapshot"},{headers:{"Cache-Control":"no-store"}});}
 }

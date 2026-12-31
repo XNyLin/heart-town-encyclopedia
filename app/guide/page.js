@@ -119,7 +119,7 @@ export default function GuidePage() {
             <li>上方進度條顯示目前角色的已達成數／成就總數，不受搜尋或狀態篩選影響，並與圖鑑星級進度分開統計。</li>
           </ol>
           <div className="guide-note">成就紀錄需要手動勾選，儲存於目前瀏覽器的目前角色，不會自動讀取遊戲帳號。可透過 JSON 備份保留紀錄。</div>
-          <p>只想查閱成就條件，也可開啟<a href="/catalog/achievement">成就圖鑑索引</a>；若要記錄達成進度，請<a href="/?cat=achievement">開啟成就圖鑑工具</a>。</p>
+          <p>也可以直接開啟<a href="/achievements">成就圖鑑</a>，查閱條件及記錄目前角色的達成進度。</p>
         </Section>
         <Section id="roles" title="一機多號">
           <p>首頁標題下方的「角色」選單可在同一個瀏覽器管理多個遊戲角色。每個角色的星級、精通、成就達成紀錄及篩選設定各自獨立。</p>

@@ -2,7 +2,7 @@ import { SITE_ORIGIN, SITE_TITLE, SITE_SHARE_DESCRIPTION } from "@/lib/site-url"
 
 export const metadata = {
   title: SITE_TITLE,
-  description: "心動小鎮 Heartopia 圖鑑：魚、蟲、鳥、貝、烹飪、園藝查詢。依時段、天氣、地區與等級篩選，記錄星級、精通。",
+  description: "心動小鎮 Heartopia 圖鑑：魚、蟲、鳥、貝、烹飪、園藝、成就查詢。依條件篩選，記錄星級、精通及成就達成進度。",
   alternates: { canonical: SITE_ORIGIN + "/" },
   robots: { index: true, follow: true },
   metadataBase: new URL(SITE_ORIGIN),

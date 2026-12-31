@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import Papa from "papaparse";
-import { catalogEntries, CATEGORIES, entryPath, findEntry, sitemapPaths, validSegment, decodeRouteSegment, homeFilterPath, detailDescription } from "../lib/catalog-seo.mjs";
+import { catalogEntries, CATEGORIES, INDEX_CATEGORIES, entryPath, findEntry, sitemapPaths, validSegment, decodeRouteSegment, homeFilterPath, detailDescription } from "../lib/catalog-seo.mjs";
 const snapshot = JSON.parse(readFileSync(new URL("../public/catalog-snapshot.json", import.meta.url), "utf8"));
 const entries = catalogEntries(snapshot.csv);
 assert.equal(entries.length, Object.values(snapshot.counts).reduce((a,b)=>a+b,0));
@@ -12,8 +12,10 @@ for (const e of entries) {
   assert.ok(e.variants.every(fields=>fields.some(([key])=>key==="愛好等級")));
 }
 const paths = sitemapPaths(entries);
-assert.equal(paths.length, entries.length+9);
-for(const c of CATEGORIES) assert.ok(paths.includes("/catalog/"+c.slug));
+assert.equal(paths.length, entries.length+3+INDEX_CATEGORIES.length);
+for(const c of INDEX_CATEGORIES) assert.ok(paths.includes("/catalog/"+c.slug));
+assert.ok(paths.includes("/catalog/achievement"));
+assert.equal(new URL("https://heartopia.xny.tw"+homeFilterPath("achievement")).searchParams.get("cat"),"achievement");
 assert.ok(paths.includes("/guide"));
 assert.equal(findEntry(entries,"fish","常駐","不存在"),null);
 assert.equal(validSegment("含/斜線"),false);

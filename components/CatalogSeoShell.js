@@ -1,5 +1,5 @@
 import { SITE_TITLE } from "@/lib/site-url";
-import { CATEGORIES, categoryPath } from "@/lib/catalog-seo.mjs";
+import { INDEX_CATEGORIES, categoryPath } from "@/lib/catalog-seo.mjs";
 
 export default function CatalogSeoShell({ children, active }) {
   return (
@@ -32,7 +32,7 @@ export default function CatalogSeoShell({ children, active }) {
         <header className="seo-top"><a href="/">{SITE_TITLE}</a><a href="/guide">使用教學</a></header>
         <nav className="seo-nav" aria-label="圖鑑分類索引">
           <a href="/catalog" aria-current={active ? undefined : "page"}>分類索引</a>
-          {CATEGORIES.map(c => <a key={c.slug} href={categoryPath(c.slug)} aria-current={active===c.slug ? "page" : undefined}>{c.title}</a>)}
+          {INDEX_CATEGORIES.map(c => <a key={c.slug} href={categoryPath(c.slug)} aria-current={active===c.slug ? "page" : undefined}>{c.title}</a>)}
         </nav>
         {children}
         <footer className="seo-footer">非官方｜圖鑑資料由 X.Ny 於遊戲內核對與整理 · <a href="/">返回圖鑑工具</a></footer>

@@ -1,4 +1,4 @@
-import Home from "@/components/CatalogHome";
+import AchievementPage from "@/components/AchievementPage";
 import { seoMetadata } from "@/lib/catalog-seo-server";
 import { ACHIEVEMENTS } from "@/lib/achievements.mjs";
 import { getCachedAchievements } from "@/lib/achievement-server";
@@ -16,5 +16,5 @@ export default async function AchievementsPage() {
     const result = await getCachedAchievements();
     if (Array.isArray(result.records) && result.records.length) records = result.records;
   } catch { /* Keep public achievement content available using the bundled snapshot. */ }
-  return <Home achievementPage initialAchievements={records} />;
+  return <AchievementPage initialCatalog={records} />;
 }

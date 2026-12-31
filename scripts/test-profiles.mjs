@@ -121,8 +121,11 @@ import { ACHIEVEMENTS, ACHIEVEMENT_KEY, parseAchievementRecords, updateAchieveme
 import { readPublicFilters, publicFilterQuery } from "../lib/share-filters.js";
 assert.equal(ACHIEVEMENTS.length,78);
 assert.equal(new Set(ACHIEVEMENTS.map(a=>a.id)).size,78);
-assert.equal(ACHIEVEMENTS.filter(a=>a.hint).length,11);
-assert.ok(ACHIEVEMENTS.every(a=>a.name && a.condition && a.title));
+assert.equal(ACHIEVEMENTS.filter(a=>a.hint).length,22);
+assert.ok(ACHIEVEMENTS.every(a=>a.name && a.condition && a.title && !Object.hasOwn(a,"category")));
+assert.equal(ACHIEVEMENTS[9].name,"海釣大滿貫");
+assert.equal(ACHIEVEMENTS[9].id,"a069");
+assert.equal(ACHIEVEMENTS[12].id,"a070");
 const aStore=roleStorage(storage,"default"), bStore=roleStorage(storage,"role2");
 const toggle=(role,id,checked)=>role.setItem(ACHIEVEMENT_KEY,JSON.stringify(updateAchievementRecord(parseAchievementRecords(role.getItem(ACHIEVEMENT_KEY)),id,checked)));
 toggle(aStore,"a001",true);
@@ -154,3 +157,23 @@ const shareState=readPublicFilters("?cat=achievement&time=auto");
 assert.equal(shareState.tab,"成就");
 assert.equal(publicFilterQuery(shareState).get("cat"),"achievement");
 console.log("Achievement catalog, role isolation, check/uncheck, backup merge/replace, legacy compatibility and URL passed.");
+
+// Live sheet parsing preserves the published order and all historical IDs.
+const {parseAchievementSheet}=await import("../lib/achievement-sheet.mjs");
+const Papa=(await import("papaparse")).default;
+const sheetRows=ACHIEVEMENTS.map(({name,condition,title,hint})=>({name,method:condition,title,hint:hint||""}));
+const csvOf=rows=>Papa.unparse(rows,{columns:["name","method","title","hint"]});
+assert.deepEqual(parseAchievementSheet(csvOf(sheetRows)),ACHIEVEMENTS);
+const reversed=parseAchievementSheet(csvOf([...sheetRows].reverse()));
+assert.deepEqual(reversed, [...ACHIEVEMENTS].reverse());
+const extra={name:"測試新成就",method:"測試條件",title:"測試稱號",hint:""};
+const extended=parseAchievementSheet(csvOf([extra,...sheetRows]));
+const extraId=extended[0].id;
+assert.match(extraId,/^n[0-9a-f]{32}$/);
+assert.equal(parseAchievementSheet(csvOf([...sheetRows,extra])).at(-1).id,extraId);
+assert.deepEqual(parseAchievementRecords(JSON.stringify(updateAchievementRecord({a069:true},extraId,true,extended))),{a069:true,[extraId]:true});
+assert.deepEqual(updateAchievementRecord({a069:true},extraId,true,extended),{a069:true,[extraId]:true});
+assert.throws(()=>parseAchievementSheet(csvOf([sheetRows[0],...sheetRows])));
+assert.throws(()=>parseAchievementSheet(csvOf(sheetRows.slice(0,5))));
+assert.throws(()=>parseAchievementSheet("name,method,title\n測試,達成,稱號"));
+console.log("Achievement Google Sheet parser, row order, stable IDs, new entries and malformed-source protection passed.");

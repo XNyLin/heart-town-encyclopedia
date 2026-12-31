@@ -4,14 +4,15 @@ import { useEffect, useState } from "react";
 import { ACHIEVEMENTS, ACHIEVEMENT_KEY, parseAchievementRecords, updateAchievementRecord } from "@/lib/achievements.mjs";
 import { panelStyle, miniChipStyle, inputStyle, selectStyle } from "@/styles/bioStyles";
 
-export default function AchievementGallery({ roleStore }) {
+export default function AchievementGallery({ roleStore, initialCatalog = ACHIEVEMENTS }) {
   const [initial] = useState(() => {
+    if (!roleStore) return { records: {}, error: "" };
     try { return { records: parseAchievementRecords(roleStore.getItem(ACHIEVEMENT_KEY)), error: "" }; }
     catch { return { records: {}, error: "成就紀錄讀取異常；原始紀錄未變更。" }; }
   });
   const [records, setRecords] = useState(initial.records);
   const [error, setError] = useState(initial.error);
-  const [catalog, setCatalog] = useState(ACHIEVEMENTS);
+  const [catalog, setCatalog] = useState(initialCatalog);
   const [source, setSource] = useState("loading");
   useEffect(() => {
     const controller = new AbortController();
@@ -36,7 +37,7 @@ export default function AchievementGallery({ roleStore }) {
   );
 
   function toggle(id, checked) {
-    if (initial.error) return;
+    if (!roleStore || initial.error) return;
     try {
       // Read current scoped data before committing; never overwrite an invalid record.
       const next = updateAchievementRecord(parseAchievementRecords(roleStore.getItem(ACHIEVEMENT_KEY)), id, checked, catalog);
@@ -78,7 +79,7 @@ export default function AchievementGallery({ roleStore }) {
       <div className="ht-achievement-list">
         {visible.map(row=><div key={row.id} className="ht-achievement-row" style={{background:records[row.id]===true?"#f5f5f5":"transparent"}}>
               <label style={{display:"flex",alignItems:"center",justifyContent:"center",width:36,minHeight:44,cursor:initial.error?"default":"pointer"}}>
-                <input type="checkbox" aria-label={row.name+" 已達成"} checked={records[row.id]===true} disabled={Boolean(initial.error)} onChange={e=>toggle(row.id,e.target.checked)} style={{width:21,height:21,accentColor:"#111",cursor:"pointer",margin:0}} />
+                <input type="checkbox" aria-label={row.name+" 已達成"} checked={records[row.id]===true} disabled={!roleStore || Boolean(initial.error)} onChange={e=>toggle(row.id,e.target.checked)} style={{width:21,height:21,accentColor:"#111",cursor:"pointer",margin:0}} />
               </label>
               <div style={{minWidth:0,overflowWrap:"anywhere"}}>
                 <strong style={{fontSize:15,color:"#111",lineHeight:1.5}}>{row.name}</strong>

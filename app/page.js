@@ -143,7 +143,7 @@ function parseCatalogRows(csvText) {
     });
 }
 
-export default function Home() {
+export default function Home({ achievementPage = false, initialAchievements } = {}) {
   const [root, setRoot] = useState(null);
   const [revision, setRevision] = useState(0);
   const [error, setError] = useState("");
@@ -153,9 +153,17 @@ export default function Home() {
     try { setRoot(readProfiles(window.localStorage)); }
     catch (err) { setStorageError(err.message || "角色資料讀取失敗。"); }
   }, []);
+  if (!root && achievementPage) return <main style={{minHeight:"100vh",background:"#f7f7f7",padding:"20px 12px",fontFamily:"sans-serif"}}>
+    <div style={{maxWidth:1000,margin:"auto"}}>
+      <h1 style={{fontSize:28,margin:"0 0 10px"}}>心動小鎮成就圖鑑</h1>
+      <p><a href="/">返回圖鑑</a> · <a href="/guide#achievements">使用教學</a> · <a href="/catalog">分類索引</a></p>
+      <p role="status">{storageError ? "無法安全讀取本機角色資料；原始紀錄未變更。" : "正在讀取本機角色資料…"}</p>
+      <AchievementGallery roleStore={null} initialCatalog={initialAchievements} />
+    </div>
+  </main>;
   if (!root) return <div style={{padding:20,fontFamily:"sans-serif"}} role="status">
     {storageError ? "無法安全讀取本機角色資料：" + storageError + " 原始紀錄未刪除，請確認瀏覽器儲存空間後重新整理。" : "正在讀取本機角色資料…"}
-    <div style={{marginTop:8}}><a href="/catalog">圖鑑分類索引</a></div>
+    <div style={{marginTop:8}}><a href="/catalog">圖鑑分類索引</a> · <a href="/achievements">成就圖鑑</a></div>
   </div>;
   function refreshRole(next) {
     setNotice("");
@@ -176,14 +184,14 @@ export default function Home() {
     setItem(key,value){try{scoped.setItem(key,value);}catch(err){setStorageError("本機儲存失敗，請先備份目前進度。");throw err;}},
     removeItem:key=>scoped.removeItem(key),
   };
-  return <CatalogHome key={root.activeId+":"+revision} roleId={root.activeId} roleStore={roleStore}
+  return <CatalogHome key={root.activeId+":"+revision} roleId={root.activeId} roleStore={roleStore} achievementPage={achievementPage} initialAchievements={initialAchievements}
     roleHeader={<><ProfileManager profiles={root.profiles} activeId={root.activeId} onChange={manage} onError={setError} storageError={storageError}/>
     {(error||storageError)&&<p role="alert" style={{fontSize:12,color:"#a22"}}>{storageError||error}</p>}
     {notice&&<p role="status" style={{fontSize:12,color:"#276738"}}>{notice}</p>}</>}
     onProfileImport={next=>{refreshRole(next);setNotice("匯入完成，已保留操作前備份。");}} />;
 }
 
-function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
+function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport, achievementPage, initialAchievements }) {
   const [rows, setRows] = useState([]);
   const [seasonSchedule, setSeasonSchedule] = useState(() => seasonSnapshot.rows);
   const [seasonStatus, setSeasonStatus] = useState("checking");
@@ -224,7 +232,7 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
   const [gardeningLevel, setGardeningLevel] = useState(HOBBY_DEFAULT_LEVELS.gardeningLevel);
   const [showAdvanced, setShowAdvanced] = useState(false);
 
-  const [tab, setTab] = useState("全部");
+  const [tab, setTab] = useState(achievementPage ? "成就" : "全部");
   const [levelSort, setLevelSort] = useState("none");
   const [harvestSort, setHarvestSort] = useState("none");
   const [now, setNow] = useState(new Date());
@@ -298,7 +306,7 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
       const storedHobbyOpen = roleStore.getItem(HOBBY_LEVELS_OPEN_STORAGE_KEY);
       if (storedHobbyOpen !== null) setShowAdvanced(storedHobbyOpen === "true");
       const ownQuery = window.history.state?.heartTownRoleQuery;
-      const shared = ownQuery?.id===roleId && ownQuery?.search===window.location.search
+      const shared = achievementPage || (ownQuery?.id===roleId && ownQuery?.search===window.location.search)
         ? null : readPublicFilters(window.location.search);
       if (shared) {
         sharedSession.current = true;
@@ -329,7 +337,7 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
         if (parsed.publicFilters) {
           const filters = readPublicFilters(parsed.publicFilters);
           if (filters) {
-            setTab(filters.tab); setAreaFilter(filters.areaFilter); setPlaceFilter(filters.placeFilter);
+            if (!achievementPage) setTab(filters.tab); setAreaFilter(filters.areaFilter); setPlaceFilter(filters.placeFilter);
             setKeyword(filters.keyword); setDebouncedKeyword(filters.keyword);
             setAutoPeriod(filters.autoPeriod); setManualPeriod(filters.manualPeriod);
           }
@@ -370,7 +378,7 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
   }, [hideFullStars, hideMastered, filterSettingsReady]);
 
   useEffect(() => {
-    if (!filterSettingsReady || sharedSession.current) return;
+    if (!filterSettingsReady || sharedSession.current || achievementPage) return;
     try {
       roleStore.setItem(
         FILTER_SETTINGS_STORAGE_KEY,
@@ -408,7 +416,7 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
   ]);
 
   useEffect(() => {
-    if (!filterSettingsReady) return;
+    if (!filterSettingsReady || achievementPage) return;
     const query = publicFilterQuery({ tab, weatherFilter, seasonFilter, areaFilter, placeFilter, keyword, autoPeriod, manualPeriod, fishLevel, bugLevel, birdLevel, shellLevel, cookingLevel, gardeningLevel });
     const url = new URL(window.location.href);
     url.search = query.toString();
@@ -687,6 +695,12 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
 
   function changeTab(next) {
     if (next === tab) return;
+    if (next === "成就") { window.location.assign("/achievements"); return; }
+    if (achievementPage) {
+      const query = publicFilterQuery({tab:next,weatherFilter:"全部",seasonFilter:"全部",areaFilter:"全部",placeFilter:"",keyword:"",autoPeriod:true,manualPeriod:"全部",fishLevel,bugLevel,birdLevel,shellLevel,cookingLevel,gardeningLevel});
+      window.location.assign("/?" + query.toString());
+      return;
+    }
     const domain = type => ["烹飪","園藝","成就","貓","狗"].includes(type) ? type : "生物";
     if (domain(next) !== domain(tab)) {
       setKeyword("");
@@ -833,7 +847,7 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
           '-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif',
       }}
     >
-      <style>{`.ht-page :is(button,a,input,select,summary):focus-visible { outline: 2px solid #1565c0 !important; outline-offset: 2px; } @media (max-width: 768px) { .ht-page { padding: 10px 12px 24px !important; } .ht-header { margin-bottom: 6px !important; } .ht-header-title { gap: 4px 8px !important; margin-bottom: 4px !important; } .ht-heading { font-size: 24px !important; } .ht-intro { font-size: 12px !important; line-height: 1.45 !important; } .ht-tab-wrap { margin-bottom: 6px !important; } .ht-tab-strip { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px !important; overflow: visible !important; padding-bottom: 0 !important; } .ht-tab-item { display: block !important; min-width: 0; } .ht-tab-item button { width: 100%; padding: 7px 2px !important; font-size: 12px !important; min-height: 36px; white-space: nowrap; } .ht-tab-divider { display: none; } .ht-tab-item--achievement { display:flex !important; gap:2px !important; } .ht-tab-item--achievement button { flex:1; width:auto; min-width:0; } .ht-tab-item--achievement .ht-tab-divider { display:inline; flex-shrink:0; font-size:10px !important; } }`}</style>
+      <style>{`.ht-page :is(button,a,input,select,summary):focus-visible { outline: 2px solid #1565c0 !important; outline-offset: 2px; } @media (max-width: 768px) { .ht-page { padding: 10px 12px 24px !important; } .ht-header { margin-bottom: 6px !important; } .ht-header-title { gap: 4px 8px !important; margin-bottom: 4px !important; } .ht-heading { font-size: 24px !important; } .ht-intro { font-size: 12px !important; line-height: 1.45 !important; } .ht-tab-wrap { margin-bottom: 6px !important; } .ht-tab-strip { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px !important; overflow: visible !important; padding-bottom: 0 !important; } .ht-tab-item { display: block !important; min-width: 0; } .ht-tab-item :is(button,a) { width: 100%; padding: 7px 2px !important; font-size: 12px !important; min-height: 36px; white-space: nowrap; } .ht-tab-divider { display: none; } .ht-tab-item--achievement { display:flex !important; gap:2px !important; } .ht-tab-item--achievement :is(button,a) { flex:1; width:auto; min-width:0; } .ht-tab-item--achievement .ht-tab-divider { display:inline; flex-shrink:0; font-size:10px !important; } }`}</style>
       <div style={{ maxWidth: "1000px", width: "100%", margin: "0 auto" }}>
         <header className="ht-header" style={{ marginBottom: "20px" }}>
           <div className="ht-header-title" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px 12px", marginBottom: "10px" }}>
@@ -850,10 +864,10 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
                 overflowWrap: "anywhere",
               }}
             >
-              {SITE_TITLE}
+              {achievementPage ? "心動小鎮成就圖鑑" : SITE_TITLE}
             </h1>
             <div style={{ display: "grid", gap: "3px", flexShrink: 0, justifyItems: "start" }}>
-              <a href="/guide" style={{ fontSize: "13px", fontWeight: 600, lineHeight: "20px", color: "#333", textDecoration: "underline", textUnderlineOffset: "3px", whiteSpace: "nowrap" }}>使用教學</a>
+              <a href={achievementPage ? "/guide#achievements" : "/guide"} style={{ fontSize: "13px", fontWeight: 600, lineHeight: "20px", color: "#333", textDecoration: "underline", textUnderlineOffset: "3px", whiteSpace: "nowrap" }}>使用教學</a>
               <a href="/changelog" aria-label={`更新日誌 ${latestVersion}`} style={{ fontSize: isMobile ? "12px" : "14px", color: "#666", lineHeight: 1.2, whiteSpace: "nowrap", textDecoration: "underline", textUnderlineOffset: "3px" }}>{latestVersion}</a>
             </div>
           </div>
@@ -867,7 +881,7 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
               lineHeight: 1.6,
             }}
           >
-            {SITE_SUBTITLE}
+            {achievementPage ? "查詢成就解鎖條件並記錄目前角色的達成進度。" : SITE_SUBTITLE}
           </p>
 
           {roleHeader}
@@ -883,6 +897,8 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
             >
               {types.map((type) => {
                 const active = tab === type;
+                const isAchievement = type === "成就";
+                const TabControl = isAchievement ? "a" : "button";
                 const showDivider = type === "全部" || type === "貝" || type === "園藝" || type === "成就";
                 return (
                   <div
@@ -890,19 +906,18 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
                     className={`ht-tab-item${type === "成就" ? " ht-tab-item--achievement" : ""}`}
                     style={{ display: "inline-flex", alignItems: "center", gap: "8px", flexShrink: 0 }}
                   >
-                    <button type="button"
-                      onClick={() => changeTab(type)}
-                      aria-pressed={active}
+                    <TabControl {...(isAchievement ? { href:"/achievements", "aria-current":active ? "page" : undefined } : { type:"button", onClick:()=>changeTab(type), "aria-pressed":active })}
                       style={{
                         whiteSpace: "nowrap",
                         ...chipStyle,
+                        ...(isAchievement ? {textDecoration:"none",boxSizing:"border-box",display:"inline-flex",alignItems:"center",justifyContent:"center"} : {}),
                         background: active ? "#111" : "#f1f1f1",
                         color: active ? "#fff" : "#333",
                         border: active ? "1px solid #111" : "1px solid #e5e5e5",
                       }}
                     >
                       {TAB_LABELS[type]}
-                    </button>
+                    </TabControl>
                     {showDivider && (
                       <span className="ht-tab-divider" aria-hidden="true" style={{ color: "#767676", fontSize: "18px", fontWeight: 600 }}>｜</span>
                     )}
@@ -914,7 +929,7 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
         </div>
 
         {tab === "成就" ? (
-          <AchievementGallery roleStore={roleStore} />
+          <AchievementGallery roleStore={roleStore} initialCatalog={initialAchievements} />
         ) : tab === "貓" ? (
           <CatGallery />
         ) : tab === "狗" ? (

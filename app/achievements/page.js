@@ -1,4 +1,4 @@
-import Home from "../page";
+import Home from "@/components/CatalogHome";
 import { seoMetadata } from "@/lib/catalog-seo-server";
 import { ACHIEVEMENTS } from "@/lib/achievements.mjs";
 import { getCachedAchievements } from "@/lib/achievement-server";

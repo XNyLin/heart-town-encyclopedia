@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import CatGallery from "@/components/CatGallery";
 import DogGallery from "@/components/DogGallery";
+import AchievementGallery from "@/components/AchievementGallery";
 import ControlPanel from "@/components/ControlPanel";
 import ProfileManager from "@/components/ProfileManager";
 import { readProfiles, roleStorage, changeRole } from "@/lib/profiles.mjs";
@@ -45,7 +46,7 @@ import { validateCatalogPayload, normalizeCatalogType, isPendingCatalogLocation 
 
 const CATALOG_CACHE_KEY = "heartTownCatalogCacheV2";
 
-const TOP_TAB_ROWS = [["全部", "魚", "蟲", "鳥", "貝", "烹飪", "園藝", "貓", "狗"]];
+const TOP_TAB_ROWS = [["全部", "魚", "蟲", "鳥", "貝", "烹飪", "園藝", "成就", "貓", "狗"]];
 
 const TAB_LABELS = {
   全部: "全部生物",
@@ -55,6 +56,7 @@ const TAB_LABELS = {
   貝: "🐚 貝",
   烹飪: "🍽️烹飪",
   園藝: "🪏園藝",
+  成就: "🏆 成就",
   貓: "🐱 貓",
   狗: "🐶 狗",
 };
@@ -512,7 +514,7 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
   const viewLoading = loading || !filterSettingsReady || !starRecordsReady || !masteryRecordsReady;
   const latestVersion = CHANGELOG?.[0]?.version ?? "v0.0.0";
   const currentTimeInfo = useMemo(() => getCurrentTimeInfo(now), [now]);
-  const geographicTab = !["烹飪", "園藝", "貓", "狗"].includes(tab);
+  const geographicTab = !["烹飪", "園藝", "成就", "貓", "狗"].includes(tab);
   const catchNow = geographicTab && catchScope !== "off";
   const effectivePeriod = autoPeriod || catchNow ? currentTimeInfo.period : manualPeriod;
   const effectivePeriodName =
@@ -608,7 +610,7 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
       const placeAliases = Object.entries(PLACE_GROUPS).filter(([group, places]) => rowNormalizedPlace === group || places.includes(rowNormalizedPlace)).map(([group]) => group);
       const matchKeyword = matchesCatalogKeyword(row, debouncedKeyword, placeAliases);
       const matchTab =
-        tab === "全部" ? ["魚", "蟲", "鳥", "貝"].includes(rowType) : tab === "貓" || tab === "狗" ? false : rowType === tab;
+        tab === "全部" ? ["魚", "蟲", "鳥", "貝"].includes(rowType) : ["成就","貓","狗"].includes(tab) ? false : rowType === tab;
       const matchWeather = catchNow || nonGeographic || matchesWeather(rowWeather, weatherFilter);
       const matchSeason = catchNow || nonGeographic || seasonFilter === "全部" || rowSeason === seasonFilter;
       const matchArea = nonGeographic || matchesArea(rowArea, areaFilter);
@@ -685,13 +687,13 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
 
   function changeTab(next) {
     if (next === tab) return;
-    const domain = type => ["烹飪","園藝","貓","狗"].includes(type) ? type : "生物";
+    const domain = type => ["烹飪","園藝","成就","貓","狗"].includes(type) ? type : "生物";
     if (domain(next) !== domain(tab)) {
       setKeyword("");
       setDebouncedKeyword("");
       pendingSearchScroll.current = false;
     }
-    if (["烹飪","園藝","貓","狗"].includes(next)) {
+    if (["烹飪","園藝","成就","貓","狗"].includes(next)) {
       setCatchScope("off");
       setWeatherFilter("全部");
       setSeasonFilter("全部");
@@ -831,7 +833,7 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
           '-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif',
       }}
     >
-      <style>{`.ht-page :is(button,a,input,select,summary):focus-visible { outline: 2px solid #1565c0 !important; outline-offset: 2px; } @media (max-width: 768px) { .ht-page { padding: 10px 12px 24px !important; } .ht-header { margin-bottom: 6px !important; } .ht-header-title { gap: 4px 8px !important; margin-bottom: 4px !important; } .ht-heading { font-size: 24px !important; } .ht-intro { font-size: 12px !important; line-height: 1.45 !important; } .ht-tab-wrap { margin-bottom: 6px !important; } .ht-tab-strip { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px !important; overflow: visible !important; padding-bottom: 0 !important; } .ht-tab-item { display: block !important; min-width: 0; } .ht-tab-item button { width: 100%; padding: 7px 2px !important; font-size: 12px !important; min-height: 36px; white-space: nowrap; } .ht-tab-divider { display: none; } }`}</style>
+      <style>{`.ht-page :is(button,a,input,select,summary):focus-visible { outline: 2px solid #1565c0 !important; outline-offset: 2px; } @media (max-width: 768px) { .ht-page { padding: 10px 12px 24px !important; } .ht-header { margin-bottom: 6px !important; } .ht-header-title { gap: 4px 8px !important; margin-bottom: 4px !important; } .ht-heading { font-size: 24px !important; } .ht-intro { font-size: 12px !important; line-height: 1.45 !important; } .ht-tab-wrap { margin-bottom: 6px !important; } .ht-tab-strip { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px !important; overflow: visible !important; padding-bottom: 0 !important; } .ht-tab-item { display: block !important; min-width: 0; } .ht-tab-item button { width: 100%; padding: 7px 2px !important; font-size: 12px !important; min-height: 36px; white-space: nowrap; } .ht-tab-divider { display: none; } .ht-tab-item--achievement { display:flex !important; gap:2px !important; } .ht-tab-item--achievement button { flex:1; width:auto; min-width:0; } .ht-tab-item--achievement .ht-tab-divider { display:inline; flex-shrink:0; font-size:10px !important; } }`}</style>
       <div style={{ maxWidth: "1000px", width: "100%", margin: "0 auto" }}>
         <header className="ht-header" style={{ marginBottom: "20px" }}>
           <div className="ht-header-title" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px 12px", marginBottom: "10px" }}>
@@ -881,11 +883,11 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
             >
               {types.map((type) => {
                 const active = tab === type;
-                const showDivider = type === "全部" || type === "貝" || type === "園藝";
+                const showDivider = type === "全部" || type === "貝" || type === "園藝" || type === "成就";
                 return (
                   <div
                     key={type}
-                    className="ht-tab-item"
+                    className={`ht-tab-item${type === "成就" ? " ht-tab-item--achievement" : ""}`}
                     style={{ display: "inline-flex", alignItems: "center", gap: "8px", flexShrink: 0 }}
                   >
                     <button type="button"
@@ -911,7 +913,9 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
           ))}
         </div>
 
-        {tab === "貓" ? (
+        {tab === "成就" ? (
+          <AchievementGallery roleStore={roleStore} />
+        ) : tab === "貓" ? (
           <CatGallery />
         ) : tab === "狗" ? (
           <DogGallery setTab={changeTab} />

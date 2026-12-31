@@ -854,7 +854,7 @@ function CatalogHome({ roleId, roleStore, roleHeader, onProfileImport }) {
             </h1>
             <div style={{ display: "grid", gap: "3px", flexShrink: 0, justifyItems: "start" }}>
               <a href="/guide" style={{ fontSize: "13px", fontWeight: 600, lineHeight: "20px", color: "#333", textDecoration: "underline", textUnderlineOffset: "3px", whiteSpace: "nowrap" }}>使用教學</a>
-              <span style={{ fontSize: isMobile ? "12px" : "14px", color: "#666", lineHeight: 1.2, whiteSpace: "nowrap" }}>{latestVersion}</span>
+              <a href="/changelog" aria-label={`更新日誌 ${latestVersion}`} style={{ fontSize: isMobile ? "12px" : "14px", color: "#666", lineHeight: 1.2, whiteSpace: "nowrap", textDecoration: "underline", textUnderlineOffset: "3px" }}>{latestVersion}</a>
             </div>
           </div>
           <ShareButton />

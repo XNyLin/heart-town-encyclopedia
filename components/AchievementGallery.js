@@ -89,7 +89,7 @@ export default function AchievementGallery({ roleStore }) {
             </div>)}
         {!visible.length && <p style={{textAlign:"center",color:"#666",padding:"20px 0"}}>查無符合條件的成就</p>}
       </div>
-      <p style={{fontSize:12,color:"#666",lineHeight:1.6,margin:"16px 0 0"}}>資料：{source==="sheet"?"Google Sheets":source==="loading"?"載入最新資料中":"內建備份（暫時無法更新）"}；提示參考 <a href="https://guide.ludens.com.tw/heartopia/achievements/" target="_blank" rel="noopener noreferrer" style={{color:"#444"}}>攻略資料站</a>、<a href="https://tidebell.com/zhHant/achievements" target="_blank" rel="noopener noreferrer" style={{color:"#444"}}>Tidebell</a>。勾選紀錄僅儲存在目前角色。</p>
+      <p style={{fontSize:12,color:"#666",lineHeight:1.6,margin:"16px 0 0"}}>{source==="loading"?"載入最新資料中；":source==="snapshot"?"暫時無法更新，顯示最近可用資料；":""}提示參考 <a href="https://guide.ludens.com.tw/heartopia/achievements/" target="_blank" rel="noopener noreferrer" style={{color:"#444"}}>攻略資料站</a>、<a href="https://tidebell.com/zhHant/achievements" target="_blank" rel="noopener noreferrer" style={{color:"#444"}}>Tidebell</a>。勾選紀錄僅儲存在目前角色。</p>
     </section>
   );
 }

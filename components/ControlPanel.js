@@ -16,6 +16,17 @@ import {
   miniChipStyle,
 } from "@/styles/bioStyles";
 
+// Group newest-first releases into one entry per date, matching the public log.
+const dailyChangelog = Array.from(CHANGELOG.reduce((days, entry) => {
+  const day = days.get(entry.date);
+  if (day) {
+    day.items = [...entry.items, ...day.items];
+  } else {
+    days.set(entry.date, { ...entry, items: [...entry.items] });
+  }
+  return days;
+}, new Map()).values());
+
 function getCompletionPercent(owned, total) {
   if (total <= 0) return 0;
   if (owned >= total) return 100;
@@ -143,8 +154,8 @@ export default function ControlPanel({
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const latestLog = CHANGELOG?.[0];
-  const olderLogs = CHANGELOG?.slice(1) ?? [];
+  const latestLog = dailyChangelog[0];
+  const olderLogs = dailyChangelog.slice(1);
   const collectionProgress = getCompletionPercent(ownedStars, totalStars);
   const safeFishOwnedStars = Number(fishOwnedStars || 0);
   const safeBugOwnedStars = Number(bugOwnedStars || 0);
